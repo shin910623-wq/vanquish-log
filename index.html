@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Vanquish Log — 개인 프로젝트 · 기록 아카이브</title>
+  <title>Vanquish Log</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -28,42 +28,41 @@
 
   <main class="wrap">
     <section class="intro">
-      <div class="intro-kicker"><span class="dot"></span>신창민 · 개인 아카이브 · updated 2026-12-29</div>
-      <h1>만들고, 기록하고, 매일의 변화를 남깁니다.</h1>
-      <p>자동화 도구, 사업 준비, 투자 복기까지 — 잘된 것뿐 아니라 보류·실패한 시도도 같은 자리에서 정직하게 정리하는 개인 노트입니다.</p>
+      <h1>Vanquish Log</h1>
+      <p>만들고, 기록하고, 매일의 변화를 남기는 개인 노트.</p>
       <div class="stats-strip" id="home-strip"></div>
     </section>
 
     <div class="section-head">
-      <h2>대표 프로젝트</h2>
-      <a href="projects.html">전체 보기 →</a>
+      <h2>변경 이력</h2>
+      <a href="invest.html#changelog">전체 →</a>
     </div>
-    <section class="grid-3" id="home-projects"></section>
+    <section class="clean-list" id="home-changelog"></section>
 
     <div class="section-head">
-      <h2>일별 데이터 변경 이력</h2>
-      <a href="invest.html#changelog">전체 추이 →</a>
+      <h2>프로젝트</h2>
+      <a href="projects.html">전체 →</a>
     </div>
-    <section class="changelog" id="home-changelog"></section>
+    <section class="clean-list" id="home-projects"></section>
 
     <div class="section-head">
-      <h2>최근 기록 · 회고</h2>
-      <a href="journal.html">전체 보기 →</a>
+      <h2>최근 기록</h2>
+      <a href="journal.html">전체 →</a>
     </div>
-    <section class="timeline" id="home-journal"></section>
+    <section class="clean-list" id="home-journal"></section>
 
-    <div class="teaser-row">
+    <a class="teaser-row" href="invest.html">
       <div>
-        <strong>투자 현황 (비중 · 수익률 · 일별 추이)</strong><br>
-        <span id="home-invest-meta">공개용 스냅샷 확인 중…</span>
+        <strong>투자 구성 보기</strong>
+        <span id="home-invest-meta">비중(%)만 공개 · 수익률/금액은 관리자 전용</span>
       </div>
-      <a class="btn btn-accent" href="invest.html">투자 탭 열기 →</a>
-    </div>
+      <span class="teaser-arrow">→</span>
+    </a>
   </main>
 
   <footer>
     <div class="wrap foot-inner">
-      <span>Vanquish Log · 개인 기록 아카이브 (투자 권유 아님)</span>
+      <span>Vanquish Log</span>
       <div class="foot-links">
         <a href="projects.html">프로젝트</a>
         <a href="journal.html">기록</a>

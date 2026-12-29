@@ -17,7 +17,7 @@
   --warn: #fbbf24;
   --warn-soft: rgba(251, 191, 36, 0.12);
   --radius: 14px;
-  --max: 920px;
+  --max: 780px;
 }
 
 html[data-theme="light"] {
@@ -293,6 +293,29 @@ main { padding: 34px 0 76px; }
 
 .up { color: var(--up); }
 .down { color: var(--down); }
+
+.clean-list {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.clean-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.clean-row:last-child { border-bottom: 0; }
+.clean-row-main { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.clean-row-title { font-size: 0.92rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clean-row-sub { font-size: 0.78rem; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clean-row-date { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; color: var(--ink-faint); flex-shrink: 0; }
+.teaser-arrow { font-size: 1.1rem; font-weight: 700; color: var(--ink-dim); }
+a.teaser-row:hover { border-color: var(--line-strong); background: var(--surface-hover); }
+a.teaser-row div { display: flex; flex-direction: column; gap: 2px; }
 
 /* Daily Changelog list */
 .changelog { display: grid; gap: 10px; }

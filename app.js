@@ -116,42 +116,50 @@
     const stripEl = document.getElementById("home-strip");
     const projEl = document.getElementById("home-projects");
     const jourEl = document.getElementById("home-journal");
+    const chgEl = document.getElementById("home-changelog");
     if (!stripEl) return;
 
     stripEl.innerHTML = `
       <div class="stat-cell"><div class="k">프로젝트</div><div class="v">${state.projects.length}</div></div>
-      <div class="stat-cell"><div class="k">기록 · 회고</div><div class="v">${state.journal.entries.length}</div></div>
-      <div class="stat-cell"><div class="k">일별 변경 로그</div><div class="v">${(state.history.snapshots || []).length}일</div></div>
-      <div class="stat-cell"><div class="k">추적 종목</div><div class="v">${state.portfolio.summary.holdingCount}</div></div>
+      <div class="stat-cell"><div class="k">기록</div><div class="v">${state.journal.entries.length}</div></div>
+      <div class="stat-cell"><div class="k">변경 로그</div><div class="v">${(state.history.snapshots || []).length}일</div></div>
+      <div class="stat-cell"><div class="k">종목</div><div class="v">${state.portfolio.summary.holdingCount}</div></div>
     `;
 
-    projEl.innerHTML = state.projects.slice(0, 3).map((item) => `
-      <div class="card">
-        <div class="badges">
-          <span class="badge ${statusClass(item.status)}">${esc(item.status)}</span>
-          <span class="badge">${esc(item.category)}</span>
+    if (chgEl) {
+      const latest = [...(state.history.snapshots || [])].reverse().slice(0, 2);
+      chgEl.innerHTML = latest.map((s) => `
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="clean-row-title">${esc(s.headline)}</span>
+            <span class="clean-row-sub">${esc((s.changes || [])[0] || "")}</span>
+          </div>
+          <span class="clean-row-date">${esc(s.date.slice(5))}</span>
         </div>
-        <div class="item-title">${esc(item.name)}</div>
-        <p class="item-desc">${esc(item.summary)}</p>
+      `).join("");
+    }
+
+    projEl.innerHTML = state.projects.slice(0, 3).map((item) => `
+      <div class="clean-row">
+        <div class="clean-row-main">
+          <span class="clean-row-title">${esc(item.name)}</span>
+        </div>
+        <span class="badge ${statusClass(item.status)}">${esc(item.status)}</span>
       </div>
     `).join("");
 
-    renderChangelog("home-changelog", 3);
-
     jourEl.innerHTML = state.journal.entries.slice(0, 3).map((e) => `
-      <article class="tl-item">
-        <div class="badges">
-          <span class="badge">${esc(e.date)}</span>
-          <span class="badge">${esc(e.category)}</span>
+      <div class="clean-row">
+        <div class="clean-row-main">
+          <span class="clean-row-title">${esc(e.title)}</span>
         </div>
-        <div class="item-title">${esc(e.title)}</div>
-        <p class="item-desc">${esc(e.summary)}</p>
-      </article>
+        <span class="clean-row-date">${esc(e.date.slice(5))}</span>
+      </div>
     `).join("");
 
     const teaserEl = document.getElementById("home-invest-meta");
     if (teaserEl) {
-      teaserEl.textContent = `최근 스냅샷 ${state.portfolio.asOf.slice(0, 10)} · 비중(%)만 공개, 수익률·평단·금액은 관리자 전용`;
+      teaserEl.textContent = `${state.portfolio.asOf.slice(0, 10)} · 비중(%)만 공개, 수익률·금액은 관리자 전용`;
     }
   }
 
