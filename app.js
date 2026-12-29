@@ -191,14 +191,15 @@
       `).join("");
     }
     if (chgEl) {
-      const latest = [...(state.history.snapshots || [])].reverse().slice(0, 2);
+      const latest = [...(state.history.snapshots || [])].reverse().slice(0, 3);
       chgEl.innerHTML = latest.map((s) => `
-        <a class="clean-row" href="invest.html#changelog" style="text-decoration:none;">
-          <div class="clean-row-main">
-            <span class="clean-row-title">${esc(s.headline)}</span>
-            <span class="clean-row-sub">${esc((s.changes || [])[0] || "")}</span>
+        <a class="ed-row" href="invest.html#changelog">
+          <div class="ed-date">${esc(s.date)}</div>
+          <div>
+            <div class="ed-title">${esc(s.headline)}</div>
+            <p class="ed-desc">${esc((s.changes || [])[0] || "")}</p>
           </div>
-          <span class="clean-row-date">${esc(s.date.slice(5))}</span>
+          <div class="ed-meta"><span class="ed-arrow">→</span></div>
         </a>
       `).join("");
     }
@@ -216,11 +217,14 @@
       `).join("");
     }
     if (jourEl) {
-      jourEl.innerHTML = state.journal.entries.slice(0, 4).map((e) => `
-        <a class="j-card" href="journal.html">
-          <div class="badges"><span class="badge">${esc(e.date)}</span><span class="badge">${esc(e.category)}</span></div>
-          <div class="j-card-title">${esc(e.title)}</div>
-          <p class="j-card-summary">${esc(e.summary)}</p>
+      jourEl.innerHTML = state.journal.entries.slice(0, 5).map((e) => `
+        <a class="ed-row" href="journal.html">
+          <div class="ed-date">${esc(e.date)}</div>
+          <div>
+            <div class="ed-title">${esc(e.title)}</div>
+            <p class="ed-desc">${esc(e.summary)}</p>
+          </div>
+          <div class="ed-meta"><span class="badge">${esc(e.category)}</span><span class="ed-arrow">→</span></div>
         </a>
       `).join("");
     }

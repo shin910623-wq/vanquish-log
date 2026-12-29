@@ -7,7 +7,7 @@
   <meta property="og:title" content="Vanquish Log — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="자동화, 자산 관리, 그리고 매일 조금씩 나아지는 과정을 기록하는 개인 포트폴리오." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -31,7 +31,7 @@
   </header>
 
   <main class="home-main">
-    <!-- 1. HERO (2-column desktop, 1-column mobile) -->
+    <!-- 1. HERO -->
     <section class="band band-hero">
       <div class="wrap hero-grid">
         <div class="hero-left">
@@ -56,30 +56,23 @@
           </div>
           <div class="hs-focus-title">지금 집중 중 · 다음 단계</div>
           <div class="hs-focus-list" id="hero-focus">
-            <div class="skel-line"></div>
-            <div class="skel-line short"></div>
+            <a class="hs-focus-item" href="project.html?slug=auto-trader">
+              <div style="min-width:0;"><span class="hs-focus-name">한투·토스 자동매매 뼈대</span><span class="hs-focus-next">모의투자 API 응답 테스트하고 체결 기록 모아 보기</span></div>
+              <span class="badge done">진행 중</span>
+            </a>
+            <a class="hs-focus-item" href="project.html?slug=invest-dashboard">
+              <div style="min-width:0;"><span class="hs-focus-name">신창민 × AI 투자 대시보드</span><span class="hs-focus-next">평일 오후 4시 종가 자동 갱신 지켜보기</span></div>
+              <span class="badge done">진행 중</span>
+            </a>
           </div>
         </aside>
       </div>
     </section>
 
-    <!-- 2. FOCUS + Slim Music Bar -->
-    <section class="band band-alt">
+    <!-- 2. SLIM MUSIC STRIP -->
+    <section class="band-slim band-alt">
       <div class="wrap">
-        <div class="band-head">
-          <div>
-            <p class="kicker-en">FOCUS</p>
-            <h2>지금 집중 중인 일</h2>
-            <p>진행 중인 프로젝트 가운데 바로 다음 할 일이 잡힌 상위 2건이에요.</p>
-          </div>
-          <a class="band-more" href="projects.html">전체 보기 →</a>
-        </div>
-        <div class="focus-grid-home" id="home-focus">
-          <div class="skel-card"><div class="skel-line"></div><div class="skel-line short"></div></div>
-          <div class="skel-card"><div class="skel-line"></div><div class="skel-line short"></div></div>
-        </div>
-
-        <section class="music-slim" aria-label="오늘의 한 곡">
+        <section class="music-slim" style="margin-top:0;border:0;background:transparent;padding:2px 0;" aria-label="오늘의 한 곡">
           <div class="music-slim-left">
             <div class="music-glyph" id="music-glyph" aria-hidden="true">
               <span></span><span></span><span></span><span></span>
@@ -104,14 +97,13 @@
       </div>
     </section>
 
-    <!-- 3. PROJECTS with Thumbnail Graphics -->
+    <!-- 3. PROJECTS (cards ONLY here) -->
     <section class="band">
       <div class="wrap">
         <div class="band-head">
           <div>
-            <p class="kicker-en">PROJECTS</p>
             <h2>만들고 굴리는 프로젝트</h2>
-            <p>자동화, 웹, 사업 준비, 취미 기록까지 직접 만든 작업들을 모았어요.</p>
+            <p>자동화, 웹, 사업 준비, 취미 기록까지 직접 만든 작업들이에요.</p>
           </div>
           <a class="band-more" href="projects.html">전체 7개 →</a>
         </div>
@@ -123,73 +115,57 @@
       </div>
     </section>
 
-    <!-- 4. RECENT JOURNAL -->
+    <!-- 4. RECENT JOURNAL (editorial hairline rows, no boxy cards) -->
     <section class="band band-alt">
       <div class="wrap">
         <div class="band-head">
           <div>
-            <p class="kicker-en">JOURNAL</p>
             <h2>최근 기록</h2>
-            <p>월간 회고, 의사결정, 매매 복기, 개발 메모를 날짜별로 남겨요.</p>
+            <p>월간 회고, 의사결정, 매매 복기, 개발 메모가 날짜순으로 쌓여요.</p>
           </div>
           <a class="band-more" href="journal.html">전체 기록 →</a>
         </div>
-        <div class="journal-grid-home" id="home-journal">
-          <div class="skel-card"><div class="skel-line short"></div><div class="skel-line"></div></div>
-          <div class="skel-card"><div class="skel-line short"></div><div class="skel-line"></div></div>
+        <div class="editorial-list" id="home-journal">
+          <div class="ed-row"><div class="ed-date">2026-12-29</div><div><div class="ed-title">12월 돌아보기 — 사이트 열고 원칙 정한 달</div><p class="ed-desc">불러오는 중…</p></div><div class="ed-meta"><span class="badge">월간회고</span><span class="ed-arrow">→</span></div></div>
         </div>
       </div>
     </section>
 
-    <!-- 5. INVEST + CHANGELOG -->
+    <!-- 5. INVEST CHANGELOG (editorial hairline rows) -->
     <section class="band">
       <div class="wrap">
         <div class="band-head">
           <div>
-            <p class="kicker-en">INVEST</p>
             <h2>변경 이력 · 투자 공개 범위</h2>
             <p>밖에는 비중(%)과 당일 등락률(%)만 열고, 수익률·금액은 로그인 안쪽에 둬요.</p>
           </div>
           <a class="band-more" href="invest.html">투자 현황 →</a>
         </div>
-        <div class="dual-band-grid">
-          <div class="clean-list" id="home-changelog">
-            <div class="skel-card"><div class="skel-line"></div><div class="skel-line short"></div></div>
+        <div class="dual-band-grid" style="align-items:start;">
+          <div class="editorial-list" id="home-changelog"></div>
+          <div style="padding:20px 22px;border-left:2px solid var(--accent);background:var(--bg-elev);border-radius:0 14px 14px 0;">
+            <strong style="font-size:1.02rem;display:block;margin-bottom:6px;">투자 구성 보기</strong>
+            <p id="home-invest-meta" style="margin:0 0 14px;font-size:0.88rem;line-height:1.6;color:var(--ink-dim);">국내주식 15종목 비중(%)만 공개 · 수익률·금액은 관리자 전용</p>
+            <a class="btn primary" href="invest.html" style="min-height:42px;">투자 탭 열기 →</a>
           </div>
-          <a class="teaser-row" href="invest.html" style="margin:0;align-items:center;padding:24px;">
-            <div>
-              <strong style="font-size:1.06rem;">투자 구성 보기</strong>
-              <span id="home-invest-meta" style="display:block;margin-top:6px;">국내주식 15종목 비중(%)만 공개 · 수익률·금액은 관리자 전용</span>
-            </div>
-            <span class="teaser-arrow" style="font-size:1.3rem;">→</span>
-          </a>
         </div>
       </div>
     </section>
 
     <!-- 6. CONTACT -->
     <section class="band band-alt">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <p class="kicker-en">CONTACT</p>
-            <h2>함께 성장하기 · 연락하기</h2>
-            <p>비슷한 관심사를 가진 분이면 언제든 환영해요.</p>
-          </div>
+      <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
+        <div style="flex:1 1 280px;">
+          <h2 style="margin:0 0 8px;font-size:1.45rem;">언제든 편하게 말 걸어 주세요!</h2>
+          <p style="margin:0 0 16px;font-size:0.94rem;line-height:1.65;color:var(--ink-dim);">AI랑 같이 배우고 이것저것 만들어 볼 분, 아이디어·자동화·투자 이야기 편하게 나눌 분은 언제든 연락 주세요.</p>
+          <a class="btn primary" href="mailto:shinchangmin@kakao.com" style="min-height:44px;">shinchangmin@kakao.com</a>
         </div>
-        <section class="card" style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
-          <div style="flex:1 1 240px;">
-            <div class="item-title" style="font-size:1.08rem;">언제든 편하게 말 걸어 주세요!</div>
-            <p class="item-desc" style="margin:6px 0 14px;">AI랑 같이 배우고 이것저것 만들어 볼 분, 아이디어·자동화·투자 이야기 편하게 나눌 분은 언제든 연락 주세요.</p>
-            <a class="btn primary" href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a>
+        <div style="text-align:center;flex-shrink:0;">
+          <div style="background:#ffffff;padding:6px;border-radius:10px;display:inline-block;border:1px solid var(--line);">
+            <img src="kakao-qr.png" alt="카카오톡 친구추가 QR" style="width:92px;height:92px;display:block;border-radius:4px;" />
           </div>
-          <div style="text-align:center;flex-shrink:0;">
-            <div style="background:#ffffff;padding:8px;border-radius:12px;display:inline-block;border:1px solid var(--line);">
-              <img src="kakao-qr.png" alt="카카오톡 친구추가 QR" style="width:112px;height:112px;display:block;border-radius:6px;" />
-            </div>
-            <div style="font-size:0.74rem;color:var(--ink-faint);margin-top:6px;">카카오톡 QR</div>
-          </div>
-        </section>
+          <div style="font-size:0.72rem;color:var(--ink-faint);margin-top:5px;">카카오톡 QR</div>
+        </div>
       </div>
     </section>
   </main>
@@ -200,7 +176,7 @@
       <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
-  <script src="app.js?v=20"></script>
+  <script src="app.js?v=21"></script>
   <script src="music-player.js?v=4"></script>
 </body>
 </html>
