@@ -89,8 +89,11 @@
     bar.innerHTML = `
       <div class="vq-tmb-inner">
         <div class="vq-tmb-left">
-          <span class="vq-tmb-dot" aria-hidden="true"></span>
-          <span class="vq-tmb-title">aruarian dance <span class="vq-tmb-artist">· Nujabes</span></span>
+          <span class="vq-tmb-badge" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="vq-tmb-text">
+            <span class="vq-tmb-kicker">♪ 홈페이지 BGM</span>
+            <span class="vq-tmb-title">aruarian dance <span class="vq-tmb-artist">· Nujabes</span></span>
+          </div>
         </div>
         <div class="vq-tmb-mid">
           <div class="vq-tmb-track"><div class="vq-tmb-fill" id="vq-tmb-fill"></div></div>
@@ -223,41 +226,63 @@
         .vq-nav-music { padding: 0 9px; }
       }
       #vq-top-music-bar {
-        background: var(--bg-elev);
-        border-bottom: 1px solid var(--line);
+        background: transparent;
+        border-bottom: 0;
+        padding: 12px 20px 0;
       }
       #vq-top-music-bar .vq-tmb-inner {
-        max-width: var(--max, 1120px);
+        max-width: 580px;
         margin: 0 auto;
-        padding: 6px 20px;
-        min-height: 42px;
+        padding: 6px 12px 6px 10px;
+        min-height: 44px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         justify-content: space-between;
       }
-      .vq-tmb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
-      .vq-tmb-dot {
-        width: 8px; height: 8px; border-radius: 999px; background: var(--accent);
-        opacity: 0.45; flex-shrink: 0;
+      html[data-theme="light"] #vq-top-music-bar .vq-tmb-inner {
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
       }
-      #vq-top-music-bar.is-playing .vq-tmb-dot { opacity: 1; box-shadow: 0 0 8px var(--accent); }
-      .vq-tmb-title { font-size: 0.8rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vq-tmb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .vq-tmb-badge {
+        width: 30px; height: 30px; border-radius: 999px;
+        background: var(--accent-soft); border: 1px solid var(--line);
+        display: flex; align-items: center; justify-content: center;
+        gap: 2px; flex-shrink: 0; color: var(--accent); font-size: 0.88rem;
+      }
+      .vq-tmb-badge i {
+        display: block; width: 2.5px; height: 8px; border-radius: 999px; background: var(--accent);
+      }
+      .vq-tmb-badge i:nth-child(2) { height: 14px; }
+      .vq-tmb-badge i:nth-child(3) { height: 10px; }
+      #vq-top-music-bar.is-playing .vq-tmb-badge i {
+        animation: mwave 0.85s ease-in-out infinite alternate;
+      }
+      #vq-top-music-bar.is-playing .vq-tmb-badge i:nth-child(2) { animation-delay: 0.16s; }
+      #vq-top-music-bar.is-playing .vq-tmb-badge i:nth-child(3) { animation-delay: 0.34s; }
+      .vq-tmb-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+      .vq-tmb-kicker { font-size: 0.65rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
+      .vq-tmb-title { font-size: 0.8rem; font-weight: 750; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); }
-      .vq-tmb-mid { display: flex; align-items: center; gap: 8px; flex: 1 1 120px; max-width: 260px; }
+      .vq-tmb-mid { display: flex; align-items: center; gap: 7px; flex: 0 1 110px; min-width: 80px; }
       .vq-tmb-track { flex: 1; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
       .vq-tmb-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
-      .vq-tmb-time { font-size: 0.72rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .vq-tmb-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .vq-tmb-time { font-size: 0.69rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .vq-tmb-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
       .vq-tmb-btn {
-        height: 28px; padding: 0 10px; border-radius: 8px;
-        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
-        font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+        height: 30px; padding: 0 10px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink);
+        font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
       }
       .vq-tmb-btn:hover { border-color: var(--accent); }
-      .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; }
+      .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 0 12px; }
       @media (max-width: 640px) {
-        #vq-top-music-bar .vq-tmb-inner { padding: 6px 14px; gap: 8px; }
+        #vq-top-music-bar { padding: 10px 12px 0; }
+        #vq-top-music-bar .vq-tmb-inner { padding: 6px 8px; gap: 7px; }
         .vq-tmb-mid { display: none; }
         .vq-tmb-artist { display: none; }
       }
