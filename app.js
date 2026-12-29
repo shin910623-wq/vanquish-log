@@ -100,7 +100,7 @@
   }
 
   function renderPortfolioDonut(holdings) {
-    const palette = ["#7dd3fc", "#34d399", "#a78bfa", "#fbbf24", "#f87171", "#64748b"];
+    const palette = ["#4F46E5", "#6366F1", "#818CF8", "#38BDF8", "#2DD4BF", "#64748B"];
     const sorted = [...(holdings || [])].sort((a, b) => Number(b.weightPct || 0) - Number(a.weightPct || 0));
     const top5 = sorted.slice(0, 5);
     const restSum = Math.max(0, sorted.slice(5).reduce((acc, h) => acc + Number(h.weightPct || 0), 0));

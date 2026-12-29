@@ -1,43 +1,43 @@
 :root {
-  --bg: #0f1115;
-  --bg-elev: #151820;
-  --surface: #171b23;
-  --surface-hover: #1d222c;
-  --ink: #eef0f4;
-  --ink-dim: #9aa3b2;
-  --ink-faint: #6c7686;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --accent: #7dd3fc;
-  --accent-soft: rgba(125, 211, 252, 0.1);
-  --up: #f87171;
-  --down: #60a5fa;
-  --ok: #34d399;
-  --ok-soft: rgba(52, 211, 153, 0.12);
-  --warn: #fbbf24;
-  --warn-soft: rgba(251, 191, 36, 0.12);
-  --radius: 14px;
+  --bg: #0B1020;
+  --bg-elev: #11172B;
+  --surface: #151B2E;
+  --surface-hover: #1B2340;
+  --ink: #F1F5F9;
+  --ink-dim: #B6C2D9;
+  --ink-faint: #8FA0BC;
+  --line: #2A3552;
+  --line-strong: #3B496E;
+  --accent: #818CF8;
+  --accent-soft: #232A4D;
+  --up: #F87171;
+  --down: #60A5FA;
+  --ok: #34D399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --radius: 20px;
   --max: 780px;
 }
 
 html[data-theme="light"] {
-  --bg: #fafaf8;
-  --bg-elev: #ffffff;
-  --surface: #ffffff;
-  --surface-hover: #f4f4f1;
-  --ink: #18181b;
-  --ink-dim: #52525b;
-  --ink-faint: #71717a;
-  --line: rgba(24, 24, 27, 0.09);
-  --line-strong: rgba(24, 24, 27, 0.16);
-  --accent: #0369a1;
-  --accent-soft: rgba(3, 105, 161, 0.08);
-  --up: #dc2626;
-  --down: #2563eb;
+  --bg: #F6F7FB;
+  --bg-elev: #EEF2FF;
+  --surface: #FFFFFF;
+  --surface-hover: #F1F5F9;
+  --ink: #172033;
+  --ink-dim: #526078;
+  --ink-faint: #718096;
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --accent: #4F46E5;
+  --accent-soft: #EEF2FF;
+  --up: #DC2626;
+  --down: #2563EB;
   --ok: #059669;
-  --ok-soft: rgba(5, 150, 105, 0.09);
-  --warn: #b45309;
-  --warn-soft: rgba(180, 83, 9, 0.09);
+  --ok-soft: rgba(5, 150, 105, 0.1);
+  --warn: #D97706;
+  --warn-soft: rgba(217, 119, 6, 0.1);
 }
 
 * { box-sizing: border-box; }
@@ -119,7 +119,7 @@ header {
   transition: background 0.14s, color 0.14s;
 }
 .menu a:hover { color: var(--ink); background: var(--surface-hover); }
-.menu a.active { color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.menu a.active { color: #FFFFFF; background: var(--accent); box-shadow: none; }
 
 .icon-btn {
   width: 32px;
