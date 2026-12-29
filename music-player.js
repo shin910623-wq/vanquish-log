@@ -77,6 +77,37 @@
     }
   }
 
+  function ensureTopBar() {
+    const header = document.querySelector("header");
+    if (!header) return null;
+    let bar = document.getElementById("vq-top-music-bar");
+    if (bar) return bar;
+    bar = document.createElement("div");
+    bar.id = "vq-top-music-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "상단 음악 바");
+    bar.innerHTML = `
+      <div class="vq-tmb-inner">
+        <div class="vq-tmb-left">
+          <span class="vq-tmb-dot" aria-hidden="true"></span>
+          <span class="vq-tmb-title">aruarian dance <span class="vq-tmb-artist">· Nujabes</span></span>
+        </div>
+        <div class="vq-tmb-mid">
+          <div class="vq-tmb-track"><div class="vq-tmb-fill" id="vq-tmb-fill"></div></div>
+          <span class="vq-tmb-time" id="vq-tmb-time">0:00 / --:--</span>
+        </div>
+        <div class="vq-tmb-actions">
+          <button class="vq-tmb-btn" id="vq-tmb-loop" type="button" aria-pressed="false">반복 끔</button>
+          <button class="vq-tmb-btn primary" id="vq-tmb-play" type="button">▶ 재생</button>
+        </div>
+      </div>
+    `;
+    bar.querySelector("#vq-tmb-play").addEventListener("click", togglePlay);
+    bar.querySelector("#vq-tmb-loop").addEventListener("click", toggleLoop);
+    header.insertAdjacentElement("afterend", bar);
+    return bar;
+  }
+
   function ensureNavButton() {
     const navRight = document.querySelector(".nav-right");
     if (!navRight) return null;
@@ -191,6 +222,45 @@
         .vq-nav-music .vq-nm-label { display: none; }
         .vq-nav-music { padding: 0 9px; }
       }
+      #vq-top-music-bar {
+        background: var(--bg-elev);
+        border-bottom: 1px solid var(--line);
+      }
+      #vq-top-music-bar .vq-tmb-inner {
+        max-width: var(--max, 1120px);
+        margin: 0 auto;
+        padding: 6px 20px;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        justify-content: space-between;
+      }
+      .vq-tmb-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .vq-tmb-dot {
+        width: 8px; height: 8px; border-radius: 999px; background: var(--accent);
+        opacity: 0.45; flex-shrink: 0;
+      }
+      #vq-top-music-bar.is-playing .vq-tmb-dot { opacity: 1; box-shadow: 0 0 8px var(--accent); }
+      .vq-tmb-title { font-size: 0.8rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); }
+      .vq-tmb-mid { display: flex; align-items: center; gap: 8px; flex: 1 1 120px; max-width: 260px; }
+      .vq-tmb-track { flex: 1; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
+      .vq-tmb-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
+      .vq-tmb-time { font-size: 0.72rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .vq-tmb-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+      .vq-tmb-btn {
+        height: 28px; padding: 0 10px; border-radius: 8px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        font-size: 0.74rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      }
+      .vq-tmb-btn:hover { border-color: var(--accent); }
+      .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; }
+      @media (max-width: 640px) {
+        #vq-top-music-bar .vq-tmb-inner { padding: 6px 14px; gap: 8px; }
+        .vq-tmb-mid { display: none; }
+        .vq-tmb-artist { display: none; }
+      }
       #vq-music-dock.is-minimized {
         width: auto;
         max-width: calc(100% - 20px);
@@ -294,13 +364,17 @@
           ? "❚❚ 일시정지"
           : "▶ 재생";
     const loopLabel = looping ? "반복 켬" : "반복 끔";
-    const navBtn = ensureNavButton();
-    if (navBtn) {
-      const icon = navBtn.querySelector(".vq-nm-icon");
-      const label = navBtn.querySelector(".vq-nm-label");
-      navBtn.classList.toggle("is-playing", playing);
-      if (icon) icon.textContent = connecting ? "…" : playing ? "❚❚" : "♪";
-      if (label) label.textContent = connecting ? "연결 중" : playing ? "재생 중" : "재생";
+    const topBar = ensureTopBar();
+    if (topBar) {
+      topBar.classList.toggle("is-playing", playing);
+      const tPlay = topBar.querySelector("#vq-tmb-play");
+      const tLoop = topBar.querySelector("#vq-tmb-loop");
+      const tTime = topBar.querySelector("#vq-tmb-time");
+      const tFill = topBar.querySelector("#vq-tmb-fill");
+      if (tPlay) tPlay.textContent = playLabel;
+      if (tLoop) { tLoop.textContent = loopLabel; tLoop.setAttribute("aria-pressed", String(looping)); }
+      if (tTime) tTime.textContent = timeStr;
+      if (tFill) tFill.style.width = `${pct}%`;
     }
     const statusHTML = `${statusText} · <a href="${WATCH_URL}" target="_blank" rel="noopener" style="color:var(--accent);">원본 영상 ↗</a>`;
 
@@ -395,7 +469,7 @@
   }
 
   function bindCardControls() {
-    ensureNavButton();
+    ensureTopBar();
     const hPlay = document.getElementById("music-play-btn");
     const hLoop = document.getElementById("music-loop-btn");
     if (hPlay && !hPlay.dataset.vqBound) {
