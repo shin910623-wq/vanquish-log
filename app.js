@@ -471,10 +471,10 @@
       const t = new Date(live.asOf);
       const hh = String(t.getHours()).padStart(2, "0");
       const mm = String(t.getMinutes()).padStart(2, "0");
-      const st = live.marketStatus === "OPEN" ? "장중 실시간" : "장 마감 기준 현재가";
+      const st = live.marketStatus === "OPEN" ? "장중 실시간" : `${(state.portfolio.asOf || "2026-12-29").slice(0, 10)} 종가 기준`;
       state.portfolio = {
         ...state.portfolio,
-        asOf: `${st} 자동 반영 (${hh}:${mm} 조회 · ${live.liveCount}종목)`,
+        asOf: `${st} (${hh}:${mm} 조회 · ${live.liveCount}종목)`,
         summary: live.summary,
         holdings: live.holdings
       };
@@ -488,11 +488,16 @@
     const rateEl = document.getElementById("fx-rate");
     const subEl = document.getElementById("fx-sub");
     if (!rateEl) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
+    const cacheKey = "vanquish_fx_last";
     try {
-      const res = await fetch("/api/fx", { cache: "no-store" });
-      if (!res.ok) return;
+      const res = await fetch("/api/fx", { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("fx");
       const d = await res.json();
-      if (!d.rate) { rateEl.textContent = "—"; return; }
+      if (!d.rate) throw new Error("empty");
+      try { localStorage.setItem(cacheKey, JSON.stringify({ ...d, savedAt: new Date().toISOString() })); } catch {}
       rateEl.textContent = Number(d.rate).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
       if (subEl) subEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 해외주식 티커 추가 대기`;
       const rt = document.getElementById("fx-rate-tab");
@@ -500,7 +505,17 @@
       if (rt) rt.textContent = rateEl.textContent;
       if (st) st.innerHTML = subEl.innerHTML;
     } catch {
+      clearTimeout(timer);
+      try {
+        const last = JSON.parse(localStorage.getItem(cacheKey) || "null");
+        if (last && last.rate) {
+          rateEl.textContent = Number(last.rate).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
+          if (subEl) subEl.textContent = "응답 지연 · 마지막 확인 값 표시";
+          return;
+        }
+      } catch {}
       rateEl.textContent = "—";
+      if (subEl) subEl.textContent = "환율 조회 지연 (잠시 후 새로고침)";
     }
   }
 
