@@ -231,6 +231,22 @@
 
     renderCalendar("invest-calendar");
     renderTrendSVG("invest-trend");
+
+    const rbEl = document.getElementById("rebalance-bar");
+    if (rbEl) {
+      const target = 50.0;
+      const cur = Number(s.lgWeightPct || 0);
+      const diff = (cur - target).toFixed(1);
+      const over = cur > target;
+      rbEl.innerHTML = `
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:1.3rem;">${cur.toFixed(1)}%</strong>
+          <span class="badge ${over ? "warn" : "live"}">${over ? `+${diff}%p 초과` : `${Math.abs(Number(diff)).toFixed(1)}%p 여유`}</span>
+        </div>
+        <div class="track" style="height:8px;"><div class="fill ${over ? "up" : "etc"}" style="width:${Math.min(100, cur).toFixed(1)}%"></div></div>
+        <div class="kpi-sub" style="margin-top:6px;">목표 기준 50.0% 이하로 점진 분산 점검</div>
+      `;
+    }
     renderChangelog("invest-changelog", 10);
 
     const dEl = document.getElementById("invest-donut");
@@ -346,6 +362,22 @@
     }
   }
 
+  async function fetchFx() {
+    const rateEl = document.getElementById("fx-rate");
+    const subEl = document.getElementById("fx-sub");
+    if (!rateEl) return;
+    try {
+      const res = await fetch("/api/fx", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d.rate) { rateEl.textContent = "—"; return; }
+      rateEl.textContent = Number(d.rate).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
+      if (subEl) subEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 해외주식 티커 추가 대기`;
+    } catch {
+      rateEl.textContent = "—";
+    }
+  }
+
   async function init() {
     initTheme();
     bindFilters();
@@ -371,6 +403,7 @@
     renderProjects();
     renderJournal();
     fetchLivePublic();
+    fetchFx();
   }
 
   document.addEventListener("DOMContentLoaded", init);

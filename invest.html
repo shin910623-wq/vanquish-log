@@ -20,6 +20,7 @@
           <a href="journal.html">기록</a>
           <a class="active" href="invest.html">투자</a>
           <a href="metals.html">원자재</a>
+          <a href="life.html">라이프</a>
           <a href="admin.html">관리자</a>
         </nav>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
@@ -39,6 +40,21 @@
     </section>
 
     <section class="grid-4" id="invest-summary"></section>
+
+    <div class="section-head">
+      <h2>집중도 체크 · 실시간 환율</h2>
+    </div>
+    <section class="grid-2">
+      <div class="card" id="invest-rebalance">
+        <div class="kpi-label">LG 계열 비중 vs 목표 기준 (50.0%)</div>
+        <div id="rebalance-bar"></div>
+      </div>
+      <div class="card" id="invest-fx">
+        <div class="kpi-label">실시간 달러 환율 (USD/KRW)</div>
+        <div class="kpi-value" id="fx-rate">불러오는 중…</div>
+        <div class="kpi-sub" id="fx-sub">해외주식 티커 등록 시 원화 자동 환산</div>
+      </div>
+    </section>
 
     <div class="section-head">
       <h2>일별 종가 등락 달력 (%)</h2>

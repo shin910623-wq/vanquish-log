@@ -100,6 +100,21 @@
       `;
     }
 
+    const rmEl = document.getElementById("admin-roadmap");
+    if (rmEl && data.totalAssetEstimate) {
+      const goal = 2000000000;
+      const pct = Math.min(100, (Number(data.totalAssetEstimate) / goal) * 100);
+      rmEl.innerHTML = `
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px;">
+          <strong style="font-size:1.35rem;">${pct.toFixed(1)}%</strong>
+          <span style="font-size:0.84rem;color:var(--ink-dim);">${fmtTenMan(data.totalAssetEstimate)} / 20억 원</span>
+        </div>
+        <div class="track" style="height:10px;"><div class="fill etc" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="kpi-sub" style="margin-top:8px;">목표: 50세 (2041-06-23) · 잔여 ${fmtTenMan(Math.max(0, goal - Number(data.totalAssetEstimate)))}</div>
+      `;
+    }
+    renderMemos();
+
     adminDays = Array.isArray(data.dailyHistory) ? data.dailyHistory : [];
     if (adminDays.length) {
       const last = adminDays[adminDays.length - 1].date;
@@ -169,6 +184,48 @@
     loginView.classList.remove("hidden");
     document.getElementById("admin-pw").value = "";
   });
+
+  const MEMO_KEY = "vanquish_admin_memos";
+  function getMemos() { try { return JSON.parse(localStorage.getItem(MEMO_KEY) || "[]"); } catch { return []; } }
+  function renderMemos() {
+    const el = document.getElementById("memo-list");
+    if (!el) return;
+    const list = getMemos();
+    if (!list.length) { el.innerHTML = `<div class="clean-row"><span class="clean-row-sub">아직 저장된 메모가 없습니다.</span></div>`; return; }
+    el.innerHTML = list.map((m, idx) => `
+      <div class="clean-row">
+        <div class="clean-row-main">
+          <span class="clean-row-title">${esc(m.text)}</span>
+          <span class="clean-row-sub">${esc(m.date)}</span>
+        </div>
+        <button class="btn" type="button" data-del-memo="${idx}" style="padding:3px 9px;font-size:0.75rem;">삭제</button>
+      </div>
+    `).join("");
+    el.querySelectorAll("[data-del-memo]").forEach((btn) => {
+      btn.onclick = () => {
+        const next = getMemos();
+        next.splice(Number(btn.getAttribute("data-del-memo")), 1);
+        localStorage.setItem(MEMO_KEY, JSON.stringify(next));
+        renderMemos();
+      };
+    });
+  }
+  const memoForm = document.getElementById("memo-form");
+  if (memoForm) {
+    memoForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("memo-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const list = getMemos();
+      const now = new Date();
+      const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      list.unshift({ text, date });
+      localStorage.setItem(MEMO_KEY, JSON.stringify(list.slice(0, 30)));
+      input.value = "";
+      renderMemos();
+    });
+  }
 
   document.addEventListener("DOMContentLoaded", () => { initTheme(); loadPrivate(); });
 })();
