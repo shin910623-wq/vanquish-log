@@ -474,8 +474,11 @@
         document.querySelectorAll("[data-igroup]").forEach((b) => b.classList.toggle("active", b === btn));
         const mineNav = document.getElementById("invest-subtabs-mine");
         const aiNav = document.getElementById("invest-subtabs-ai");
+        const paperMount = document.getElementById("ai-paper-mount");
         if (mineNav) mineNav.classList.toggle("hidden", grp !== "mine");
         if (aiNav) aiNav.classList.toggle("hidden", grp !== "ai");
+        if (paperMount) paperMount.classList.toggle("hidden", grp !== "ai");
+        if (grp === "ai" && window.VQ_LOAD_AI_PAPER) window.VQ_LOAD_AI_PAPER();
         showItab(grp === "ai" ? "btc" : "kr");
       });
     });

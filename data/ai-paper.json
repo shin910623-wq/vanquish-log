@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "updatedAt": "2026-12-30T08:52:00+09:00",
+  "mode": "PAPER_SIMULATION",
+  "publicNotice": "가상 검증 시뮬레이션(실계좌·API 키 미노출) · 실제 주문은 실행되지 않아요.",
+  "config": {
+    "totalBudgetKrw": 500000,
+    "targetWeights": {
+      "krPct": 70,
+      "btcPct": 30
+    },
+    "allocationsKrw": {
+      "kr": 350000,
+      "btc": 150000
+    },
+    "coinAsset": "비트코인 (BTC) · 알트코인은 검증 완료 후 검토",
+    "lossLimits": {
+      "dailyStopPct": -2,
+      "dailyStopKrw": -10000,
+      "totalStopPct": -10,
+      "totalStopKrw": -50000
+    },
+    "approvalMode": "주문 전 사람 승인",
+    "strategy": "정기 분할 매수 기본 + 급락 조건 매수 소액 보조",
+    "ruleVersion": "v1.0-paper",
+    "assumptions": {
+      "krFeePct": 0.015,
+      "btcFeePct": 0.05,
+      "slippagePct": 0.05
+    },
+    "pendingDecisions": [
+      "사용할 증권사와 거래소 최종 확정",
+      "정기 매수 주기와 1회 주문 금액",
+      "급락 조건의 구체적 하락률·횟수 기준",
+      "검증 기간과 자동 범위 확대 조건"
+    ]
+  },
+  "state": {
+    "status": "대기 중 (사람 승인 전)",
+    "halted": false,
+    "haltReason": null,
+    "investedKrw": 0,
+    "cashKrw": 500000,
+    "krInvestedKrw": 0,
+    "krCashKrw": 350000,
+    "btcInvestedKrw": 0,
+    "btcCashKrw": 150000,
+    "evalKrw": 500000,
+    "simDailyDeltaKrw": 0,
+    "simDailyDeltaPct": 0,
+    "simTotalDeltaKrw": 0,
+    "simTotalDeltaPct": 0,
+    "duplicateBlockedCount": 0
+  },
+  "signals": [
+    {
+      "id": "SIG-20261230-01",
+      "ts": "2026-12-30T08:50:00+09:00",
+      "market": "코인 (가상)",
+      "asset": "KRW-BTC",
+      "action": "보조 관찰",
+      "ruleVersion": "v1.0-paper",
+      "reason": "공포·탐욕 지수가 12(극단적 공포)이고 김치 프리미엄이 +0.86%로 정상 범위(±3% 이내)예요. 다만 매수 주기·1회 금액이 미확정이라 주문 신호는 대기 상태예요.",
+      "dataBasis": "Upbit 64,880,000원 · Coinbase $48,057.14 · 환율 1,338.60원 · 공포탐욕 12",
+      "suggestedPriceKrw": 64880000,
+      "amountKrw": 0,
+      "estFeeKrw": 0,
+      "estSlippageKrw": 0,
+      "approvalStatus": "승인 대기",
+      "fillStatus": "미체결 (기준 확정 전)",
+      "fillPriceKrw": null,
+      "error": null
+    },
+    {
+      "id": "SIG-20261230-02",
+      "ts": "2026-12-30T08:50:00+09:00",
+      "market": "국내주식 (가상)",
+      "asset": "지수 ETF 후보",
+      "action": "정기 매수 대기",
+      "ruleVersion": "v1.0-paper",
+      "reason": "국내주식 70%(35만 원) 한도 안에서 정기 분할 매수를 기본으로 설정했어요. 사용할 증권사·종목·주기를 정한 뒤 가상 체결을 시작해요.",
+      "dataBasis": "S&P 500 +0.60% · 나스닥 -0.32% · 국내 장 시작 전(08:50 기준)",
+      "suggestedPriceKrw": null,
+      "amountKrw": 0,
+      "estFeeKrw": 0,
+      "estSlippageKrw": 0,
+      "approvalStatus": "승인 대기",
+      "fillStatus": "미체결 (주기 확정 전)",
+      "fillPriceKrw": null,
+      "error": null
+    }
+  ],
+  "incidents": [
+    {
+      "ts": "2026-12-30T08:49:00+09:00",
+      "level": "info",
+      "source": "해외 BTC 시세",
+      "message": "Binance API가 Cloudflare 구간에서 HTTP 451로 차단되어 Coinbase(BTC-USD) 주 경로 + Kraken(XBTUSD) 보조 경로로 전환했어요."
+    }
+  ]
+}
