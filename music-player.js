@@ -95,9 +95,9 @@
         gap: 8px;
         padding: 10px 12px;
         border-radius: 16px;
-        background: var(--bg-card);
+        background: var(--surface);
         border: 1px solid var(--line-strong);
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
       }
       #vq-music-dock.is-open { display: flex; }
       #vq-dock-bar {
@@ -314,7 +314,7 @@
         errorMsg = "timeout";
         setStatus("재생이 자동으로 시작되지 않았어요. 아래 플레이어 중앙 버튼을 누르거나 다시 시도해 주세요", true);
       }
-    }, 8000);
+    }, 15000);
   }
 
   function bindCardControls() {
@@ -349,7 +349,7 @@
     playing = false;
     errorMsg = "";
     connecting = true;
-    setStatus("YouTube 임베드 연결 중… (8초 안에 시작되지 않으면 안내가 뜹니다)", false);
+    setStatus("YouTube 임베드 연결 중… (15초 안에 시작되지 않으면 안내가 뜹니다)", false);
     startPlayTimeout();
 
     const createInstance = () => {
