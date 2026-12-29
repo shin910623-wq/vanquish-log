@@ -66,7 +66,7 @@
     const mPct = (mFactor - 1) * 100;
     const mPnlTxt = (mPnl > 0 ? "+" : "") + Math.round(mPnl / 10000).toLocaleString("ko-KR") + "만 원";
     const sumBadge = monthRecs.length
-      ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">월 합계 ${fmtSignedPct(mPct)} · ${mPnlTxt}</span>`
+      ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">합계 ${fmtSignedPct(mPct)} · ${mPnlTxt}</span>`
       : "";
 
     el.innerHTML = `

@@ -232,7 +232,7 @@
     monthRecs.forEach((d) => { monthFactor *= (1 + Number(d.dayPct || 0) / 100); });
     const monthTotalPct = (monthFactor - 1) * 100;
     const sumBadge = monthRecs.length
-      ? `<span class="badge ${monthTotalPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">월 합계 ${fmtSignedPct(monthTotalPct)}</span>`
+      ? `<span class="badge ${monthTotalPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">합계 ${fmtSignedPct(monthTotalPct)}</span>`
       : "";
 
     el.innerHTML = `
@@ -264,8 +264,8 @@
 
     summaryEl.innerHTML = `
       <div class="card"><div class="kpi-label">추적 종목</div><div class="kpi-value">${s.holdingCount}종목</div><div class="kpi-sub">국내 보유</div></div>
-      <div class="card"><div class="kpi-label">LG 계열 비중</div><div class="kpi-value">${s.lgWeightPct.toFixed(1)}%</div><div class="kpi-sub">집중도 점검</div></div>
-      <div class="card"><div class="kpi-label">기타 국내 비중</div><div class="kpi-value">${etcPct}%</div><div class="kpi-sub">분산 영역</div></div>
+      <div class="card"><div class="kpi-label">LG 계열 비중</div><div class="kpi-value">${s.lgWeightPct.toFixed(1)}%</div><div class="kpi-sub">쏠림 주의</div></div>
+      <div class="card"><div class="kpi-label">기타 국내 비중</div><div class="kpi-value">${etcPct}%</div><div class="kpi-sub">나눠 담은 비중</div></div>
       <div class="card"><div class="kpi-label">수익률 · 평단 · 금액</div><div class="kpi-value" style="font-size:1.15rem;">관리자 전용</div><div class="kpi-sub"><a href="admin.html" style="color:var(--accent);font-weight:700;">로그인 →</a></div></div>
     `;
 
@@ -345,7 +345,7 @@
 
   function renderProjects() {
     const pill = document.getElementById("proj-count-pill");
-    if (pill) pill.textContent = `Archive · ${state.projects.length} Projects`;
+    if (pill) pill.textContent = `전체 프로젝트 · ${state.projects.length}개`;
     const el = document.getElementById("projects-list");
     if (!el) return;
     const q = (document.getElementById("proj-search")?.value || "").trim().toLowerCase();
