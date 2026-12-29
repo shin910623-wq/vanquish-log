@@ -547,3 +547,5 @@ footer { border-top: 1px solid var(--line); padding: 22px 0 42px; color: var(--i
   .cal-pct { font-size: 0.68rem; }
   .cal-amt { font-size: 0.58rem; }
 }
+
+.kpi-value, .stat-cell .v, .modal-price, .bar-val { white-space: nowrap; /* unit */ }

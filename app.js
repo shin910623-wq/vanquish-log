@@ -397,7 +397,7 @@
         refreshBtn.textContent = "불러오는 중…";
         refreshBtn.disabled = true;
         await fetchLivePublic();
-        refreshBtn.textContent = "↻ 현재가 기준 비중 새로고침";
+        refreshBtn.textContent = "↻ 종가·시세 새로고침";
         refreshBtn.disabled = false;
       });
     }
@@ -417,8 +417,11 @@
   async function fetchNews() {
     const el = document.getElementById("invest-news");
     if (!el) return;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 6000);
     try {
-      const res = await fetch("/api/news", { cache: "no-store" });
+      const res = await fetch("/api/news", { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(timer);
       if (!res.ok) return;
       const d = await res.json();
       const items = d.items || [];
@@ -438,7 +441,7 @@
         </a>`;
       }).join("");
     } catch {
-      el.innerHTML = `<div class="clean-row"><div class="clean-row-main"><span class="clean-row-sub">뉴스를 불러오지 못했습니다.</span></div></div>`;
+      el.innerHTML = `<div class="clean-row"><div class="clean-row-main"><span class="clean-row-sub">뉴스 응답이 지연되어 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</span></div></div>`;
     }
   }
 
