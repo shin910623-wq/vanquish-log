@@ -60,9 +60,18 @@
           ${rec ? `<div class="cal-pct ${clsBySign(rec.dayPct)}">${fmtSignedPct(rec.dayPct)}</div><div class="cal-amt">${amtText}</div>` : ""}
         </div>`;
     }
+    const monthRecs = adminDays.filter((d) => d.date.startsWith(`${adminCalY}-${String(adminCalM).padStart(2, "0")}`));
+    let mFactor = 1, mPnl = 0;
+    monthRecs.forEach((d) => { mFactor *= (1 + Number(d.dayPct || 0) / 100); mPnl += Number(d.dayPnl || 0); });
+    const mPct = (mFactor - 1) * 100;
+    const mPnlTxt = (mPnl > 0 ? "+" : "") + Math.round(mPnl / 10000).toLocaleString("ko-KR") + "만 원";
+    const sumBadge = monthRecs.length
+      ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">월 합계 ${fmtSignedPct(mPct)} · ${mPnlTxt}</span>`
+      : "";
+
     el.innerHTML = `
       <div class="cal-head">
-        <div class="cal-title">${adminCalY}년 ${adminCalM}월</div>
+        <div class="cal-title">${adminCalY}년 ${adminCalM}월 ${sumBadge}</div>
         <div class="cal-nav">
           <button class="btn" type="button" id="acal-prev" style="padding:4px 10px;">‹</button>
           <button class="btn" type="button" id="acal-next" style="padding:4px 10px;">›</button>

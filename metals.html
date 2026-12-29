@@ -116,9 +116,16 @@
           if (rec) c.push(rec.dayPct > 0 ? "is-up" : rec.dayPct < 0 ? "is-down" : "");
           cells += `<div class="${c.join(" ")}"><div class="cal-day">${day}</div>${rec ? `<div class="cal-pct ${cls(rec.dayPct)}">${fmtPct(rec.dayPct)}</div>` : ""}</div>`;
         }
+        const mRecs = calDays.filter((d) => d.date.startsWith(`${calY}-${String(calM).padStart(2, "0")}`));
+        let mFactor = 1;
+        mRecs.forEach((d) => { mFactor *= (1 + Number(d.dayPct || 0) / 100); });
+        const mPct = (mFactor - 1) * 100;
+        const sumBadge = mRecs.length
+          ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">월 합계 ${fmtPct(mPct)}</span>`
+          : "";
         el.innerHTML = `
           <div class="cal-head">
-            <div class="cal-title">${calY}년 ${calM}월</div>
+            <div class="cal-title">${calY}년 ${calM}월 ${sumBadge}</div>
             <div class="cal-nav">
               <button class="btn" type="button" id="mcal-prev" style="padding:4px 10px;">‹</button>
               <button class="btn" type="button" id="mcal-next" style="padding:4px 10px;">›</button>

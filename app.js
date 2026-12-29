@@ -195,9 +195,17 @@
         </div>`;
     }
 
+    const monthRecs = (state.calendar.days || []).filter((d) => d.date.startsWith(`${y}-${String(m).padStart(2, "0")}`));
+    let monthFactor = 1;
+    monthRecs.forEach((d) => { monthFactor *= (1 + Number(d.dayPct || 0) / 100); });
+    const monthTotalPct = (monthFactor - 1) * 100;
+    const sumBadge = monthRecs.length
+      ? `<span class="badge ${monthTotalPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">월 합계 ${fmtSignedPct(monthTotalPct)}</span>`
+      : "";
+
     el.innerHTML = `
       <div class="cal-head">
-        <div class="cal-title">${y}년 ${m}월</div>
+        <div class="cal-title">${y}년 ${m}월 ${sumBadge}</div>
         <div class="cal-nav">
           <button class="btn" type="button" id="cal-prev" style="padding:4px 10px;">‹</button>
           <button class="btn" type="button" id="cal-next" style="padding:4px 10px;">›</button>
