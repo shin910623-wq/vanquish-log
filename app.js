@@ -154,7 +154,7 @@
     stripEl.innerHTML = `
       <div class="stat-cell"><div class="k">프로젝트</div><div class="v">${state.projects.length}</div></div>
       <div class="stat-cell"><div class="k">기록</div><div class="v">${state.journal.entries.length}</div></div>
-      <div class="stat-cell"><div class="k">변경 로그</div><div class="v">${(state.history.snapshots || []).length}일</div></div>
+      <div class="stat-cell"><div class="k">변경 이력</div><div class="v">${(state.history.snapshots || []).length}회</div></div>
       <div class="stat-cell"><div class="k">종목</div><div class="v">${state.portfolio.summary.holdingCount}</div></div>
     `;
 
