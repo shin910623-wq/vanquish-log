@@ -589,7 +589,7 @@ main.home-main { padding: 0; }
   background-color: #0b1020;
   background-image:
     linear-gradient(96deg, rgba(11, 16, 32, 0.90) 0%, rgba(11, 16, 32, 0.72) 48%, rgba(11, 16, 32, 0.42) 100%),
-    url("hero-banner.png");
+    url("hero-banner.png?v=b");
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
@@ -633,7 +633,7 @@ main.home-main { padding: 0; }
 html[data-theme="light"] .band-hero {
   background-image:
     linear-gradient(96deg, rgba(11, 16, 32, 0.84) 0%, rgba(15, 23, 42, 0.62) 52%, rgba(15, 23, 42, 0.36) 100%),
-    url("hero-banner.png");
+    url("hero-banner.png?v=b");
 }
 
 .kicker-en {
