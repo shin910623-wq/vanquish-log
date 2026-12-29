@@ -74,9 +74,32 @@
     document.getElementById("acal-next").onclick = () => { if (adminCalM === 12) { adminCalY += 1; adminCalM = 1; } else adminCalM += 1; renderAdminCalendar(); };
   }
 
+  function fmtTenMan(n) {
+    const tenMan = Math.round(Number(n || 0) / 100000) * 10;
+    if (tenMan >= 10000) {
+      const eok = Math.floor(tenMan / 10000);
+      const rest = tenMan % 10000;
+      return rest ? `${eok}억 ${rest.toLocaleString("ko-KR")}만 원` : `${eok}억 원`;
+    }
+    return `${tenMan.toLocaleString("ko-KR")}만 원`;
+  }
+
   function renderAdmin(data) {
     const s = data.summary;
-    document.getElementById("admin-asof").textContent = "기준: " + data.asOf + " · 추정 총자산 " + fmtMan(data.totalAssetEstimate);
+    const ab = data.assetBreakdown;
+    document.getElementById("admin-asof").textContent = "기준: " + data.asOf + " · 추정 총자산 " + fmtTenMan(data.totalAssetEstimate);
+
+    const assetsEl = document.getElementById("admin-assets");
+    if (assetsEl && ab) {
+      assetsEl.innerHTML = `
+        <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">총자산 합계</span><span class="clean-row-sub">${esc(ab.asOf || "")} · 잔돈 계좌 제외</span></div><strong>${fmtTenMan(ab.totalAssets)}</strong></div>
+        <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">주식 투자</span><span class="clean-row-sub">토스 ${fmtTenMan(ab.investToss)} (${ab.investTossReturnPct}%) · 키움 ${fmtTenMan(ab.investKiwoom)} (${ab.investKiwoomReturnPct}%)</span></div><strong>${fmtTenMan(ab.investTotal)}</strong></div>
+        <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">주택청약종합저축 (NH)</span></div><strong>${fmtTenMan(ab.savings)}</strong></div>
+        <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">입출금 (현금)</span><span class="clean-row-sub">NH 주계좌 ${fmtTenMan(ab.cashMain)} · NH 자유저축 ${fmtTenMan(ab.cashSub)}</span></div><strong>${fmtTenMan(ab.cash)}</strong></div>
+        <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">개인형 IRP (NH 연금)</span><span class="clean-row-sub">수익률 +${ab.pensionIrpReturnPct}%</span></div><strong>${fmtTenMan(ab.pensionIrp)}</strong></div>
+      `;
+    }
+
     adminDays = Array.isArray(data.dailyHistory) ? data.dailyHistory : [];
     if (adminDays.length) {
       const last = adminDays[adminDays.length - 1].date;
