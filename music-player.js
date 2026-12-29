@@ -33,6 +33,7 @@
   let tickTimer = null;
   let playStartTimer = null;
   let videoCollapsed = false;
+  let dockMinimized = false;
   let pjaxBusy = false;
 
   const fmt = (s) => {
@@ -148,6 +149,21 @@
         border: 1px solid var(--line);
         background: #000;
       }
+      #vq-music-dock.is-minimized {
+        width: auto;
+        max-width: calc(100% - 20px);
+        left: auto;
+        right: 12px;
+        transform: none;
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+      #vq-music-dock.is-minimized #vq-dock-video-wrap,
+      #vq-music-dock.is-minimized #vq-dock-status,
+      #vq-music-dock.is-minimized #vq-dock-loop,
+      #vq-music-dock.is-minimized #vq-dock-toggle { display: none; }
+      #vq-music-dock.is-minimized #vq-dock-bar { gap: 8px; flex-wrap: nowrap; }
+      #vq-music-dock.is-minimized #vq-dock-title { max-width: 140px; }
       #vq-dock-video-wrap.is-collapsed {
         height: 1px;
         opacity: 0.01;
@@ -196,6 +212,7 @@
           <button class="btn" id="vq-dock-loop" type="button" aria-pressed="false">반복 끔</button>
           <button class="btn primary" id="vq-dock-play" type="button">▶ 재생</button>
           <button class="btn" id="vq-dock-toggle" type="button" aria-expanded="true">영상 숨김</button>
+          <button class="btn" id="vq-dock-min" type="button" aria-expanded="true">접기</button>
         </div>
       </div>
       <div id="vq-dock-video-wrap">
@@ -209,6 +226,10 @@
     dock.querySelector("#vq-dock-loop").addEventListener("click", toggleLoop);
     dock.querySelector("#vq-dock-toggle").addEventListener("click", () => {
       videoCollapsed = !videoCollapsed;
+      syncUI();
+    });
+    dock.querySelector("#vq-dock-min").addEventListener("click", () => {
+      dockMinimized = !dockMinimized;
       syncUI();
     });
     return dock;
@@ -263,7 +284,13 @@
     const dock = document.getElementById("vq-music-dock");
     if (dock) {
       dock.classList.toggle("is-open", started);
-      document.body.classList.toggle("has-vq-dock", started);
+      dock.classList.toggle("is-minimized", dockMinimized);
+      document.body.classList.toggle("has-vq-dock", started && !dockMinimized);
+      const dMin = dock.querySelector("#vq-dock-min");
+      if (dMin) {
+        dMin.textContent = dockMinimized ? "펼치기" : "접기";
+        dMin.setAttribute("aria-expanded", String(!dockMinimized));
+      }
       const dPlay = dock.querySelector("#vq-dock-play");
       const dLoop = dock.querySelector("#vq-dock-loop");
       const dSub = dock.querySelector("#vq-dock-sub");
@@ -514,8 +541,8 @@
       }
       const html = await res.text();
       const doc = new DOMParser().parseFromString(html, "text/html");
-      const nextMain = doc.querySelector("main.wrap");
-      const curMain = document.querySelector("main.wrap");
+      const nextMain = doc.querySelector("main");
+      const curMain = document.querySelector("main");
       if (!nextMain || !curMain) {
         window.location.href = url.href;
         return;

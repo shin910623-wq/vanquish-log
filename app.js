@@ -133,68 +133,99 @@
     return { svg, legend };
   }
 
+  function projectThumbSVG(slug) {
+    const map = {
+      "auto-trader": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt1)"/><g stroke="#334155" stroke-width="1" opacity="0.5"><line x1="0" y1="45" x2="320" y2="45"/><line x1="0" y1="90" x2="320" y2="90"/><line x1="0" y1="135" x2="320" y2="135"/></g><polyline points="24,132 72,118 118,124 162,84 208,96 254,56 296,42" fill="none" stroke="#818cf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="24,142 78,136 132,126 186,108 240,86 296,72" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="5 5"/><rect x="24" y="20" width="96" height="22" rx="6" fill="#1e293b" stroke="#475569"/><text x="34" y="35" fill="#e2e8f0" font-size="10" font-family="monospace" font-weight="700">AUTO-TRADER</text><circle cx="296" cy="42" r="5" fill="#818cf8"/></svg>`,
+      "invest-dashboard": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt2)"/><circle cx="104" cy="94" r="46" fill="none" stroke="#312e81" stroke-width="18"/><circle cx="104" cy="94" r="46" fill="none" stroke="#818cf8" stroke-width="18" stroke-dasharray="155 290" transform="rotate(-90 104 94)"/><circle cx="104" cy="94" r="46" fill="none" stroke="#38bdf8" stroke-width="18" stroke-dasharray="70 290" stroke-dashoffset="-155" transform="rotate(-90 104 94)"/><circle cx="104" cy="94" r="46" fill="none" stroke="#34d399" stroke-width="18" stroke-dasharray="45 290" stroke-dashoffset="-225" transform="rotate(-90 104 94)"/><rect x="184" y="54" width="108" height="14" rx="5" fill="#312e81"/><rect x="184" y="78" width="82" height="10" rx="4" fill="#38bdf8" opacity="0.8"/><rect x="184" y="98" width="96" height="10" rx="4" fill="#818cf8" opacity="0.8"/><rect x="184" y="118" width="60" height="10" rx="4" fill="#34d399" opacity="0.8"/></svg>`,
+      "btc-journal": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#291d0e"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt3)"/><circle cx="88" cy="90" r="38" fill="#f59e0b" opacity="0.16"/><circle cx="88" cy="90" r="28" fill="none" stroke="#fbbf24" stroke-width="2.5"/><text x="88" y="98" text-anchor="middle" fill="#fbbf24" font-size="24" font-weight="800" font-family="sans-serif">₿</text><rect x="148" y="52" width="144" height="12" rx="4" fill="#334155"/><rect x="148" y="74" width="110" height="10" rx="4" fill="#f59e0b" opacity="0.7"/><rect x="148" y="94" width="132" height="10" rx="4" fill="#334155"/><rect x="148" y="114" width="88" height="10" rx="4" fill="#34d399" opacity="0.75"/></svg>`,
+      "youtube-daily-me": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0c192c"/><stop offset="100%" stop-color="#134e4a"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt4)"/><rect x="96" y="46" width="128" height="88" rx="18" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/><polygon points="148,72 148,108 182,90" fill="#2dd4bf"/><rect x="108" y="146" width="104" height="6" rx="3" fill="#2dd4bf" opacity="0.35"/></svg>`,
+      "youtube-buddhism-sleep": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#111827"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt5)"/><circle cx="160" cy="84" r="34" fill="#fbbf24" opacity="0.18"/><path d="M168 58a26 26 0 1 0 12 46 20 20 0 1 1 -12 -46z" fill="#fde68a"/><circle cx="72" cy="48" r="2" fill="#cbd5e1"/><circle cx="246" cy="56" r="2.2" fill="#cbd5e1"/><circle cx="222" cy="128" r="1.8" fill="#cbd5e1"/><circle cx="98" cy="124" r="1.6" fill="#cbd5e1"/></svg>`,
+      "summit-system": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a5f"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt6)"/><path d="M96 96 L160 44 L224 96" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="112" y="96" width="96" height="50" rx="4" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.5"/><rect x="148" y="114" width="24" height="32" rx="3" fill="#34d399" opacity="0.8"/></svg>`,
+      "rockfish-log": `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gt7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b192c"/><stop offset="100%" stop-color="#0e7490"/></linearGradient></defs><rect width="320" height="180" fill="url(#gt7)"/><path d="M0 116 Q40 100 80 116 T160 116 T240 116 T320 116" fill="none" stroke="#7dd3fc" stroke-width="2.5" opacity="0.65"/><path d="M0 134 Q40 118 80 134 T160 134 T240 134 T320 134" fill="none" stroke="#38bdf8" stroke-width="2" opacity="0.45"/><circle cx="226" cy="52" r="18" fill="#fef08a" opacity="0.85"/><path d="M108 82 Q138 64 168 82 Q138 100 108 82 Z" fill="#e2e8f0"/><polygon points="104,82 88,70 88,94" fill="#e2e8f0"/><circle cx="154" cy="79" r="2.5" fill="#0f172a"/></svg>`
+    };
+    return map[slug] || `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#1e293b"/><circle cx="160" cy="90" r="34" fill="#818cf8" opacity="0.3"/></svg>`;
+  }
+
   function renderHome() {
-    const stripEl = document.getElementById("home-strip");
+    const heroStatsEl = document.getElementById("hero-stats");
+    const heroFocusEl = document.getElementById("hero-focus");
+    const hsUpdatedEl = document.getElementById("hs-updated");
+    const focusEl = document.getElementById("home-focus");
     const projEl = document.getElementById("home-projects");
     const jourEl = document.getElementById("home-journal");
-    const focusEl = document.getElementById("home-focus");
-    if (focusEl) {
-      const topFocus = state.projects.filter((x) => x.status === "진행 중").slice(0, 2);
-      focusEl.innerHTML = topFocus.map((item) => `
-        <a class="clean-row" href="project.html?slug=${encodeURIComponent(item.slug)}">
-          <div class="clean-row-main">
-            <span class="clean-row-title">${esc(item.name)}</span>
-            <span class="clean-row-sub">다음 단계 · ${esc(item.next || item.detail)}</span>
+    const chgEl = document.getElementById("home-changelog");
+    const metaEl = document.getElementById("home-invest-meta");
+
+    const topFocus = (state.projects || []).filter((x) => x.status === "진행 중").slice(0, 2);
+    const holdingCount = state.portfolio?.summary?.holdingCount ?? 0;
+
+    if (hsUpdatedEl && state.portfolio?.asOf) {
+      hsUpdatedEl.textContent = `${String(state.portfolio.asOf).slice(0, 10)} 기준`;
+    }
+    if (heroStatsEl) {
+      heroStatsEl.innerHTML = `
+        <a class="hs-stat" href="projects.html"><span class="v">${state.projects.length}</span><span class="k">프로젝트</span></a>
+        <a class="hs-stat" href="journal.html"><span class="v">${state.journal.entries.length}</span><span class="k">기록</span></a>
+        <a class="hs-stat" href="invest.html"><span class="v">${holdingCount}종목</span><span class="k">국내주식</span></a>
+      `;
+    }
+    if (heroFocusEl) {
+      heroFocusEl.innerHTML = topFocus.map((item) => `
+        <a class="hs-focus-item" href="project.html?slug=${encodeURIComponent(item.slug)}">
+          <div style="min-width:0;">
+            <span class="hs-focus-name">${esc(item.name)}</span>
+            <span class="hs-focus-next">${esc(item.next || item.detail)}</span>
           </div>
           <span class="badge done">${esc(item.status)}</span>
         </a>
       `).join("");
     }
-
-    const chgEl = document.getElementById("home-changelog");
-    if (!stripEl) return;
-
-    stripEl.innerHTML = `
-      <div class="stat-cell"><div class="k">프로젝트</div><div class="v">${state.projects.length}</div></div>
-      <div class="stat-cell"><div class="k">기록</div><div class="v">${state.journal.entries.length}</div></div>
-      <div class="stat-cell"><div class="k">변경 이력</div><div class="v">${(state.history.snapshots || []).length}회</div></div>
-      <div class="stat-cell"><div class="k">종목</div><div class="v">${state.portfolio.summary.holdingCount}</div></div>
-    `;
-
+    if (focusEl) {
+      focusEl.innerHTML = topFocus.map((item) => `
+        <a class="card" href="project.html?slug=${encodeURIComponent(item.slug)}" style="text-decoration:none;display:block;">
+          <div class="badges"><span class="badge done">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span><span class="badge">업데이트 ${esc(item.updated || "")}</span></div>
+          <div class="item-title">${esc(item.name)}</div>
+          <p class="item-desc" style="margin:6px 0 10px;">${esc(item.summary)}</p>
+          <div class="proj-thumb-next" style="padding-top:10px;border-top:1px solid var(--line);"><strong>다음 단계</strong> · ${esc(item.next || item.detail)}</div>
+        </a>
+      `).join("");
+    }
     if (chgEl) {
       const latest = [...(state.history.snapshots || [])].reverse().slice(0, 2);
       chgEl.innerHTML = latest.map((s) => `
-        <div class="clean-row">
+        <a class="clean-row" href="invest.html#changelog" style="text-decoration:none;">
           <div class="clean-row-main">
             <span class="clean-row-title">${esc(s.headline)}</span>
             <span class="clean-row-sub">${esc((s.changes || [])[0] || "")}</span>
           </div>
           <span class="clean-row-date">${esc(s.date.slice(5))}</span>
-        </div>
+        </a>
       `).join("");
     }
-
-    projEl.innerHTML = state.projects.slice(0, 3).map((item) => `
-      <div class="clean-row">
-        <div class="clean-row-main">
-          <span class="clean-row-title">${esc(item.name)}</span>
-        </div>
-        <span class="badge ${statusClass(item.status)}">${esc(item.status)}</span>
-      </div>
-    `).join("");
-
-    jourEl.innerHTML = state.journal.entries.slice(0, 3).map((e) => `
-      <div class="clean-row">
-        <div class="clean-row-main">
-          <span class="clean-row-title">${esc(e.title)}</span>
-        </div>
-        <span class="clean-row-date">${esc(e.date.slice(5))}</span>
-      </div>
-    `).join("");
-
-    const teaserEl = document.getElementById("home-invest-meta");
-    if (teaserEl) {
-      teaserEl.textContent = `${state.portfolio.asOf.slice(0, 10)} · 비중(%)만 공개, 수익률·금액은 관리자 전용`;
+    if (projEl) {
+      projEl.innerHTML = state.projects.slice(0, 3).map((item) => `
+        <a class="proj-thumb-card" href="project.html?slug=${encodeURIComponent(item.slug)}">
+          <div class="proj-thumb">${projectThumbSVG(item.slug)}</div>
+          <div class="proj-thumb-body">
+            <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.updated || "")}</span></div>
+            <div class="proj-thumb-title">${esc(item.name)}</div>
+            <p class="proj-thumb-desc">${esc(item.summary)}</p>
+            <div class="proj-thumb-next"><strong>다음 단계</strong> · ${esc(item.next || item.detail)}</div>
+          </div>
+        </a>
+      `).join("");
+    }
+    if (jourEl) {
+      jourEl.innerHTML = state.journal.entries.slice(0, 4).map((e) => `
+        <a class="j-card" href="journal.html">
+          <div class="badges"><span class="badge">${esc(e.date)}</span><span class="badge">${esc(e.category)}</span></div>
+          <div class="j-card-title">${esc(e.title)}</div>
+          <p class="j-card-summary">${esc(e.summary)}</p>
+        </a>
+      `).join("");
+    }
+    if (metaEl && state.portfolio?.asOf) {
+      metaEl.textContent = `${String(state.portfolio.asOf).slice(0, 10)} · 국내주식 ${holdingCount}종목 비중(%)만 공개 · 수익률·금액은 관리자 전용`;
     }
   }
 
@@ -363,6 +394,7 @@
       const linkLine = `<div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;"><a class="proj-link" href="${detailUrl}">상세 보기 →</a>${item.link ? `<a class="proj-link" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 →")}</a>` : ""}</div>`;
       return `
       <div class="card">
+        <div class="proj-thumb">${projectThumbSVG(item.slug)}</div>
         <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span>${upd}</div>
         <div class="item-title"><a href="${detailUrl}">${esc(item.name)}</a></div>
         <p class="item-desc">${esc(item.summary)}</p>
@@ -543,18 +575,28 @@
   async function init() {
     initTheme();
     bindFilters();
-    const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
-      fetch("data/portfolio.json"),
-      fetch("data/projects.json"),
-      fetch("data/journal.json"),
-      fetch("data/history.json").catch(() => null),
-      fetch("data/daily-calendar.json").catch(() => null)
-    ]);
-    state.portfolio = await pRes.json();
-    state.projects = await prRes.json();
-    state.journal = await jRes.json();
-    state.history = hRes && hRes.ok ? await hRes.json() : { snapshots: [] };
-    state.calendar = cRes && cRes.ok ? await cRes.json() : { days: [] };
+    try {
+      const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
+        fetch("data/portfolio.json"),
+        fetch("data/projects.json"),
+        fetch("data/journal.json"),
+        fetch("data/history.json").catch(() => null),
+        fetch("data/daily-calendar.json").catch(() => null)
+      ]);
+      if (!pRes.ok || !prRes.ok || !jRes.ok) throw new Error("data fetch failed");
+      state.portfolio = await pRes.json();
+      state.projects = await prRes.json();
+      state.journal = await jRes.json();
+      state.history = hRes && hRes.ok ? await hRes.json() : { snapshots: [] };
+      state.calendar = cRes && cRes.ok ? await cRes.json() : { days: [] };
+    } catch {
+      const errHtml = `<div class="load-error" style="grid-column:1/-1;"><p style="margin:0 0 10px;">데이터를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.</p><button class="btn primary" type="button" onclick="window.VQ_INIT && window.VQ_INIT()">↻ 다시 시도</button></div>`;
+      ["home-focus", "home-projects", "home-journal", "projects-list", "journal-list"].forEach((id) => {
+        const box = document.getElementById(id);
+        if (box) box.innerHTML = errHtml;
+      });
+      return;
+    }
     if (state.calendar.days && state.calendar.days.length) {
       const last = state.calendar.days[state.calendar.days.length - 1].date;
       state.calYear = Number(last.slice(0, 4));
