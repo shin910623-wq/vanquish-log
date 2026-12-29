@@ -86,6 +86,7 @@
   }
 
   function ensureTopBar() {
+    const navRight = document.querySelector(".nav-right");
     const header = document.querySelector("header");
     if (!header) return null;
     let bar = document.getElementById("vq-top-music-bar");
@@ -93,35 +94,52 @@
     bar = document.createElement("div");
     bar.id = "vq-top-music-bar";
     bar.setAttribute("role", "region");
-    bar.setAttribute("aria-label", "상단 음악 바");
+    bar.setAttribute("aria-label", "상단 BGM 플레이어");
     bar.innerHTML = `
-      <div class="vq-tmb-outer">
-      <div class="vq-tmb-inner">
-        <div class="vq-tmb-left">
+      <div class="vq-tmb-pill">
+        <button class="vq-tmb-info" id="vq-tmb-info" type="button" aria-expanded="false" aria-controls="vq-tmb-pop" title="곡 정보·반복 펼치기">
           <span class="vq-tmb-badge" aria-hidden="true"><i></i><i></i><i></i></span>
-          <div class="vq-tmb-text">
-            <span class="vq-tmb-kicker">♪ 홈페이지 BGM</span>
-            <span class="vq-tmb-title">aruarian dance <span class="vq-tmb-artist">· Nujabes</span></span>
-          </div>
+          <span class="vq-tmb-label">BGM</span>
+        </button>
+        <button class="vq-tmb-icon" id="vq-tmb-prev" type="button" aria-label="이전 곡">‹</button>
+        <button class="vq-tmb-icon primary" id="vq-tmb-play" type="button" aria-label="재생">▶</button>
+        <button class="vq-tmb-icon" id="vq-tmb-next" type="button" aria-label="다음 곡">›</button>
+      </div>
+      <div class="vq-tmb-pop" id="vq-tmb-pop" hidden>
+        <div class="vq-tmb-pop-head">
+          <span class="vq-tmb-kicker">♪ 홈페이지 BGM · 1/5</span>
+          <button class="vq-tmb-btn" id="vq-tmb-loop" type="button" aria-pressed="false">반복 끔</button>
         </div>
+        <div class="vq-tmb-title">aruarian dance <span class="vq-tmb-artist">· Nujabes</span></div>
         <div class="vq-tmb-mid">
           <div class="vq-tmb-track"><div class="vq-tmb-fill" id="vq-tmb-fill"></div></div>
           <span class="vq-tmb-time" id="vq-tmb-time">0:00 / --:--</span>
         </div>
-        <div class="vq-tmb-actions">
-          <button class="vq-tmb-btn" id="vq-tmb-prev" type="button" aria-label="이전 곡">‹</button>
-          <button class="vq-tmb-btn" id="vq-tmb-next" type="button" aria-label="다음 곡">›</button>
-          <button class="vq-tmb-btn" id="vq-tmb-loop" type="button" aria-pressed="false">반복 끔</button>
-          <button class="vq-tmb-btn primary" id="vq-tmb-play" type="button">▶ 재생</button>
+        <div class="vq-tmb-pop-foot">
+          <a id="vq-tmb-watch" href="${WATCH_URL}" target="_blank" rel="noopener">원본 영상 ↗</a>
         </div>
       </div>
-      </div>
     `;
+    const pop = bar.querySelector("#vq-tmb-pop");
+    const infoBtn = bar.querySelector("#vq-tmb-info");
+    const togglePop = (open) => {
+      const next = typeof open === "boolean" ? open : pop.hidden;
+      pop.hidden = !next;
+      infoBtn.setAttribute("aria-expanded", String(next));
+      bar.classList.toggle("is-pop-open", next);
+    };
+    infoBtn.addEventListener("click", (ev) => { ev.stopPropagation(); togglePop(); });
+    bar.addEventListener("click", (ev) => ev.stopPropagation());
+    document.addEventListener("click", () => { if (!pop.hidden) togglePop(false); });
     bar.querySelector("#vq-tmb-prev").addEventListener("click", () => switchTrack(-1));
     bar.querySelector("#vq-tmb-next").addEventListener("click", () => switchTrack(1));
     bar.querySelector("#vq-tmb-play").addEventListener("click", togglePlay);
     bar.querySelector("#vq-tmb-loop").addEventListener("click", toggleLoop);
-    header.insertAdjacentElement("afterend", bar);
+    if (navRight) {
+      navRight.appendChild(bar);
+    } else {
+      header.insertAdjacentElement("afterend", bar);
+    }
     return bar;
   }
 
@@ -240,79 +258,109 @@
         .vq-nav-music { padding: 0 9px; }
       }
       #vq-top-music-bar {
-        position: sticky;
-        top: 62px;
-        z-index: 40;
-        background: transparent;
-        border-bottom: 0;
-        padding: 10px 0 0;
-        pointer-events: none;
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        flex-shrink: 0;
+        z-index: 60;
       }
-      #vq-top-music-bar .vq-tmb-outer {
-        max-width: var(--max, 1120px);
-        margin: 0 auto;
-        padding: 0 20px;
-        display: flex;
-        justify-content: flex-end;
-      }
-      #vq-top-music-bar .vq-tmb-inner {
-        pointer-events: auto;
-        max-width: 720px;
-        width: 100%;
-        margin: 0;
-        padding: 6px 10px 6px 10px;
-        min-height: 44px;
+      .vq-tmb-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        height: 36px;
+        padding: 0 5px 0 4px;
         border-radius: 999px;
         background: var(--surface);
-        border: 1px solid var(--line-strong);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
-        display: flex;
+        border: 1px solid var(--line-strong, var(--line));
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      }
+      .vq-tmb-info {
+        display: inline-flex;
         align-items: center;
-        gap: 10px;
-        justify-content: space-between;
+        gap: 5px;
+        height: 28px;
+        padding: 0 7px 0 4px;
+        border-radius: 999px;
+        border: 0;
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        font-size: 0.72rem;
+        font-weight: 750;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
       }
-      html[data-theme="light"] #vq-top-music-bar .vq-tmb-inner {
-        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-      }
-      .vq-tmb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+      .vq-tmb-info:hover,
+      #vq-top-music-bar.is-pop-open .vq-tmb-info { background: var(--accent-soft); }
       .vq-tmb-badge {
-        width: 30px; height: 30px; border-radius: 999px;
+        width: 22px; height: 22px; border-radius: 999px;
         background: var(--accent-soft); border: 1px solid var(--line);
         display: flex; align-items: center; justify-content: center;
-        gap: 2px; flex-shrink: 0; color: var(--accent); font-size: 0.88rem;
+        gap: 1.5px; flex-shrink: 0;
       }
       .vq-tmb-badge i {
-        display: block; width: 2.5px; height: 8px; border-radius: 999px; background: var(--accent);
+        display: block; width: 2px; height: 6px; border-radius: 999px; background: var(--accent);
       }
-      .vq-tmb-badge i:nth-child(2) { height: 14px; }
-      .vq-tmb-badge i:nth-child(3) { height: 10px; }
+      .vq-tmb-badge i:nth-child(2) { height: 11px; }
+      .vq-tmb-badge i:nth-child(3) { height: 8px; }
       #vq-top-music-bar.is-playing .vq-tmb-badge i {
         animation: mwave 0.85s ease-in-out infinite alternate;
       }
       #vq-top-music-bar.is-playing .vq-tmb-badge i:nth-child(2) { animation-delay: 0.16s; }
       #vq-top-music-bar.is-playing .vq-tmb-badge i:nth-child(3) { animation-delay: 0.34s; }
-      .vq-tmb-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-      .vq-tmb-kicker { font-size: 0.65rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
-      .vq-tmb-title { font-size: 0.8rem; font-weight: 750; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); white-space: nowrap; }
-      .vq-tmb-mid { display: flex; align-items: center; gap: 7px; flex: 0 0 112px; min-width: 96px; }
-      .vq-tmb-track { flex: 1; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
-      .vq-tmb-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
-      .vq-tmb-time { font-size: 0.69rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .vq-tmb-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-      .vq-tmb-btn {
-        height: 30px; padding: 0 10px; border-radius: 999px;
+      .vq-tmb-icon {
+        width: 26px; height: 26px; padding: 0; border-radius: 999px;
         border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink);
-        font-size: 0.72rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+        font-size: 0.78rem; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        line-height: 1;
+      }
+      .vq-tmb-icon:hover { border-color: var(--accent); }
+      .vq-tmb-icon.primary {
+        width: 28px; height: 28px;
+        background: #4f46e5; border-color: #6366f1; color: #fff; font-size: 0.68rem;
+      }
+      .vq-tmb-pop {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        width: 310px;
+        max-width: calc(100vw - 24px);
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line-strong, var(--line));
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        z-index: 80;
+      }
+      .vq-tmb-pop[hidden] { display: none; }
+      .vq-tmb-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      .vq-tmb-kicker { font-size: 0.69rem; font-weight: 750; color: var(--accent); }
+      .vq-tmb-title { font-size: 0.88rem; font-weight: 800; color: var(--ink); line-height: 1.3; word-break: keep-all; }
+      .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); }
+      .vq-tmb-mid { display: flex; align-items: center; gap: 8px; }
+      .vq-tmb-track { flex: 1; height: 4px; border-radius: 999px; background: var(--line); overflow: hidden; }
+      .vq-tmb-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
+      .vq-tmb-time { font-size: 0.72rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .vq-tmb-btn {
+        height: 26px; padding: 0 9px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--bg-elev); color: var(--ink);
+        font-size: 0.7rem; font-weight: 700; cursor: pointer; white-space: nowrap;
       }
       .vq-tmb-btn:hover { border-color: var(--accent); }
-      .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 0 12px; }
+      .vq-tmb-pop-foot { display: flex; justify-content: flex-end; font-size: 0.72rem; }
+      .vq-tmb-pop-foot a { color: var(--accent); text-decoration: none; font-weight: 600; }
       @media (max-width: 640px) {
-        #vq-top-music-bar { top: 88px; padding: 8px 0 0; }
-        #vq-top-music-bar .vq-tmb-outer { padding: 0 14px; justify-content: stretch; }
-        #vq-top-music-bar .vq-tmb-inner { max-width: none; padding: 6px 8px; gap: 7px; }
-        .vq-tmb-mid { display: none; }
-        .vq-tmb-artist { display: none; }
+        .vq-tmb-label { display: none; }
+        .vq-tmb-info { padding: 0 2px; }
+        .vq-tmb-pill { height: 32px; gap: 2px; padding: 0 4px 0 3px; }
+        .vq-tmb-icon { width: 23px; height: 23px; font-size: 0.72rem; }
+        .vq-tmb-icon.primary { width: 25px; height: 25px; font-size: 0.62rem; }
+        .vq-tmb-pop { right: 0; width: min(300px, calc(100vw - 24px)); }
       }
       #vq-music-dock.is-minimized {
         width: auto;
@@ -428,7 +476,12 @@
       const tKicker = topBar.querySelector(".vq-tmb-kicker");
       if (tKicker) tKicker.textContent = `♪ 홈페이지 BGM · ${trackIdx + 1}/${PLAYLIST.length}`;
       if (tTitle) tTitle.innerHTML = `${TITLE} <span class="vq-tmb-artist">· ${ARTIST}</span>`;
-      if (tPlay) tPlay.textContent = playLabel;
+      const tWatch = topBar.querySelector("#vq-tmb-watch");
+      if (tWatch) tWatch.href = WATCH_URL;
+      if (tPlay) {
+        tPlay.textContent = playing ? "❚❚" : connecting ? "…" : "▶";
+        tPlay.setAttribute("aria-label", playLabel);
+      }
       if (tLoop) { tLoop.textContent = loopLabel; tLoop.setAttribute("aria-pressed", String(looping)); }
       if (tTime) tTime.textContent = timeStr;
       if (tFill) tFill.style.width = `${pct}%`;
