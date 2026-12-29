@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>프로젝트 상세 — 신창민 × AI 미래 준비</title>
+  <meta property="og:title" content="신창민 × AI 미래 준비" />
+  <meta property="og:description" content="자동화, 자산 관리, 그리고 매일의 성장을 기록하는 개인 아카이브." />
+  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" style="background:#111827;padding:0;overflow:hidden;"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="26" height="26" fill="none"><rect width="32" height="32" rx="7" fill="#111827"/><path d="M8.5 21.5L16 9L23.5 21.5" stroke="#7DD3FC" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="18.3" r="2.4" fill="#34D399"/></svg></span>
+        <span>신창민 × AI</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a class="active" href="projects.html">프로젝트</a>
+          <a href="journal.html">기록</a>
+          <a href="invest.html">투자</a>
+          <a href="life.html">라이프</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="project-detail">
+    <p style="color:var(--ink-faint);">불러오는 중…</p>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>신창민 × AI 미래 준비</span>
+      <div class="foot-links"><a href="projects.html">← 프로젝트 목록</a><a href="admin.html">관리자 로그인</a></div>
+    </div>
+  </footer>
+  <script>
+    (async () => {
+      const root = document.documentElement;
+      const saved = localStorage.getItem("vq_theme") || "dark";
+      root.setAttribute("data-theme", saved);
+      document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
+        b.textContent = saved === "dark" ? "☀️" : "🌙";
+        b.addEventListener("click", () => {
+          const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          root.setAttribute("data-theme", next);
+          localStorage.setItem("vq_theme", next);
+          b.textContent = next === "dark" ? "☀️" : "🌙";
+        });
+      });
+
+      const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      const slug = new URLSearchParams(location.search).get("slug") || "";
+      const box = document.getElementById("project-detail");
+      try {
+        const list = await fetch("data/projects.json").then((r) => r.json());
+        const item = list.find((p) => p.slug === slug);
+        if (!item) {
+          box.innerHTML = `<section class="intro"><h1>프로젝트를 찾을 수 없어요</h1><p><a class="proj-link" href="projects.html">← 프로젝트 목록으로 돌아가기</a></p></section>`;
+          return;
+        }
+        document.title = `${item.name} — 신창민 × AI 미래 준비`;
+        const tags = (item.tags || []).map((t) => `<span class="badge">#${esc(t)}</span>`).join("");
+        const action = item.link ? `<a class="btn primary" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 보기 →")}</a>` : "";
+        box.innerHTML = `
+          <div style="margin-bottom:14px;"><a class="proj-link" href="projects.html">← 프로젝트 목록</a></div>
+          <section class="hero" style="margin-bottom:18px;">
+            <div class="badges">
+              <span class="badge ${item.status === "진행 중" || item.status === "운영 중" ? "done" : "plan"}">${esc(item.status)}</span>
+              <span class="badge">${esc(item.category)}</span>
+              ${item.updated ? `<span class="badge">업데이트 ${esc(item.updated)}</span>` : ""}
+              ${tags}
+            </div>
+            <h1>${esc(item.name)}</h1>
+            <p>${esc(item.summary)}</p>
+            <div style="margin-top:12px;">${action}</div>
+          </section>
+          <section class="clean-list">
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">목표</span><span class="clean-row-sub">${esc(item.goal || item.summary)}</span></div></div>
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">현재 상태</span><span class="clean-row-sub">${esc(item.status)} — ${esc(item.detail)}</span></div></div>
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">최근 작업</span><span class="clean-row-sub">${esc(item.recent || item.updated + " 기준 정보 정리 및 반영")}</span></div></div>
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">다음 단계</span><span class="clean-row-sub">${esc(item.next || "구체 일정 및 실행 범위 확정")}</span></div></div>
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">결과</span><span class="clean-row-sub">${esc(item.result || "진행 중 (추후 기록 예정)")}</span></div></div>
+            <div class="clean-row"><div class="clean-row-main"><span class="clean-row-title">배운 점</span><span class="clean-row-sub">${esc(item.lesson || "진행 과정에서 확인된 실패·원칙 위반을 그대로 기록합니다.")}</span></div></div>
+          </section>
+        `;
+      } catch {
+        box.innerHTML = `<p style="color:var(--ink-faint);">데이터를 불러오지 못했습니다.</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

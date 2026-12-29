@@ -134,6 +134,20 @@
     const stripEl = document.getElementById("home-strip");
     const projEl = document.getElementById("home-projects");
     const jourEl = document.getElementById("home-journal");
+    const focusEl = document.getElementById("home-focus");
+    if (focusEl) {
+      const topFocus = state.projects.filter((x) => x.status === "진행 중").slice(0, 2);
+      focusEl.innerHTML = topFocus.map((item) => `
+        <a class="clean-row" href="project.html?slug=${encodeURIComponent(item.slug)}">
+          <div class="clean-row-main">
+            <span class="clean-row-title">${esc(item.name)}</span>
+            <span class="clean-row-sub">다음 단계 · ${esc(item.next || item.detail)}</span>
+          </div>
+          <span class="badge done">${esc(item.status)}</span>
+        </a>
+      `).join("");
+    }
+
     const chgEl = document.getElementById("home-changelog");
     if (!stripEl) return;
 
@@ -326,22 +340,30 @@
     if (pill) pill.textContent = `Archive · ${state.projects.length} Projects`;
     const el = document.getElementById("projects-list");
     if (!el) return;
-    const filtered = state.projects.filter((item) => state.projFilter === "전체" || item.category === state.projFilter);
+    const q = (document.getElementById("proj-search")?.value || "").trim().toLowerCase();
+    const filtered = state.projects.filter((item) => {
+      const catOk = state.projFilter === "전체" || item.category === state.projFilter;
+      if (!catOk) return false;
+      if (!q) return true;
+      const hay = `${item.name} ${item.summary} ${item.detail} ${(item.tags || []).join(" ")} ${item.category} ${item.status}`.toLowerCase();
+      return hay.includes(q);
+    });
     el.innerHTML = filtered.map((item) => {
       const upd = item.updated ? `<span class="badge">업데이트 ${esc(item.updated)}</span>` : "";
       const nextLine = item.next ? `<div class="proj-next"><strong>다음 단계</strong> · ${esc(item.next)}</div>` : "";
-      const linkLine = item.link ? `<div class="proj-link-row"><a class="proj-link" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 →")}</a></div>` : "";
+      const detailUrl = `project.html?slug=${encodeURIComponent(item.slug)}`;
+      const linkLine = `<div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;"><a class="proj-link" href="${detailUrl}">상세 보기 →</a>${item.link ? `<a class="proj-link" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 →")}</a>` : ""}</div>`;
       return `
       <div class="card">
         <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span>${upd}</div>
-        <div class="item-title">${esc(item.name)}</div>
+        <div class="item-title"><a href="${detailUrl}">${esc(item.name)}</a></div>
         <p class="item-desc">${esc(item.summary)}</p>
         <div class="outcome">${esc(item.detail)}</div>
         ${nextLine}
         ${linkLine}
       </div>
     `;
-    }).join("");
+    }).join("") || `<p style="color:var(--ink-faint);">검색 결과가 없습니다.</p>`;
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-proj-filter") === state.projFilter));
   }
 
@@ -362,6 +384,8 @@
     document.querySelectorAll("[data-group-filter]").forEach((btn) => btn.addEventListener("click", () => { state.groupFilter = btn.getAttribute("data-group-filter"); renderInvest(); }));
     document.querySelectorAll("[data-sort]").forEach((btn) => btn.addEventListener("click", () => { state.sortBy = btn.getAttribute("data-sort"); renderInvest(); }));
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.addEventListener("click", () => { state.projFilter = btn.getAttribute("data-proj-filter"); renderProjects(); }));
+    const searchEl = document.getElementById("proj-search");
+    if (searchEl) searchEl.addEventListener("input", () => renderProjects());
     const refreshBtn = document.getElementById("refresh-live-btn");
     if (refreshBtn) {
       refreshBtn.addEventListener("click", async () => {

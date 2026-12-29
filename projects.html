@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>프로젝트 — 신창민 × AI 미래 준비</title>
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 </head>
 <body>
@@ -35,12 +35,15 @@
       <p>잘된 것뿐 아니라 보류·실패한 시도도 같은 자리에서 정직하게 기록합니다.</p>
     </section>
 
-    <div class="filters">
-      <button class="filter-btn active" type="button" data-proj-filter="전체">전체</button>
-      <button class="filter-btn" type="button" data-proj-filter="자동화">자동화</button>
-      <button class="filter-btn" type="button" data-proj-filter="웹">웹</button>
-      <button class="filter-btn" type="button" data-proj-filter="사업">사업</button>
-      <button class="filter-btn" type="button" data-proj-filter="취미">취미</button>
+    <div class="filters" style="justify-content:space-between;align-items:center;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="filter-btn active" type="button" data-proj-filter="전체">전체</button>
+        <button class="filter-btn" type="button" data-proj-filter="자동화">자동화</button>
+        <button class="filter-btn" type="button" data-proj-filter="웹">웹</button>
+        <button class="filter-btn" type="button" data-proj-filter="사업">사업</button>
+        <button class="filter-btn" type="button" data-proj-filter="취미">취미</button>
+      </div>
+      <input id="proj-search" type="search" placeholder="검색 (제목·태그)..." style="background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:7px 11px;font-size:0.84rem;min-width:170px;" />
     </div>
 
     <section class="grid-2" id="projects-list"></section>
@@ -52,6 +55,6 @@
       <div class="foot-links"><a href="index.html">홈</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
