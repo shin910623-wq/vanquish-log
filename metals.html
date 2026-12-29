@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>원자재 — Vanquish Log</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark">VL</span>
+        <span>Vanquish Log</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a href="projects.html">프로젝트</a>
+          <a href="journal.html">기록</a>
+          <a href="invest.html">투자</a>
+          <a class="active" href="metals.html">원자재</a>
+          <a href="admin.html">관리자</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="intro-kicker"><span class="dot"></span>금 · 은 · 구리 · 실시간 ETF 시세 자동 연동</div>
+      <h1>원자재 (금 · 은 · 구리)</h1>
+      <p>목표 비중(%)과 국내 상장 대표 ETF 현재가·당일 등락률을 열 때마다 자동으로 불러옵니다. (매수 금액·수량은 공개 제외)</p>
+      <div class="meta-note" id="metals-asof">불러오는 중…</div>
+      <div style="margin-top:12px;">
+        <button class="btn" type="button" id="metals-refresh-btn">↻ 시세 새로고침</button>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>목표 비중 · 실시간 ETF 시세</h2>
+    </div>
+    <section class="grid-3" id="metals-cards"></section>
+
+    <div class="section-head">
+      <h2>비중 계획표 (%)</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>자산</th><th>대표 ETF (자동 조회)</th><th class="num">목표 비중</th><th class="num">현재가</th><th class="num">당일 등락</th></tr>
+        </thead>
+        <tbody id="metals-rows"></tbody>
+      </table>
+    </div>
+
+    <div class="section-head">
+      <h2>연동 방식 안내</h2>
+    </div>
+    <section class="clean-list">
+      <div class="clean-row">
+        <div class="clean-row-main">
+          <span class="clean-row-title">한투 KRX 금현물 계좌 vs ETF</span>
+          <span class="clean-row-sub">한투 공식 API는 KRX 금현물 직접 주문 미지원 → 시세는 ETF로 자동 조회, 실제 매수 수량·평단은 알려 주시면 관리자 페이지에 합산됩니다.</span>
+        </div>
+      </div>
+      <div class="clean-row">
+        <div class="clean-row-main">
+          <span class="clean-row-title">주식과 동일하게 평일 16:00 자동 기록</span>
+          <span class="clean-row-sub">매수 완료 후 수량·평단을 입력하면 일별 손익 달력에도 금·은·구리가 함께 자동 계산됩니다.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>Vanquish Log · 원자재 자동 시세</span>
+      <div class="foot-links">
+        <a href="index.html">홈</a>
+        <a href="invest.html">투자</a>
+        <a href="admin.html">관리자</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const THEME_KEY = "vanquish_theme";
+      function applyTheme(t) {
+        document.documentElement.setAttribute("data-theme", t);
+        localStorage.setItem(THEME_KEY, t);
+        document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+          btn.textContent = t === "light" ? "🌙" : "☀️";
+        });
+      }
+      applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"));
+      });
+
+      function fmtWon(n) { return n ? Number(n).toLocaleString("ko-KR") + "원" : "—"; }
+      function fmtPct(p) {
+        if (p === null || p === undefined || Number.isNaN(Number(p))) return "—";
+        const v = Number(p);
+        return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+      }
+      function cls(v) { return Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : ""; }
+
+      async function loadMetals() {
+        const asof = document.getElementById("metals-asof");
+        const cards = document.getElementById("metals-cards");
+        const rows = document.getElementById("metals-rows");
+        try {
+          const res = await fetch("/api/metals", { cache: "no-store" });
+          const d = await res.json();
+          const t = new Date(d.asOf);
+          const hh = String(t.getHours()).padStart(2, "0");
+          const mm = String(t.getMinutes()).padStart(2, "0");
+          asof.textContent = `자동 시세 반영 (${hh}:${mm} 조회 · KRX 상장 대표 ETF 기준)`;
+
+          cards.innerHTML = d.items.map((m) => `
+            <div class="card">
+              <div class="badges"><span class="badge plan">목표 ${m.targetPct}%</span><span class="badge">${m.code}</span></div>
+              <div class="kpi-label">${m.name}</div>
+              <div class="kpi-value">${fmtWon(m.price)}</div>
+              <div class="kpi-sub ${cls(m.dayChangePct)}"><strong>${fmtPct(m.dayChangePct)}</strong> · ${m.etfName}</div>
+            </div>
+          `).join("");
+
+          rows.innerHTML = d.items.map((m) => `
+            <tr>
+              <td><strong>${m.name}</strong></td>
+              <td>${m.etfName} <span style="font-size:0.75rem;color:var(--ink-faint)">${m.code}</span></td>
+              <td class="num">${m.targetPct}%</td>
+              <td class="num">${fmtWon(m.price)}</td>
+              <td class="num ${cls(m.dayChangePct)}"><strong>${fmtPct(m.dayChangePct)}</strong></td>
+            </tr>
+          `).join("");
+        } catch {
+          asof.textContent = "시세를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+        }
+      }
+
+      document.getElementById("metals-refresh-btn").addEventListener("click", loadMetals);
+      loadMetals();
+    })();
+  </script>
+</body>
+</html>

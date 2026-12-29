@@ -5,6 +5,9 @@
     projects: [],
     journal: null,
     history: { snapshots: [] },
+    calendar: { days: [] },
+    calYear: 2026,
+    calMonth: 12,
     groupFilter: "전체",
     projFilter: "전체",
     sortBy: "weight"
@@ -163,6 +166,51 @@
     }
   }
 
+  function renderCalendar(elId) {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    const y = state.calYear, m = state.calMonth;
+    const firstDow = new Date(y, m - 1, 1).getDay();
+    const lastDay = new Date(y, m, 0).getDate();
+    const map = {};
+    (state.calendar.days || []).forEach((d) => { map[d.date] = d; });
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+
+    let cells = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+    for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+    for (let day = 1; day <= lastDay; day++) {
+      const dow = (firstDow + day - 1) % 7;
+      const key = `${y}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const rec = map[key];
+      const cls = ["cal-cell"];
+      if (dow === 0 || dow === 6) cls.push("weekend");
+      if (rec) {
+        if (rec.dayPct > 0) cls.push("is-up");
+        else if (rec.dayPct < 0) cls.push("is-down");
+      }
+      cells += `
+        <div class="${cls.join(" ")}">
+          <div class="cal-day">${day}</div>
+          ${rec ? `<div class="cal-pct ${clsBySign(rec.dayPct)}">${fmtSignedPct(rec.dayPct)}</div>` : ""}
+        </div>`;
+    }
+
+    el.innerHTML = `
+      <div class="cal-head">
+        <div class="cal-title">${y}년 ${m}월</div>
+        <div class="cal-nav">
+          <button class="btn" type="button" id="cal-prev" style="padding:4px 10px;">‹</button>
+          <button class="btn" type="button" id="cal-next" style="padding:4px 10px;">›</button>
+        </div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+    `;
+    const prev = document.getElementById("cal-prev");
+    const next = document.getElementById("cal-next");
+    if (prev) prev.onclick = () => { if (state.calMonth === 1) { state.calYear -= 1; state.calMonth = 12; } else state.calMonth -= 1; renderCalendar(elId); };
+    if (next) next.onclick = () => { if (state.calMonth === 12) { state.calYear += 1; state.calMonth = 1; } else state.calMonth += 1; renderCalendar(elId); };
+  }
+
   function renderInvest() {
     const summaryEl = document.getElementById("invest-summary");
     const tableEl = document.getElementById("invest-rows");
@@ -181,6 +229,7 @@
       <div class="card"><div class="kpi-label">수익률 · 평단 · 금액</div><div class="kpi-value" style="font-size:1.15rem;">관리자 전용</div><div class="kpi-sub"><a href="admin.html" style="color:var(--accent);font-weight:700;">로그인 →</a></div></div>
     `;
 
+    renderCalendar("invest-calendar");
     renderTrendSVG("invest-trend");
     renderChangelog("invest-changelog", 10);
 
@@ -300,16 +349,23 @@
   async function init() {
     initTheme();
     bindFilters();
-    const [pRes, prRes, jRes, hRes] = await Promise.all([
+    const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
       fetch("data/portfolio.json"),
       fetch("data/projects.json"),
       fetch("data/journal.json"),
-      fetch("data/history.json").catch(() => null)
+      fetch("data/history.json").catch(() => null),
+      fetch("data/daily-calendar.json").catch(() => null)
     ]);
     state.portfolio = await pRes.json();
     state.projects = await prRes.json();
     state.journal = await jRes.json();
     state.history = hRes && hRes.ok ? await hRes.json() : { snapshots: [] };
+    state.calendar = cRes && cRes.ok ? await cRes.json() : { days: [] };
+    if (state.calendar.days && state.calendar.days.length) {
+      const last = state.calendar.days[state.calendar.days.length - 1].date;
+      state.calYear = Number(last.slice(0, 4));
+      state.calMonth = Number(last.slice(5, 7));
+    }
     renderHome();
     renderInvest();
     renderProjects();

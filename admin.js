@@ -33,9 +33,57 @@
     return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   }
 
+  let adminCalY = 2026, adminCalM = 12, adminDays = [];
+
+  function renderAdminCalendar() {
+    const el = document.getElementById("admin-calendar");
+    if (!el) return;
+    const firstDow = new Date(adminCalY, adminCalM - 1, 1).getDay();
+    const lastDay = new Date(adminCalY, adminCalM, 0).getDate();
+    const map = {};
+    adminDays.forEach((d) => { map[d.date] = d; });
+    const dows = ["일", "월", "화", "수", "목", "금", "토"];
+
+    let cells = dows.map((d) => `<div class="cal-dow">${d}</div>`).join("");
+    for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell empty"></div>`;
+    for (let day = 1; day <= lastDay; day++) {
+      const dow = (firstDow + day - 1) % 7;
+      const key = `${adminCalY}-${String(adminCalM).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const rec = map[key];
+      const cls = ["cal-cell"];
+      if (dow === 0 || dow === 6) cls.push("weekend");
+      if (rec) cls.push(rec.dayPct > 0 ? "is-up" : rec.dayPct < 0 ? "is-down" : "");
+      const amtText = rec ? ((rec.dayPnl > 0 ? "+" : "") + Math.round(rec.dayPnl / 10000).toLocaleString("ko-KR") + "만") : "";
+      cells += `
+        <div class="${cls.join(" ")}">
+          <div class="cal-day">${day}</div>
+          ${rec ? `<div class="cal-pct ${clsBySign(rec.dayPct)}">${fmtSignedPct(rec.dayPct)}</div><div class="cal-amt">${amtText}</div>` : ""}
+        </div>`;
+    }
+    el.innerHTML = `
+      <div class="cal-head">
+        <div class="cal-title">${adminCalY}년 ${adminCalM}월</div>
+        <div class="cal-nav">
+          <button class="btn" type="button" id="acal-prev" style="padding:4px 10px;">‹</button>
+          <button class="btn" type="button" id="acal-next" style="padding:4px 10px;">›</button>
+        </div>
+      </div>
+      <div class="cal-grid">${cells}</div>
+    `;
+    document.getElementById("acal-prev").onclick = () => { if (adminCalM === 1) { adminCalY -= 1; adminCalM = 12; } else adminCalM -= 1; renderAdminCalendar(); };
+    document.getElementById("acal-next").onclick = () => { if (adminCalM === 12) { adminCalY += 1; adminCalM = 1; } else adminCalM += 1; renderAdminCalendar(); };
+  }
+
   function renderAdmin(data) {
     const s = data.summary;
     document.getElementById("admin-asof").textContent = "기준: " + data.asOf + " · 추정 총자산 " + fmtMan(data.totalAssetEstimate);
+    adminDays = Array.isArray(data.dailyHistory) ? data.dailyHistory : [];
+    if (adminDays.length) {
+      const last = adminDays[adminDays.length - 1].date;
+      adminCalY = Number(last.slice(0, 4));
+      adminCalM = Number(last.slice(5, 7));
+    }
+    renderAdminCalendar();
 
     document.getElementById("admin-summary").innerHTML = `
       <div class="card"><div class="kpi-label">총자산(추정)</div><div class="kpi-value">${fmtMan(data.totalAssetEstimate)}</div><div class="kpi-sub">국내 주식 외 포함</div></div>
