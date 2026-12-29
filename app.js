@@ -29,8 +29,15 @@
     });
   }
 
-  function fmtSignedPct(p) { const v = Number(p || 0); return (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
-  function clsBySign(v) { return v > 0 ? "up" : v < 0 ? "down" : ""; }
+  function fmtSignedPct(p) {
+    if (p === null || p === undefined || Number.isNaN(Number(p))) return "—";
+    const v = Number(p);
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+  function clsBySign(v) {
+    if (v === null || v === undefined) return "";
+    return Number(v) > 0 ? "up" : Number(v) < 0 ? "down" : "";
+  }
   function esc(str) {
     return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   }
@@ -63,26 +70,26 @@
     const pts = state.history.snapshots || [];
     if (!pts.length) return;
     const w = 640, h = 150, padX = 48, padY = 26;
-    const vals = pts.map((p) => Number(p.totalReturnPct));
-    const minV = Math.min(...vals) - 2;
-    const maxV = Math.max(...vals) + 2;
+    const vals = pts.map((p) => Number(p.lgWeightPct));
+    const minV = Math.max(0, Math.min(...vals) - 2);
+    const maxV = Math.min(100, Math.max(...vals) + 2);
     const span = Math.max(maxV - minV, 1);
 
     const coords = pts.map((p, i) => {
       const x = pts.length === 1 ? w / 2 : padX + (i / (pts.length - 1)) * (w - padX * 2);
-      const y = padY + (1 - (Number(p.totalReturnPct) - minV) / span) * (h - padY * 2);
+      const y = padY + (1 - (Number(p.lgWeightPct) - minV) / span) * (h - padY * 2);
       return { x, y, p };
     });
 
     const poly = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
     el.innerHTML = `
-      <svg class="trend-svg" viewBox="0 0 ${w} ${h}" aria-label="일별 수익률 추이">
+      <svg class="trend-svg" viewBox="0 0 ${w} ${h}" aria-label="LG 계열 비중 추이">
         <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="var(--line)" stroke-width="1"/>
         <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="var(--line)" stroke-dasharray="3 4" stroke-width="1"/>
         ${coords.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="${poly}" />` : ""}
         ${coords.map((c) => `
           <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="var(--accent)" />
-          <text x="${c.x.toFixed(1)}" y="${(c.y - 12).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${fmtSignedPct(c.p.totalReturnPct)}</text>
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 12).toFixed(1)}" text-anchor="middle" fill="var(--ink)" font-size="11" font-weight="700">${Number(c.p.lgWeightPct).toFixed(1)}%</text>
           <text x="${c.x.toFixed(1)}" y="${h - 6}" text-anchor="middle" fill="var(--ink-faint)" font-size="10">${esc(c.p.date.slice(5))}</text>
         `).join("")}
       </svg>
@@ -144,7 +151,7 @@
 
     const teaserEl = document.getElementById("home-invest-meta");
     if (teaserEl) {
-      teaserEl.textContent = `최근 스냅샷 ${state.portfolio.asOf.slice(0, 10)} · 비중(%)과 수익률(%)만 공개, 금액·수량·평단은 관리자 전용`;
+      teaserEl.textContent = `최근 스냅샷 ${state.portfolio.asOf.slice(0, 10)} · 비중(%)만 공개, 수익률·평단·금액은 관리자 전용`;
     }
   }
 
@@ -160,10 +167,10 @@
     if (noteEl) noteEl.textContent = p.asOf + " · " + p.sourceNote;
 
     summaryEl.innerHTML = `
-      <div class="card"><div class="kpi-label">전체 수익률</div><div class="kpi-value ${clsBySign(s.totalReturnPct)}">${fmtSignedPct(s.totalReturnPct)}</div><div class="kpi-sub">국내 ${s.holdingCount}종목</div></div>
+      <div class="card"><div class="kpi-label">추적 종목</div><div class="kpi-value">${s.holdingCount}종목</div><div class="kpi-sub">국내 보유</div></div>
       <div class="card"><div class="kpi-label">LG 계열 비중</div><div class="kpi-value">${s.lgWeightPct.toFixed(1)}%</div><div class="kpi-sub">집중도 점검</div></div>
       <div class="card"><div class="kpi-label">기타 국내 비중</div><div class="kpi-value">${etcPct}%</div><div class="kpi-sub">분산 영역</div></div>
-      <div class="card"><div class="kpi-label">원본 금액 · 평단</div><div class="kpi-value" style="font-size:1.15rem;">관리자 전용</div><div class="kpi-sub"><a href="admin.html" style="color:var(--accent);font-weight:700;">로그인 →</a></div></div>
+      <div class="card"><div class="kpi-label">수익률 · 평단 · 금액</div><div class="kpi-value" style="font-size:1.15rem;">관리자 전용</div><div class="kpi-sub"><a href="admin.html" style="color:var(--accent);font-weight:700;">로그인 →</a></div></div>
     `;
 
     renderTrendSVG("invest-trend");
@@ -187,7 +194,7 @@
         <div class="bar-row">
           <div class="bar-head">
             <span class="bar-name">${esc(h.name)}</span>
-            <span class="bar-val"><strong>${Number(h.weightPct).toFixed(1)}%</strong> · <span class="${clsBySign(h.returnPct)}">${fmtSignedPct(h.returnPct)}</span></span>
+            <span class="bar-val"><strong>${Number(h.weightPct).toFixed(1)}%</strong></span>
           </div>
           <div class="track"><div class="fill ${h.group === "LG 계열" ? "lg" : "etc"}" style="width:${Math.min(100, (h.weightPct / maxW) * 100).toFixed(1)}%"></div></div>
         </div>
@@ -195,15 +202,15 @@
     }
 
     let rows = p.holdings.filter((h) => state.groupFilter === "전체" || h.group === state.groupFilter);
-    if (state.sortBy === "returnDesc") rows = [...rows].sort((a, b) => b.returnPct - a.returnPct);
-    else if (state.sortBy === "returnAsc") rows = [...rows].sort((a, b) => a.returnPct - b.returnPct);
+    if (state.sortBy === "dayDesc") rows = [...rows].sort((a, b) => Number(b.dayChangePct ?? -999) - Number(a.dayChangePct ?? -999));
+    else if (state.sortBy === "dayAsc") rows = [...rows].sort((a, b) => Number(a.dayChangePct ?? 999) - Number(b.dayChangePct ?? 999));
     else rows = [...rows].sort((a, b) => b.weightPct - a.weightPct);
 
     tableEl.innerHTML = rows.map((h) => `
       <tr>
         <td><strong>${esc(h.name)}</strong><div style="font-size:0.75rem;color:var(--ink-faint)">${esc(h.code)} · ${esc(h.group)}</div></td>
         <td class="num">${Number(h.weightPct).toFixed(2)}%</td>
-        <td class="num ${clsBySign(h.returnPct)}"><strong>${fmtSignedPct(h.returnPct)}</strong></td>
+        <td class="num ${clsBySign(h.dayChangePct)}"><strong>${fmtSignedPct(h.dayChangePct)}</strong></td>
       </tr>
     `).join("");
 
@@ -253,7 +260,7 @@
         refreshBtn.textContent = "불러오는 중…";
         refreshBtn.disabled = true;
         await fetchLivePublic();
-        refreshBtn.textContent = "↻ 현재가 새로고침";
+        refreshBtn.textContent = "↻ 현재가 기준 비중 새로고침";
         refreshBtn.disabled = false;
       });
     }

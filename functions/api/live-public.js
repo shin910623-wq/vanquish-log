@@ -31,16 +31,14 @@ export async function onRequestGet(context) {
         liveQuotes[h.code] = {
           price,
           dayChangePct: Number(q.fluctuationsRatio || 0),
-          marketStatus: q.marketStatus || "",
-          localTradedAt: q.localTradedAt || ""
+          marketStatus: q.marketStatus || ""
         };
       } catch {
-        // Fallback to snapshot price for this ticker
+        // Fallback to snapshot price
       }
     })
   );
 
-  let totalBuy = 0;
   let totalEval = 0;
   let lgEval = 0;
   let liveCount = 0;
@@ -53,10 +51,7 @@ export async function onRequestGet(context) {
       liveCount += 1;
       if (q.marketStatus) marketStatus = q.marketStatus;
     }
-    const buy = Number(h.qty) * Number(h.avgPrice);
     const ev = Number(h.qty) * price;
-    const ret = buy > 0 ? Math.round(((ev - buy) / buy) * 10000) / 100 : 0;
-    totalBuy += buy;
     totalEval += ev;
     if (h.group === "LG 계열") lgEval += ev;
     return {
@@ -64,23 +59,21 @@ export async function onRequestGet(context) {
       name: h.name,
       group: h.group,
       ev,
-      returnPct: ret,
       dayChangePct: q ? q.dayChangePct : null
     };
   });
 
+  // Public response ONLY includes weightPct and market dayChangePct (NO returnPct, avgPrice, qty, or amounts!)
   const publicHoldings = computed
     .map((h) => ({
       code: h.code,
       name: h.name,
       group: h.group,
       weightPct: totalEval > 0 ? Math.round((h.ev / totalEval) * 10000) / 100 : 0,
-      returnPct: h.returnPct,
       dayChangePct: h.dayChangePct
     }))
     .sort((a, b) => b.weightPct - a.weightPct);
 
-  const totalReturnPct = totalBuy > 0 ? Math.round(((totalEval - totalBuy) / totalBuy) * 10000) / 100 : 0;
   const lgWeightPct = totalEval > 0 ? Math.round((lgEval / totalEval) * 1000) / 10 : 0;
   const etcWeightPct = Math.round((100 - lgWeightPct) * 10) / 10;
 
@@ -92,8 +85,7 @@ export async function onRequestGet(context) {
       summary: {
         holdingCount: publicHoldings.length,
         lgWeightPct,
-        etcWeightPct,
-        totalReturnPct
+        etcWeightPct
       },
       holdings: publicHoldings
     }),

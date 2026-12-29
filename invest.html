@@ -28,19 +28,19 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="intro-kicker"><span class="dot"></span>Public View · 원본 금액 비공개</div>
-      <h1>투자 현황 · 일별 추이</h1>
-      <p>공개 데이터에는 비중(%)과 수익률(%)만 저장됩니다. 원본 금액·수량·평단은 관리자 로그인 뒤에만 열립니다.</p>
+      <div class="intro-kicker"><span class="dot"></span>Public View · 수익률 · 평단 · 금액 비공개</div>
+      <h1>투자 구성 · 일별 변화</h1>
+      <p>공개 화면에는 종목별 비중(%)과 당일 시장 등락률(%)만 표시됩니다. 수익률 · 평단가 · 수량 · 금액은 관리자 로그인 뒤에만 열립니다.</p>
       <div class="meta-note" id="invest-asof">불러오는 중…</div>
       <div style="margin-top:12px;">
-        <button class="btn" type="button" id="refresh-live-btn">↻ 현재가 새로고침</button>
+        <button class="btn" type="button" id="refresh-live-btn">↻ 현재가 기준 비중 새로고침</button>
       </div>
     </section>
 
     <section class="grid-4" id="invest-summary"></section>
 
     <div class="section-head">
-      <h2>일별 수익률 추이</h2>
+      <h2>LG 계열 비중 추이 (%)</h2>
     </div>
     <section class="card" id="invest-trend"></section>
 
@@ -59,7 +59,7 @@
     </section>
 
     <div class="section-head">
-      <h2>국내 보유 15종목</h2>
+      <h2>국내 보유 15종목 (비중 · 당일 등락)</h2>
     </div>
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
       <div class="filters">
@@ -69,14 +69,14 @@
       </div>
       <div class="filters">
         <button class="filter-btn active" type="button" data-sort="weight">비중순</button>
-        <button class="filter-btn" type="button" data-sort="returnDesc">수익 높은순</button>
-        <button class="filter-btn" type="button" data-sort="returnAsc">손실 큰순</button>
+        <button class="filter-btn" type="button" data-sort="dayDesc">당일 상승순</button>
+        <button class="filter-btn" type="button" data-sort="dayAsc">당일 하락순</button>
       </div>
     </div>
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>종목</th><th class="num">비중</th><th class="num">수익률</th></tr>
+          <tr><th>종목</th><th class="num">비중</th><th class="num">당일 등락</th></tr>
         </thead>
         <tbody id="invest-rows"></tbody>
       </table>
@@ -95,7 +95,7 @@
 
   <footer>
     <div class="wrap foot-inner">
-      <span>공개 파일: <span class="code-inline">data/portfolio.json</span> · <span class="code-inline">data/history.json</span></span>
+      <span>공개 파일: <span class="code-inline">data/portfolio.json</span> · <span class="code-inline">data/history.json</span> (수익률·금액 미포함)</span>
       <div class="foot-links"><a href="index.html">홈</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
