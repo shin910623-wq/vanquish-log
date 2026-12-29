@@ -25,6 +25,8 @@
   function initTheme() {
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      if (btn.dataset.vqThemeBound) return;
+      btn.dataset.vqThemeBound = "1";
       btn.addEventListener("click", () => {
         const cur = document.documentElement.getAttribute("data-theme") || "dark";
         applyTheme(cur === "dark" ? "light" : "dark");
@@ -548,5 +550,6 @@
     fetchNews();
   }
 
+  window.VQ_INIT = init;
   document.addEventListener("DOMContentLoaded", init);
 })();

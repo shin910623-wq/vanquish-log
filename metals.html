@@ -83,6 +83,8 @@
       }
       applyTheme(localStorage.getItem(THEME_KEY) || "dark");
       document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        if (btn.dataset.vqThemeBound) return;
+        btn.dataset.vqThemeBound = "1";
         btn.addEventListener("click", () => applyTheme((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"));
       });
 
@@ -192,5 +194,6 @@
       loadMetalsCalendar();
     })();
   </script>
+  <script src="music-player.js?v=1"></script>
 </body>
 </html>

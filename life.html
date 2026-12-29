@@ -114,10 +114,13 @@
         document.querySelectorAll("[data-theme-toggle]").forEach((b) => (b.textContent = t === "light" ? "🌙" : "☀️"));
       };
       apply(localStorage.getItem(k) || "dark");
-      document.querySelectorAll("[data-theme-toggle]").forEach((b) =>
-        b.addEventListener("click", () => apply((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"))
-      );
+      document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
+        if (b.dataset.vqThemeBound) return;
+        b.dataset.vqThemeBound = "1";
+        b.addEventListener("click", () => apply((document.documentElement.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark"));
+      });
     })();
   </script>
+  <script src="music-player.js?v=1"></script>
 </body>
 </html>

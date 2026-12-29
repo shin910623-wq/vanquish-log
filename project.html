@@ -46,6 +46,8 @@
       root.setAttribute("data-theme", saved);
       document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
         b.textContent = saved === "dark" ? "☀️" : "🌙";
+        if (b.dataset.vqThemeBound) return;
+        b.dataset.vqThemeBound = "1";
         b.addEventListener("click", () => {
           const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
           root.setAttribute("data-theme", next);
@@ -94,5 +96,6 @@
       }
     })();
   </script>
+  <script src="music-player.js?v=1"></script>
 </body>
 </html>
