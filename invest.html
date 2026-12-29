@@ -176,6 +176,26 @@
       </section>
 
       <div class="section-head">
+        <h2>실시간 김치 프리미엄 · 글로벌 지표</h2>
+      </div>
+      <section class="grid-2" style="margin-bottom:14px;">
+        <div class="card" id="kimchi-card">
+          <div class="kpi-label">김치 프리미엄 (Upbit vs 해외 현물)</div>
+          <div class="kpi-value" id="kimchi-pct">불러오는 중…</div>
+          <div class="kpi-sub" id="kimchi-detail">계산식: ((업비트 KRW-BTC ÷ (해외 BTC-USD × USD/KRW)) − 1) × 100</div>
+          <div class="kpi-sub" id="kimchi-meta" style="margin-top:6px;">기준 시각 조회 중…</div>
+        </div>
+        <div class="card" id="fng-card">
+          <div class="kpi-label">크립토 공포·탐욕 지수</div>
+          <div class="kpi-value" id="fng-val">불러오는 중…</div>
+          <div class="kpi-sub" id="fng-sub">Alternative.me · 0(극단적 공포) ~ 100(극단적 탐욕)</div>
+          <div class="kpi-sub" id="fng-meta" style="margin-top:6px;">기준 시각 조회 중…</div>
+        </div>
+      </section>
+      <section class="grid-3" id="global-indices" style="margin-bottom:16px;"></section>
+      <div style="font-size:0.73rem;color:var(--ink-faint);margin:-8px 0 18px;" id="global-asof">※ 각 지표마다 기준 시각과 지연·오류 여부를 표시합니다. 단독 지표만으로 자동 매매하지 않아요.</div>
+
+      <div class="section-head">
         <h2>AI 비트코인 자동투자 운영 원칙</h2>
       </div>
       <section class="clean-list" style="margin-bottom:16px;">
@@ -266,7 +286,7 @@
     </div>
   </footer>
   <script src="chart-modal.js"></script>
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=23"></script>
   <script src="music-player.js?v=11"></script>
 </body>
 </html>

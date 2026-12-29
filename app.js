@@ -465,7 +465,8 @@
         const panel = document.getElementById("itab-" + id);
         if (panel) panel.classList.toggle("hidden", id !== target);
       });
-      if (target === "btc") fetchBtc();
+      if (target === "btc") { fetchBtc(); fetchGlobalMonitor(); }
+      if (target === "aikr") fetchGlobalMonitor();
     };
     document.querySelectorAll("[data-igroup]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -527,6 +528,69 @@
       if (cEl) cEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 실시간`;
     } catch {
       pEl.textContent = "—";
+    }
+  }
+
+  async function fetchGlobalMonitor() {
+    const kPct = document.getElementById("kimchi-pct");
+    const kDet = document.getElementById("kimchi-detail");
+    const kMeta = document.getElementById("kimchi-meta");
+    const fVal = document.getElementById("fng-val");
+    const fSub = document.getElementById("fng-sub");
+    const fMeta = document.getElementById("fng-meta");
+    const idxWrap = document.getElementById("global-indices");
+    const asofEl = document.getElementById("global-asof");
+    if (!kPct || !idxWrap) return;
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch("/api/global", { cache: "no-store", signal: ctrl.signal });
+      clearTimeout(timer);
+      const d = await res.json();
+      const fmtTime = (iso) => {
+        if (!iso) return "미확인";
+        const dt = new Date(iso);
+        if (Number.isNaN(dt.getTime())) return "미확인";
+        return dt.toLocaleString("ko-KR", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+      };
+      if (d?.kimchi?.ok) {
+        const p = d.kimchi.pct;
+        const sign = p > 0 ? "+" : "";
+        const cls = Math.abs(p) >= (d.kimchi.alertRangePct || 3) ? "warn" : p >= 0 ? "up" : "down";
+        const alertTag = Math.abs(p) >= (d.kimchi.alertRangePct || 3) ? " ⚠️ ±3% 이탈" : "";
+        kPct.innerHTML = `<span class="${cls}">${sign}${p.toFixed(2)}%</span>${alertTag}`;
+        kDet.textContent = `업비트 ${Math.round(d.kimchi.btcKrw).toLocaleString("ko-KR")}원 · ${d.kimchi.globalExchange} $${Math.round(d.kimchi.btcUsd).toLocaleString("en-US")} · 환율 ${Math.round(d.kimchi.usdKrw).toLocaleString("ko-KR")}원`;
+        kMeta.textContent = `시세 기준 ${fmtTime(d.kimchi.btcKrwAsOf)} · 환율 ${fmtTime(d.kimchi.fxAsOf)} · 계산식: ${d.kimchi.formula}`;
+      } else {
+        kPct.textContent = "지연 · 조회 실패";
+        kMeta.textContent = "데이터가 불안정할 때는 자동 주문을 멈추고 다시 확인해요.";
+      }
+      if (d?.fng?.ok) {
+        const v = d.fng.value;
+        const tone = v <= 25 ? "down" : v >= 75 ? "up" : "";
+        fVal.innerHTML = `<span class="${tone}">${v}</span> · ${d.fng.label}`;
+        fSub.textContent = "Alternative.me · 0(극단적 공포) ~ 100(극단적 탐욕)";
+        fMeta.textContent = `기준 시각 ${fmtTime(d.fng.asOf)}`;
+      } else {
+        fVal.textContent = "조회 실패";
+        fMeta.textContent = "잠시 후 다시 시도해 주세요.";
+      }
+      if (Array.isArray(d?.indices)) {
+        idxWrap.innerHTML = d.indices.map((it) => {
+          if (!it.ok) {
+            return `<div class="card"><div class="kpi-label">${esc(it.label)}</div><div class="kpi-value" style="font-size:1rem;">지연/실패</div><div class="kpi-sub">조회 실패 · ${fmtTime(it.asOf)}</div></div>`;
+          }
+          const chg = Number(it.chgPct);
+          const sign = chg > 0 ? "+" : "";
+          const cls = chg > 0 ? "up" : chg < 0 ? "down" : "";
+          const valStr = it.unit === "%" ? `${it.price.toFixed(2)}%` : `${it.price.toLocaleString("en-US", { maximumFractionDigits: 2 })}${it.unit ? " " + it.unit : ""}`;
+          return `<div class="card"><div class="kpi-label">${esc(it.label)}</div><div class="kpi-value" style="font-size:1.05rem;">${valStr}</div><div class="kpi-sub"><span class="${cls}">${Number.isFinite(chg) ? sign + chg.toFixed(2) + "%" : "—"}</span> · ${fmtTime(it.asOf)}</div></div>`;
+        }).join("");
+      }
+      if (asofEl) asofEl.textContent = `※ 조회 시각 ${fmtTime(d.asOf)} (60초 캐시) · 지연·실패 지표가 있으면 자동 주문을 일시 중단하는 원칙이에요.`;
+    } catch {
+      kPct.textContent = "연결 지연";
+      if (asofEl) asofEl.textContent = "※ 글로벌 모니터링 연결이 지연 중이에요. 다시 시도해 주세요.";
     }
   }
 
