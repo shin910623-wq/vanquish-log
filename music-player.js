@@ -77,6 +77,25 @@
     }
   }
 
+  function ensureNavButton() {
+    const navRight = document.querySelector(".nav-right");
+    if (!navRight) return null;
+    let btn = document.getElementById("vq-nav-music-btn");
+    if (btn) return btn;
+    btn = document.createElement("button");
+    btn.id = "vq-nav-music-btn";
+    btn.type = "button";
+    btn.className = "vq-nav-music";
+    btn.setAttribute("aria-label", "음악 재생/일시정지 (Nujabes - aruarian dance)");
+    btn.setAttribute("title", "Nujabes — aruarian dance");
+    btn.innerHTML = `<span class="vq-nm-icon">♪</span><span class="vq-nm-label">재생</span>`;
+    btn.addEventListener("click", togglePlay);
+    const themeBtn = navRight.querySelector("[data-theme-toggle]");
+    if (themeBtn) navRight.insertBefore(btn, themeBtn);
+    else navRight.appendChild(btn);
+    return btn;
+  }
+
   function ensureDock() {
     let dock = document.getElementById("vq-music-dock");
     if (dock) return dock;
@@ -148,6 +167,29 @@
         overflow: hidden;
         border: 1px solid var(--line);
         background: #000;
+      }
+      .vq-nav-music {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        height: 36px;
+        padding: 0 11px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .vq-nav-music:hover { border-color: var(--accent); }
+      .vq-nav-music.is-playing { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+      @media (max-width: 640px) {
+        .vq-nav-music .vq-nm-label { display: none; }
+        .vq-nav-music { padding: 0 9px; }
       }
       #vq-music-dock.is-minimized {
         width: auto;
@@ -252,6 +294,14 @@
           ? "❚❚ 일시정지"
           : "▶ 재생";
     const loopLabel = looping ? "반복 켬" : "반복 끔";
+    const navBtn = ensureNavButton();
+    if (navBtn) {
+      const icon = navBtn.querySelector(".vq-nm-icon");
+      const label = navBtn.querySelector(".vq-nm-label");
+      navBtn.classList.toggle("is-playing", playing);
+      if (icon) icon.textContent = connecting ? "…" : playing ? "❚❚" : "♪";
+      if (label) label.textContent = connecting ? "연결 중" : playing ? "재생 중" : "재생";
+    }
     const statusHTML = `${statusText} · <a href="${WATCH_URL}" target="_blank" rel="noopener" style="color:var(--accent);">원본 영상 ↗</a>`;
 
     // 홈 카드 동기화
@@ -345,6 +395,7 @@
   }
 
   function bindCardControls() {
+    ensureNavButton();
     const hPlay = document.getElementById("music-play-btn");
     const hLoop = document.getElementById("music-loop-btn");
     if (hPlay && !hPlay.dataset.vqBound) {
