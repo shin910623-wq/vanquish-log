@@ -228,9 +228,13 @@
         .vq-nav-music { padding: 0 9px; }
       }
       #vq-top-music-bar {
+        position: sticky;
+        top: 62px;
+        z-index: 40;
         background: transparent;
         border-bottom: 0;
         padding: 10px 0 0;
+        pointer-events: none;
       }
       #vq-top-music-bar .vq-tmb-outer {
         max-width: var(--max, 1120px);
@@ -240,6 +244,7 @@
         justify-content: flex-end;
       }
       #vq-top-music-bar .vq-tmb-inner {
+        pointer-events: auto;
         max-width: 520px;
         width: 100%;
         margin: 0;
@@ -291,7 +296,7 @@
       .vq-tmb-btn:hover { border-color: var(--accent); }
       .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 0 12px; }
       @media (max-width: 640px) {
-        #vq-top-music-bar { padding: 10px 0 0; }
+        #vq-top-music-bar { top: 88px; padding: 8px 0 0; }
         #vq-top-music-bar .vq-tmb-outer { padding: 0 14px; justify-content: stretch; }
         #vq-top-music-bar .vq-tmb-inner { max-width: none; padding: 6px 8px; gap: 7px; }
         .vq-tmb-mid { display: none; }
