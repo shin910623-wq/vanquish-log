@@ -1,49 +1,99 @@
-async function verify(cookieHeader, secret) {
-  const match = (cookieHeader || "").match(/(?:^|;\s*)vq_session=([^;]+)/);
-  if (!match) return false;
-  const parts = match[1].split(".");
-  if (parts.length !== 2) return false;
-  const [payload, sigHex] = parts;
-
+async function hmacSign(secret, message) {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
+    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
-  const expectedBuf = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
-  const expectedHex = [...new Uint8Array(expectedBuf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
 
-  if (expectedHex.length !== sigHex.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expectedHex.length; i++) diff |= expectedHex.charCodeAt(i) ^ sigHex.charCodeAt(i);
-  if (diff !== 0) return false;
+function getCookie(req, name) {
+  const cookie = req.headers.get("Cookie") || "";
+  const m = cookie.match(new RegExp("(?:^|;\\s*)" + name + "=([^;]+)"));
+  return m ? decodeURIComponent(m[1]) : "";
+}
 
+async function verifySession(req, secret) {
+  const token = getCookie(req, "vq_session");
+  if (!token || !token.includes(".")) return null;
+  const [payloadB64, sigHex] = token.split(".");
+  const expected = await hmacSign(secret, payloadB64);
+  if (sigHex !== expected) return null;
   try {
-    const data = JSON.parse(atob(payload));
-    return data.sub === "admin" && Number(data.exp) > Date.now();
+    const payload = JSON.parse(atob(payloadB64.replace(/-/g, "+").replace(/_/g, "/")));
+    if (!payload.exp || Date.now() > payload.exp) return null;
+    return payload;
   } catch {
-    return false;
+    return null;
   }
 }
 
 export async function onRequestGet(context) {
-  const { request, env } = context;
-  if (!env.SESSION_SECRET || !env.PRIVATE_PORTFOLIO_JSON) {
+  const { SESSION_SECRET, PRIVATE_PORTFOLIO_JSON } = context.env;
+  if (!SESSION_SECRET || !PRIVATE_PORTFOLIO_JSON) {
     return Response.json({ error: "서버 환경변수 설정이 필요합니다." }, { status: 500 });
   }
-
-  const ok = await verify(request.headers.get("Cookie"), env.SESSION_SECRET);
-  if (!ok) {
+  const session = await verifySession(context.request, SESSION_SECRET);
+  if (!session) {
     return Response.json({ error: "로그인이 필요합니다." }, { status: 401 });
   }
 
-  return new Response(env.PRIVATE_PORTFOLIO_JSON, {
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Cache-Control": "no-store"
-    }
+  const data = JSON.parse(PRIVATE_PORTFOLIO_JSON);
+  const url = new URL(context.request.url);
+  if (url.searchParams.get("live") !== "0" && Array.isArray(data.holdings)) {
+    const liveQuotes = {};
+    await Promise.all(
+      data.holdings.map(async (h) => {
+        try {
+          const res = await fetch(`https://m.stock.naver.com/api/stock/${h.code}/basic`, {
+            headers: { "User-Agent": "Mozilla/5.0 (compatible; VanquishLog/1.0)", "Accept": "application/json" },
+            cf: { cacheTtl: 30, cacheEverything: true }
+          });
+          if (!res.ok) return;
+          const q = await res.json();
+          const price = parseInt(String(q.closePrice || "0").replace(/,/g, ""), 10);
+          if (Number.isFinite(price) && price > 0) {
+            liveQuotes[h.code] = { price, marketStatus: q.marketStatus || "" };
+          }
+        } catch {}
+      })
+    );
+
+    const oldTotalEval = Number(data.summary?.totalEval || 0);
+    let totalBuy = 0, totalEval = 0, lgEval = 0, liveCount = 0, marketStatus = "";
+
+    data.holdings = data.holdings.map((h) => {
+      const q = liveQuotes[h.code];
+      const price = q ? q.price : Number(h.price || 0);
+      if (q) { liveCount += 1; if (q.marketStatus) marketStatus = q.marketStatus; }
+      const buy = Math.round(Number(h.qty) * Number(h.avgPrice));
+      const ev = Math.round(Number(h.qty) * price);
+      const pnl = ev - buy;
+      const returnPct = buy > 0 ? Math.round((pnl / buy) * 10000) / 100 : 0;
+      totalBuy += buy; totalEval += ev;
+      if (h.group === "LG 계열") lgEval += ev;
+      return { ...h, price, buyAmount: buy, evalAmount: ev, pnl, returnPct };
+    });
+
+    data.holdings.forEach((h) => {
+      h.weightPct = totalEval > 0 ? Math.round((h.evalAmount / totalEval) * 10000) / 100 : 0;
+    });
+    data.holdings.sort((a, b) => b.weightPct - a.weightPct);
+
+    const delta = totalEval - oldTotalEval;
+    data.summary = {
+      ...data.summary,
+      totalAssetEstimate: Number(data.summary?.totalAssetEstimate || totalEval) + delta,
+      totalBuy,
+      totalEval,
+      totalPnl: totalEval - totalBuy,
+      totalReturnPct: totalBuy > 0 ? Math.round(((totalEval - totalBuy) / totalBuy) * 10000) / 100 : 0,
+      lgWeightPct: totalEval > 0 ? Math.round((lgEval / totalEval) * 1000) / 10 : 0
+    };
+    data.live = { updatedAt: new Date().toISOString(), liveCount, marketStatus };
+  }
+
+  return new Response(JSON.stringify(data), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
   });
 }

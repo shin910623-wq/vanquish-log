@@ -247,6 +247,39 @@
     document.querySelectorAll("[data-group-filter]").forEach((btn) => btn.addEventListener("click", () => { state.groupFilter = btn.getAttribute("data-group-filter"); renderInvest(); }));
     document.querySelectorAll("[data-sort]").forEach((btn) => btn.addEventListener("click", () => { state.sortBy = btn.getAttribute("data-sort"); renderInvest(); }));
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.addEventListener("click", () => { state.projFilter = btn.getAttribute("data-proj-filter"); renderProjects(); }));
+    const refreshBtn = document.getElementById("refresh-live-btn");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
+        refreshBtn.textContent = "불러오는 중…";
+        refreshBtn.disabled = true;
+        await fetchLivePublic();
+        refreshBtn.textContent = "↻ 현재가 새로고침";
+        refreshBtn.disabled = false;
+      });
+    }
+  }
+
+  async function fetchLivePublic() {
+    if (!document.getElementById("invest-summary")) return;
+    try {
+      const res = await fetch("/api/live-public", { cache: "no-store" });
+      if (!res.ok) return;
+      const live = await res.json();
+      if (!live || !live.holdings || !live.holdings.length) return;
+      const t = new Date(live.asOf);
+      const hh = String(t.getHours()).padStart(2, "0");
+      const mm = String(t.getMinutes()).padStart(2, "0");
+      const st = live.marketStatus === "OPEN" ? "장중 실시간" : "장 마감 기준 현재가";
+      state.portfolio = {
+        ...state.portfolio,
+        asOf: `${st} 자동 반영 (${hh}:${mm} 조회 · ${live.liveCount}종목)`,
+        summary: live.summary,
+        holdings: live.holdings
+      };
+      renderInvest();
+    } catch {
+      // keep snapshot fallback
+    }
   }
 
   async function init() {
@@ -266,6 +299,7 @@
     renderInvest();
     renderProjects();
     renderJournal();
+    fetchLivePublic();
   }
 
   document.addEventListener("DOMContentLoaded", init);
