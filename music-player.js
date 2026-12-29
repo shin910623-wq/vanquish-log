@@ -1,10 +1,18 @@
 (function () {
   if (window.VQMusic) return;
 
-  const VID = "qYcoJpqCha4";
-  const TITLE = "aruarian dance";
-  const ARTIST = "Nujabes";
-  const WATCH_URL = `https://www.youtube.com/watch?v=${VID}`;
+  const PLAYLIST = [
+    { id: "qYcoJpqCha4", title: "aruarian dance", artist: "Nujabes" },
+    { id: "2wK27xW4OFI", title: "reflection eternal", artist: "Nujabes" },
+    { id: "0AU41nKXyVM", title: "Waltz for Life Will Born", artist: "Uyama Hiroto" },
+    { id: "XQpvCiYVvOc", title: "With Rainy Eyes", artist: "Emancipator" },
+    { id: "cHQ-oVSYkeU", title: "Lamp", artist: "haruka nakamura" }
+  ];
+  let trackIdx = 0;
+  let VID = PLAYLIST[0].id;
+  let TITLE = PLAYLIST[0].title;
+  let ARTIST = PLAYLIST[0].artist;
+  let WATCH_URL = `https://www.youtube.com/watch?v=${VID}`;
   const DEFAULT_STATUS = "YouTube 임베드 재생 · 클릭 시에만 시작 · 기본 볼륨 30%";
   const ALLOWED_PAGES = new Set([
     "",
@@ -101,12 +109,16 @@
           <span class="vq-tmb-time" id="vq-tmb-time">0:00 / --:--</span>
         </div>
         <div class="vq-tmb-actions">
+          <button class="vq-tmb-btn" id="vq-tmb-prev" type="button" aria-label="이전 곡">‹</button>
+          <button class="vq-tmb-btn" id="vq-tmb-next" type="button" aria-label="다음 곡">›</button>
           <button class="vq-tmb-btn" id="vq-tmb-loop" type="button" aria-pressed="false">반복 끔</button>
           <button class="vq-tmb-btn primary" id="vq-tmb-play" type="button">▶ 재생</button>
         </div>
       </div>
       </div>
     `;
+    bar.querySelector("#vq-tmb-prev").addEventListener("click", () => switchTrack(-1));
+    bar.querySelector("#vq-tmb-next").addEventListener("click", () => switchTrack(1));
     bar.querySelector("#vq-tmb-play").addEventListener("click", togglePlay);
     bar.querySelector("#vq-tmb-loop").addEventListener("click", toggleLoop);
     header.insertAdjacentElement("afterend", bar);
@@ -245,7 +257,7 @@
       }
       #vq-top-music-bar .vq-tmb-inner {
         pointer-events: auto;
-        max-width: 520px;
+        max-width: 590px;
         width: 100%;
         margin: 0;
         padding: 6px 10px 6px 10px;
@@ -412,6 +424,10 @@
       const tLoop = topBar.querySelector("#vq-tmb-loop");
       const tTime = topBar.querySelector("#vq-tmb-time");
       const tFill = topBar.querySelector("#vq-tmb-fill");
+      const tTitle = topBar.querySelector(".vq-tmb-title");
+      const tKicker = topBar.querySelector(".vq-tmb-kicker");
+      if (tKicker) tKicker.textContent = `♪ 홈페이지 BGM · ${trackIdx + 1}/${PLAYLIST.length}`;
+      if (tTitle) tTitle.innerHTML = `${TITLE} <span class="vq-tmb-artist">· ${ARTIST}</span>`;
       if (tPlay) tPlay.textContent = playLabel;
       if (tLoop) { tLoop.textContent = loopLabel; tLoop.setAttribute("aria-pressed", String(looping)); }
       if (tTime) tTime.textContent = timeStr;
@@ -472,7 +488,9 @@
         dLoop.textContent = loopLabel;
         dLoop.setAttribute("aria-pressed", String(looping));
       }
-      if (dSub) dSub.textContent = timeStr;
+      const dTitle = dock.querySelector("#vq-dock-title");
+      if (dTitle) dTitle.textContent = `${TITLE} · ${ARTIST}`;
+      if (dSub) dSub.textContent = `${trackIdx + 1}/${PLAYLIST.length} · ${timeStr}`;
       if (dGlyph) dGlyph.classList.toggle("is-playing", playing);
       if (dStatus) {
         dStatus.classList.toggle("is-error", statusIsError);
@@ -596,10 +614,7 @@
               if (looping) {
                 try { ev.target.seekTo(0); ev.target.playVideo(); } catch {}
               } else {
-                playing = false;
-                curSec = 0;
-                syncUI();
-                setStatus(`재생 완료 · ${ARTIST} — ${TITLE}`, false);
+                switchTrack(1);
               }
             }
           },
@@ -640,6 +655,29 @@
           errorMsg = "api_load_failed";
           setStatus("YouTube 플레이어를 불러오지 못했어요. 다시 시도하거나 원본 링크로 들어 주세요", true);
         });
+    }
+  }
+
+  function switchTrack(delta) {
+    trackIdx = (trackIdx + delta + PLAYLIST.length) % PLAYLIST.length;
+    const t = PLAYLIST[trackIdx];
+    VID = t.id;
+    TITLE = t.title;
+    ARTIST = t.artist;
+    WATCH_URL = `https://www.youtube.com/watch?v=${VID}`;
+    curSec = 0;
+    lockedDurSec = 0;
+    errorMsg = "";
+    syncUI();
+    if (started && player && ready && player.loadVideoById) {
+      connecting = true;
+      setStatus(`다음 곡 연결 중 · ${ARTIST} — ${TITLE}`, false);
+      startPlayTimeout();
+      try { player.loadVideoById(VID); } catch { createPlayer(); }
+    } else if (started) {
+      createPlayer();
+    } else {
+      setStatus(`${trackIdx + 1}/${PLAYLIST.length} 대기 · ${ARTIST} — ${TITLE}`, false);
     }
   }
 
