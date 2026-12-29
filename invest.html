@@ -40,6 +40,14 @@
       </div>
     </section>
 
+    <div class="filters" id="invest-subtabs" style="margin:6px 0 18px;">
+      <button class="filter-btn active" type="button" data-itabs="kr">국내주식</button>
+      <button class="filter-btn" type="button" data-itabs="us">해외주식</button>
+      <a class="filter-btn" href="metals.html">원자재 ↗</a>
+      <button class="filter-btn" type="button" data-itabs="btc">비트코인 (AI)</button>
+    </div>
+
+    <div id="itab-kr">
     <section class="grid-4" id="invest-summary"></section>
 
     <div class="section-head">
@@ -109,6 +117,69 @@
       <h2>추가 연동 예정 자산</h2>
     </div>
     <section class="grid-2" id="invest-watch"></section>
+    </div>
+
+    <div id="itab-us" class="hidden">
+      <section class="card" style="margin-bottom:16px;">
+        <div class="badges"><span class="badge plan">준비됨</span><span class="badge">실시간 USD/KRW 연동</span></div>
+        <div class="item-title">해외주식 포트폴리오</div>
+        <p class="item-desc">종목 티커(예: AAPL, TSLA, QQQ)와 수량·평단을 알려 주시면 실시간 주가와 달러 환율을 적용해 비중·달력·관리자 손익에 함께 합산됩니다.</p>
+        <div class="kpi-value" id="fx-rate-tab" style="margin-top:14px;">—</div>
+        <div class="kpi-sub" id="fx-sub-tab">실시간 환율 조회 중…</div>
+      </section>
+    </div>
+
+    <div id="itab-btc" class="hidden">
+      <section class="grid-4">
+        <div class="card">
+          <div class="kpi-label">BTC 현재가 (업비트)</div>
+          <div class="kpi-value" id="btc-price" style="font-size:1.18rem;">불러오는 중…</div>
+          <div class="kpi-sub" id="btc-chg">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">AI 운용 상태</div>
+          <div class="kpi-value" style="font-size:1.12rem;">대기 중</div>
+          <div class="kpi-sub">API 연결 전 (DRY_RUN)</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">현재 포지션</div>
+          <div class="kpi-value" style="font-size:1.12rem;">없음</div>
+          <div class="kpi-sub">누적 기록 0회</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">리스크 안전장치</div>
+          <div class="kpi-value" style="font-size:1.08rem;">저배율 제한</div>
+          <div class="kpi-sub">고배율(30~40배) 금지</div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2>AI 비트코인 자동투자 운영 원칙 (icenovel 구조 참고)</h2>
+      </div>
+      <section class="clean-list" style="margin-bottom:16px;">
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="clean-row-title">① 읽기 전용 API → 체결·손익·수수료·복기 투명 기록</span>
+            <span class="clean-row-sub">실전 주문 전 포지션·자산 추이·실패 기록까지 모두 자동 누적해 검증합니다.</span>
+          </div>
+          <span class="badge plan">1단계</span>
+        </div>
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="clean-row-title">② 손절·포지션 한도 강제 (감정 배제)</span>
+            <span class="clean-row-sub">icenovel OKX 기록(30~40배 고배율 연패)을 반면교사 삼아 무리한 레버리지를 차단합니다.</span>
+          </div>
+          <span class="badge warn">안전</span>
+        </div>
+        <div class="clean-row">
+          <div class="clean-row-main">
+            <span class="clean-row-title">③ 거래소 연결 대기 (업비트 · 바이낸스 · OKX)</span>
+            <span class="clean-row-sub">사용하실 거래소만 정해 주시면 읽기 전용 키 연동 후 AI 매매일지를 자동으로 채웁니다.</span>
+          </div>
+          <span class="badge">대기</span>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer>
@@ -118,6 +189,6 @@
     </div>
   </footer>
   <script src="chart-modal.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

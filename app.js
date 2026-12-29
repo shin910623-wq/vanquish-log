@@ -363,6 +363,33 @@
         refreshBtn.disabled = false;
       });
     }
+    document.querySelectorAll("[data-itabs]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-itabs");
+        document.querySelectorAll("[data-itabs]").forEach((b) => b.classList.toggle("active", b === btn));
+        ["kr", "us", "btc"].forEach((id) => {
+          const panel = document.getElementById("itab-" + id);
+          if (panel) panel.classList.toggle("hidden", id !== target);
+        });
+        if (target === "btc") fetchBtc();
+      });
+    });
+  }
+
+  async function fetchBtc() {
+    const pEl = document.getElementById("btc-price");
+    const cEl = document.getElementById("btc-chg");
+    if (!pEl) return;
+    try {
+      const res = await fetch("/api/btc", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d.price) { pEl.textContent = "—"; return; }
+      pEl.textContent = Math.round(d.price / 10000).toLocaleString("ko-KR") + "만 원";
+      if (cEl) cEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 실시간`;
+    } catch {
+      pEl.textContent = "—";
+    }
   }
 
   async function fetchLivePublic() {
@@ -399,6 +426,10 @@
       if (!d.rate) { rateEl.textContent = "—"; return; }
       rateEl.textContent = Number(d.rate).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
       if (subEl) subEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 해외주식 티커 추가 대기`;
+      const rt = document.getElementById("fx-rate-tab");
+      const st = document.getElementById("fx-sub-tab");
+      if (rt) rt.textContent = rateEl.textContent;
+      if (st) st.innerHTML = subEl.innerHTML;
     } catch {
       rateEl.textContent = "—";
     }
