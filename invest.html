@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -9,41 +9,73 @@
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="index.html">Vanquish Log <span>invest</span></a>
-      <nav class="menu">
-        <a href="index.html">홈</a>
-        <a class="active" href="invest.html">투자 현황</a>
-        <a href="projects.html">프로젝트</a>
-        <a href="journal.html">기록·회고</a>
-        <a href="admin.html">관리자</a>
-      </nav>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">VL</span>
+        <span>Vanquish Log</span>
+        <span class="brand-sub">invest</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a class="active" href="invest.html">투자</a>
+          <a href="projects.html">프로젝트</a>
+          <a href="journal.html">기록</a>
+          <a href="admin.html">관리자</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <h1>투자 현황 (공개용 · 비중/수익률)</h1>
-      <p>공개 파일에는 원본 금액·수량·평단이 아예 저장되지 않습니다. 전체 상세 내역은 관리자 로그인에서 확인합니다.</p>
+      <div class="status-pill"><span class="status-dot"></span>Public View · 금액 비공개</div>
+      <h1>투자 대시보드</h1>
+      <p>공개 파일에는 원본 금액·수량·평단이 전혀 저장되지 않습니다. 전체 상세 내역은 관리자 로그인에서만 조회됩니다.</p>
       <div class="meta-note" id="invest-asof">불러오는 중…</div>
     </section>
 
     <section class="grid-4" id="invest-summary"></section>
 
-    <section class="card">
-      <div class="stat-label">그룹별 집중도</div>
-      <div id="invest-alloc"></div>
+    <section class="grid-bento">
+      <div class="card donut-box">
+        <div id="invest-donut"></div>
+        <div class="legend-row" id="invest-legend"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">상위 비중 6종목 (%)</div>
+        <div class="bars" id="invest-top-bars"></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="kpi-label">수익률 상위 4종목</div>
+        <div class="bars" id="invest-best"></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">수익률 하위 4종목</div>
+        <div class="bars" id="invest-worst"></div>
+      </div>
     </section>
 
     <div class="section-head">
       <h2>국내 보유 15종목</h2>
     </div>
-    <div class="filters">
-      <button class="filter-btn active" type="button" data-group-filter="전체">전체</button>
-      <button class="filter-btn" type="button" data-group-filter="LG 계열">LG 계열</button>
-      <button class="filter-btn" type="button" data-group-filter="기타 국내">기타 국내</button>
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+      <div class="filters">
+        <button class="filter-btn active" type="button" data-group-filter="전체">전체</button>
+        <button class="filter-btn" type="button" data-group-filter="LG 계열">LG 계열</button>
+        <button class="filter-btn" type="button" data-group-filter="기타 국내">기타 국내</button>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" type="button" data-sort="weight">비중순</button>
+        <button class="filter-btn" type="button" data-sort="returnDesc">수익 높은순</button>
+        <button class="filter-btn" type="button" data-sort="returnAsc">손실 큰순</button>
+      </div>
     </div>
     <div class="table-wrap">
-      <table style="min-width:340px;">
+      <table>
         <thead>
           <tr>
             <th>종목</th>
@@ -62,7 +94,13 @@
   </main>
 
   <footer>
-    <div class="wrap">공개 데이터: <span class="code-inline">data/portfolio.json</span> (금액 제외) · 상세 내역은 서버 인증 <span class="code-inline">/api/admin/portfolio</span></div>
+    <div class="wrap foot-inner">
+      <span>공개 데이터: <span class="code-inline">data/portfolio.json</span></span>
+      <div class="foot-links">
+        <a href="index.html">홈</a>
+        <a href="admin.html">관리자 로그인</a>
+      </div>
+    </div>
   </footer>
   <script src="app.js"></script>
 </body>

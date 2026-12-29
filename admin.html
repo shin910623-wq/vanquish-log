@@ -1,43 +1,36 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>관리자 — Vanquish Log</title>
   <link rel="stylesheet" href="styles.css" />
-  <style>
-    .login-box { max-width: 400px; margin: 0 auto; }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
-    .field input {
-      width: 100%; padding: 12px 14px; border: 1px solid var(--line);
-      border-radius: 10px; font-size: 1rem; background: #fff;
-    }
-    .btn-primary {
-      width: 100%; padding: 12px 14px; border: 0; border-radius: 10px;
-      background: var(--ink); color: #fff; font-size: 0.98rem; font-weight: 700; cursor: pointer;
-    }
-    .err { color: var(--up); font-size: 0.86rem; margin-top: 10px; min-height: 1.2em; }
-    .hidden { display: none !important; }
-  </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
-      <a class="brand" href="index.html">Vanquish Log <span>admin</span></a>
-      <nav class="menu">
-        <a href="index.html">홈</a>
-        <a href="invest.html">투자 현황</a>
-        <a href="projects.html">프로젝트</a>
-        <a href="journal.html">기록·회고</a>
-        <a class="active" href="admin.html">관리자</a>
-      </nav>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">VL</span>
+        <span>Vanquish Log</span>
+        <span class="brand-sub">admin</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a href="invest.html">투자</a>
+          <a href="projects.html">프로젝트</a>
+          <a href="journal.html">기록</a>
+          <a class="active" href="admin.html">관리자</a>
+        </nav>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
     </div>
   </header>
 
   <main class="wrap">
     <section id="login-view" class="card login-box">
-      <h1 style="margin:0 0 8px;font-size:1.35rem;">관리자 로그인</h1>
+      <div class="badges"><span class="badge warn">Server Auth</span></div>
+      <h1 style="margin:0 0 8px;font-size:1.38rem;">관리자 로그인</h1>
       <p class="item-desc" style="margin-bottom:18px;">전체 금액 · 수량 · 평단 · 손익은 서버 인증을 통과한 뒤에만 표시됩니다.</p>
       <form id="login-form">
         <div class="field">
@@ -48,19 +41,20 @@
           <label for="admin-pw">비밀번호</label>
           <input id="admin-pw" name="password" type="password" autocomplete="current-password" required />
         </div>
-        <button class="btn-primary" type="submit">로그인</button>
+        <button class="btn btn-accent" style="width:100%;" type="submit">로그인</button>
         <div id="login-err" class="err"></div>
       </form>
-      <p class="meta-note" style="margin-top:16px;">※ 이 페이지는 Cloudflare Pages 배포 후 환경변수(<span class="code-inline">ADMIN_ID</span>, <span class="code-inline">ADMIN_PASSWORD</span>, <span class="code-inline">SESSION_SECRET</span>, <span class="code-inline">PRIVATE_PORTFOLIO_JSON</span>)가 설정돼야 동작합니다.</p>
+      <p class="meta-note" style="margin-top:16px;">※ 암호화 환경변수(<span class="code-inline">ADMIN_ID</span>, <span class="code-inline">ADMIN_PASSWORD</span>, <span class="code-inline">SESSION_SECRET</span>, <span class="code-inline">PRIVATE_PORTFOLIO_JSON</span>) 설정 완료 후 열립니다.</p>
     </section>
 
     <section id="admin-view" class="hidden">
       <section class="hero" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
         <div>
+          <div class="status-pill"><span class="status-dot"></span>Authenticated</div>
           <h1>전체 자산 상세 (관리자 전용)</h1>
           <p id="admin-asof">불러오는 중…</p>
         </div>
-        <button id="logout-btn" class="privacy-btn" type="button">로그아웃</button>
+        <button id="logout-btn" class="btn" type="button">로그아웃</button>
       </section>
 
       <section class="grid-4" id="admin-summary"></section>
@@ -69,7 +63,7 @@
         <h2>국내 보유 15종목 전체 내역</h2>
       </div>
       <div class="table-wrap">
-        <table>
+        <table style="min-width:680px;">
           <thead>
             <tr>
               <th>종목</th>
@@ -89,7 +83,9 @@
   </main>
 
   <footer>
-    <div class="wrap">원본 금액 데이터는 서버 환경변수에만 보관되며 일반 공개 페이지에는 내려가지 않습니다.</div>
+    <div class="wrap foot-inner">
+      <span>원본 금액은 서버 암호화 환경변수에만 보관됩니다.</span>
+    </div>
   </footer>
   <script src="admin.js"></script>
 </body>

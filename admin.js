@@ -1,35 +1,36 @@
 (function () {
+  const THEME_KEY = "vanquish_theme";
   const loginView = document.getElementById("login-view");
   const adminView = document.getElementById("admin-view");
   const loginForm = document.getElementById("login-form");
   const loginErr = document.getElementById("login-err");
   const logoutBtn = document.getElementById("logout-btn");
 
-  function fmtWon(n) {
-    return Number(n || 0).toLocaleString("ko-KR") + "원";
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem(THEME_KEY, t);
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.textContent = t === "light" ? "🌙" : "☀️";
+      btn.setAttribute("aria-label", t === "light" ? "다크모드로 전환" : "라이트모드로 전환");
+    });
   }
 
-  function fmtMan(n) {
-    return Math.round(Number(n || 0) / 10000).toLocaleString("ko-KR") + "만 원";
+  function initTheme() {
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "dark";
+        applyTheme(cur === "dark" ? "light" : "dark");
+      });
+    });
   }
 
-  function fmtSignedPct(p) {
-    const v = Number(p || 0);
-    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
-  }
-
-  function clsBySign(v) {
-    if (v > 0) return "up";
-    if (v < 0) return "down";
-    return "";
-  }
-
+  function fmtWon(n) { return Number(n || 0).toLocaleString("ko-KR") + "원"; }
+  function fmtMan(n) { return Math.round(Number(n || 0) / 10000).toLocaleString("ko-KR") + "만 원"; }
+  function fmtSignedPct(p) { const v = Number(p || 0); return (v > 0 ? "+" : "") + v.toFixed(2) + "%"; }
+  function clsBySign(v) { return v > 0 ? "up" : v < 0 ? "down" : ""; }
   function esc(str) {
-    return String(str || "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;");
+    return String(str || "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   }
 
   function renderAdmin(data) {
@@ -37,31 +38,15 @@
     document.getElementById("admin-asof").textContent = "기준: " + data.asOf + " · 추정 총자산 " + fmtMan(data.totalAssetEstimate);
 
     document.getElementById("admin-summary").innerHTML = `
-      <div class="card">
-        <div class="stat-label">총자산(추정)</div>
-        <div class="stat-value">${fmtMan(data.totalAssetEstimate)}</div>
-        <div class="stat-sub">국내 주식 외 포함</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">총 매입금액</div>
-        <div class="stat-value">${fmtMan(s.totalBuy)}</div>
-        <div class="stat-sub">${s.holdingCount}종목</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">총 평가금액</div>
-        <div class="stat-value">${fmtMan(s.totalEval)}</div>
-        <div class="stat-sub">LG 계열 ${s.lgWeightPct.toFixed(1)}%</div>
-      </div>
-      <div class="card">
-        <div class="stat-label">평가손익</div>
-        <div class="stat-value ${clsBySign(s.totalPnl)}">${fmtMan(s.totalPnl)}</div>
-        <div class="stat-sub ${clsBySign(s.totalReturnPct)}">${fmtSignedPct(s.totalReturnPct)}</div>
-      </div>
+      <div class="card"><div class="kpi-label">총자산(추정)</div><div class="kpi-value">${fmtMan(data.totalAssetEstimate)}</div><div class="kpi-sub">국내 주식 외 포함</div></div>
+      <div class="card"><div class="kpi-label">총 매입금액</div><div class="kpi-value">${fmtMan(s.totalBuy)}</div><div class="kpi-sub">${s.holdingCount}종목</div></div>
+      <div class="card"><div class="kpi-label">총 평가금액</div><div class="kpi-value">${fmtMan(s.totalEval)}</div><div class="kpi-sub">LG 계열 ${s.lgWeightPct.toFixed(1)}%</div></div>
+      <div class="card"><div class="kpi-label">평가손익</div><div class="kpi-value ${clsBySign(s.totalPnl)}">${fmtMan(s.totalPnl)}</div><div class="kpi-sub ${clsBySign(s.totalReturnPct)}">${fmtSignedPct(s.totalReturnPct)}</div></div>
     `;
 
     document.getElementById("admin-rows").innerHTML = data.holdings.map((h) => `
       <tr>
-        <td><strong>${esc(h.name)}</strong><br><span style="font-size:0.78rem;color:var(--muted)">${esc(h.code)} · ${Number(h.weightPct).toFixed(1)}%</span></td>
+        <td><strong>${esc(h.name)}</strong><div style="font-size:0.76rem;color:var(--ink-faint)">${esc(h.code)} · ${Number(h.weightPct).toFixed(1)}%</div></td>
         <td class="num">${Number(h.qty).toLocaleString("ko-KR")}</td>
         <td class="num">${fmtWon(h.avgPrice)}</td>
         <td class="num">${fmtWon(h.price)}</td>
@@ -79,15 +64,9 @@
   async function loadPrivate() {
     try {
       const res = await fetch("/api/admin/portfolio", { credentials: "same-origin" });
-      if (res.ok) {
-        const data = await res.json();
-        renderAdmin(data);
-        return true;
-      }
+      if (res.ok) { renderAdmin(await res.json()); return true; }
       return false;
-    } catch {
-      return false;
-    }
+    } catch { return false; }
   }
 
   loginForm.addEventListener("submit", async (e) => {
@@ -109,7 +88,7 @@
       }
       await loadPrivate();
     } catch {
-      loginErr.textContent = "서버에 연결할 수 없습니다. Cloudflare Pages 배포 후 이용해 주세요.";
+      loginErr.textContent = "서버에 연결할 수 없습니다.";
     }
   });
 
@@ -120,5 +99,5 @@
     document.getElementById("admin-pw").value = "";
   });
 
-  document.addEventListener("DOMContentLoaded", loadPrivate);
+  document.addEventListener("DOMContentLoaded", () => { initTheme(); loadPrivate(); });
 })();
