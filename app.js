@@ -237,7 +237,7 @@
         <div class="cal-title">${y}년 ${m}월 ${sumBadge}</div>
         <div class="cal-nav">
           <button class="btn" type="button" id="cal-prev" style="padding:4px 10px;">‹</button>
-          <button class="btn" type="button" id="cal-next" style="padding:4px 10px;">›</button>
+          <button class="btn" type="button" id="cal-next" style="padding:4px 10px;" ${(y > new Date().getFullYear() || (y === new Date().getFullYear() && m >= new Date().getMonth() + 1)) ? 'disabled aria-disabled="true"' : ""}>›</button>
         </div>
       </div>
       <div class="cal-grid">${cells}</div>
@@ -316,9 +316,9 @@
 
     tableEl.innerHTML = rows.map((h) => `
       <tr class="clickable-row" data-chart-code="${esc(h.code)}" data-chart-name="${esc(h.name)}" title="눌러서 차트 보기">
-        <td><strong>${esc(h.name)}</strong><div style="font-size:0.75rem;color:var(--ink-faint)">${esc(h.code)} · ${esc(h.group)} · 차트 보기</div></td>
+        <td><strong>${esc(h.name)}</strong><div style="font-size:0.75rem;color:var(--ink-faint)">${esc(h.code)} · ${esc(h.group)}</div></td>
         <td class="num">${Number(h.weightPct).toFixed(2)}%</td>
-        <td class="num ${clsBySign(h.dayChangePct)}"><strong>${fmtSignedPct(h.dayChangePct)}</strong></td>
+        <td class="num ${clsBySign(h.dayChangePct)}"><strong>${fmtSignedPct(h.dayChangePct)}</strong> <span style="color:var(--ink-faint);font-weight:400;">›</span></td>
       </tr>
     `).join("");
     tableEl.querySelectorAll("[data-chart-code]").forEach((tr) => {
