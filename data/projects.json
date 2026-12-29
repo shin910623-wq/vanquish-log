@@ -16,12 +16,28 @@
     "detail": "정적 HTML/CSS/JS + JSON 구조라 Cloudflare Pages·GitHub Pages에 월 0원으로 배포 가능."
   },
   {
-    "slug": "btc-journal",
-    "name": "비트코인 자동 일지",
-    "status": "구상",
+    "slug": "youtube-daily-me",
+    "name": "일일 자기관리 AI 유튜브",
+    "status": "계획",
     "category": "자동화",
-    "summary": "거래소 읽기 전용 API를 붙여 체결·손익·복기를 하루 단위로 자동 기록하는 모듈.",
-    "detail": "고배율 자동매매 대신 실패·원칙 위반을 그대로 남기는 기록 시스템 지향."
+    "summary": "매일 건강한 나를 가꾸는 '나를 담기' 루틴 영상을 AI로 기획·제작하는 유튜브 자동화 프로젝트.",
+    "detail": "건강·운동·습관 중심의 데일리 콘텐츠 제작 파이프라인 구상 중."
+  },
+  {
+    "slug": "youtube-buddhism-sleep",
+    "name": "불교·수면 롱폼 AI 유튜브",
+    "status": "계획",
+    "category": "자동화",
+    "summary": "부처님 말씀·신화·옛이야기를 담은 롱폼 및 수면 시 들을 영상을 AI로 제작하는 자동화 프로젝트.",
+    "detail": "대본·내레이션·배경 이미지·편집 자동화 파이프라인 구상 중."
+  },
+  {
+    "slug": "btc-journal",
+    "name": "업비트 비트코인 자동 일지",
+    "status": "진행 중",
+    "category": "자동화",
+    "summary": "업비트(KRW-BTC) 원화 현물 API를 붙여 체결·손익·복기를 하루 단위로 자동 기록하는 모듈.",
+    "detail": "강제청산 위험이 없는 현물 전용으로, 실패·원칙 위반을 그대로 남기는 기록 시스템 지향."
   },
   {
     "slug": "summit-system",
