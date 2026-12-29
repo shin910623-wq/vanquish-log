@@ -457,16 +457,29 @@
         refreshBtn.disabled = false;
       });
     }
-    document.querySelectorAll("[data-itabs]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-itabs");
-        document.querySelectorAll("[data-itabs]").forEach((b) => b.classList.toggle("active", b === btn));
-        ["kr", "us", "btc"].forEach((id) => {
-          const panel = document.getElementById("itab-" + id);
-          if (panel) panel.classList.toggle("hidden", id !== target);
-        });
-        if (target === "btc") fetchBtc();
+    const showItab = (target) => {
+      document.querySelectorAll("[data-itabs]").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-itabs") === target);
       });
+      ["kr", "us", "btc", "aikr"].forEach((id) => {
+        const panel = document.getElementById("itab-" + id);
+        if (panel) panel.classList.toggle("hidden", id !== target);
+      });
+      if (target === "btc") fetchBtc();
+    };
+    document.querySelectorAll("[data-igroup]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const grp = btn.getAttribute("data-igroup");
+        document.querySelectorAll("[data-igroup]").forEach((b) => b.classList.toggle("active", b === btn));
+        const mineNav = document.getElementById("invest-subtabs-mine");
+        const aiNav = document.getElementById("invest-subtabs-ai");
+        if (mineNav) mineNav.classList.toggle("hidden", grp !== "mine");
+        if (aiNav) aiNav.classList.toggle("hidden", grp !== "ai");
+        showItab(grp === "ai" ? "btc" : "kr");
+      });
+    });
+    document.querySelectorAll("[data-itabs]").forEach((btn) => {
+      btn.addEventListener("click", () => showItab(btn.getAttribute("data-itabs")));
     });
   }
 
