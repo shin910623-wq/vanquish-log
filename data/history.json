@@ -1,0 +1,29 @@
+{
+  "updatedAt": "2026-12-29",
+  "snapshots": [
+    {
+      "date": "2026-12-28",
+      "totalReturnPct": -16.21,
+      "lgWeightPct": 82.0,
+      "holdingCount": 15,
+      "headline": "현대차 신규 편입 · 국내 15종목 스냅샷 확정",
+      "changes": [
+        "현대차 신규 편입 반영 (이랜시스 제외)",
+        "토스·키움 합산 기준 국내 15종목 비중(%)·수익률(%) 재정리",
+        "LG 계열 비중 82.0% · 기타 국내 18.0% 기록"
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "totalReturnPct": -16.21,
+      "lgWeightPct": 82.0,
+      "holdingCount": 15,
+      "headline": "Vanquish Log 공개 배포 · 일별 변경 로그 도입",
+      "changes": [
+        "Cloudflare Pages 무료 웹 배포 (vanquish-log.pages.dev)",
+        "공개 화면 원본 금액·수량·평단 완전 제거, 관리자 서버 인증 연결",
+        "홈 구성을 아카이브·프로젝트·변경 로그 중심으로 개편"
+      ]
+    }
+  ]
+}

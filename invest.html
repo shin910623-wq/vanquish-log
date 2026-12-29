@@ -12,14 +12,13 @@
       <a class="brand" href="index.html">
         <span class="brand-mark">VL</span>
         <span>Vanquish Log</span>
-        <span class="brand-sub">invest</span>
       </a>
       <div class="nav-right">
         <nav class="menu">
           <a href="index.html">홈</a>
-          <a class="active" href="invest.html">투자</a>
           <a href="projects.html">프로젝트</a>
           <a href="journal.html">기록</a>
+          <a class="active" href="invest.html">투자</a>
           <a href="admin.html">관리자</a>
         </nav>
         <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
@@ -29,14 +28,22 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="status-pill"><span class="status-dot"></span>Public View · 금액 비공개</div>
-      <h1>투자 대시보드</h1>
-      <p>공개 파일에는 원본 금액·수량·평단이 전혀 저장되지 않습니다. 전체 상세 내역은 관리자 로그인에서만 조회됩니다.</p>
+      <div class="intro-kicker"><span class="dot"></span>Public View · 원본 금액 비공개</div>
+      <h1>투자 현황 · 일별 추이</h1>
+      <p>공개 데이터에는 비중(%)과 수익률(%)만 저장됩니다. 원본 금액·수량·평단은 관리자 로그인 뒤에만 열립니다.</p>
       <div class="meta-note" id="invest-asof">불러오는 중…</div>
     </section>
 
     <section class="grid-4" id="invest-summary"></section>
 
+    <div class="section-head">
+      <h2>일별 수익률 추이</h2>
+    </div>
+    <section class="card" id="invest-trend"></section>
+
+    <div class="section-head">
+      <h2>포트폴리오 구성</h2>
+    </div>
     <section class="grid-bento">
       <div class="card donut-box">
         <div id="invest-donut"></div>
@@ -48,21 +55,10 @@
       </div>
     </section>
 
-    <section class="grid-2">
-      <div class="card">
-        <div class="kpi-label">수익률 상위 4종목</div>
-        <div class="bars" id="invest-best"></div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">수익률 하위 4종목</div>
-        <div class="bars" id="invest-worst"></div>
-      </div>
-    </section>
-
     <div class="section-head">
       <h2>국내 보유 15종목</h2>
     </div>
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
       <div class="filters">
         <button class="filter-btn active" type="button" data-group-filter="전체">전체</button>
         <button class="filter-btn" type="button" data-group-filter="LG 계열">LG 계열</button>
@@ -77,15 +73,16 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr>
-            <th>종목</th>
-            <th class="num">비중</th>
-            <th class="num">수익률</th>
-          </tr>
+          <tr><th>종목</th><th class="num">비중</th><th class="num">수익률</th></tr>
         </thead>
         <tbody id="invest-rows"></tbody>
       </table>
     </div>
+
+    <div class="section-head" id="changelog">
+      <h2>일별 데이터 변경 이력</h2>
+    </div>
+    <section class="changelog" id="invest-changelog"></section>
 
     <div class="section-head">
       <h2>추가 연동 예정 자산</h2>
@@ -95,11 +92,8 @@
 
   <footer>
     <div class="wrap foot-inner">
-      <span>공개 데이터: <span class="code-inline">data/portfolio.json</span></span>
-      <div class="foot-links">
-        <a href="index.html">홈</a>
-        <a href="admin.html">관리자 로그인</a>
-      </div>
+      <span>공개 파일: <span class="code-inline">data/portfolio.json</span> · <span class="code-inline">data/history.json</span></span>
+      <div class="foot-links"><a href="index.html">홈</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
   <script src="app.js"></script>
