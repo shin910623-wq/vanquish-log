@@ -87,6 +87,7 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "상단 음악 바");
     bar.innerHTML = `
+      <div class="vq-tmb-outer">
       <div class="vq-tmb-inner">
         <div class="vq-tmb-left">
           <span class="vq-tmb-badge" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -103,6 +104,7 @@
           <button class="vq-tmb-btn" id="vq-tmb-loop" type="button" aria-pressed="false">반복 끔</button>
           <button class="vq-tmb-btn primary" id="vq-tmb-play" type="button">▶ 재생</button>
         </div>
+      </div>
       </div>
     `;
     bar.querySelector("#vq-tmb-play").addEventListener("click", togglePlay);
@@ -228,12 +230,20 @@
       #vq-top-music-bar {
         background: transparent;
         border-bottom: 0;
-        padding: 12px 20px 0;
+        padding: 10px 0 0;
+      }
+      #vq-top-music-bar .vq-tmb-outer {
+        max-width: var(--max, 1120px);
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: flex-end;
       }
       #vq-top-music-bar .vq-tmb-inner {
-        max-width: 580px;
-        margin: 0 auto;
-        padding: 6px 12px 6px 10px;
+        max-width: 520px;
+        width: 100%;
+        margin: 0;
+        padding: 6px 10px 6px 10px;
         min-height: 44px;
         border-radius: 999px;
         background: var(--surface);
@@ -281,8 +291,9 @@
       .vq-tmb-btn:hover { border-color: var(--accent); }
       .vq-tmb-btn.primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 0 12px; }
       @media (max-width: 640px) {
-        #vq-top-music-bar { padding: 10px 12px 0; }
-        #vq-top-music-bar .vq-tmb-inner { padding: 6px 8px; gap: 7px; }
+        #vq-top-music-bar { padding: 10px 0 0; }
+        #vq-top-music-bar .vq-tmb-outer { padding: 0 14px; justify-content: stretch; }
+        #vq-top-music-bar .vq-tmb-inner { max-width: none; padding: 6px 8px; gap: 7px; }
         .vq-tmb-mid { display: none; }
         .vq-tmb-artist { display: none; }
       }
