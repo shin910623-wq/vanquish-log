@@ -42,14 +42,14 @@
   <script>
     (async () => {
       const root = document.documentElement;
-      const saved = localStorage.getItem("vq_theme") || "dark";
+      const saved = localStorage.getItem("vanquish_theme") || "dark";
       root.setAttribute("data-theme", saved);
       document.querySelectorAll("[data-theme-toggle]").forEach((b) => {
         b.textContent = saved === "dark" ? "☀️" : "🌙";
         b.addEventListener("click", () => {
           const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
           root.setAttribute("data-theme", next);
-          localStorage.setItem("vq_theme", next);
+          localStorage.setItem("vanquish_theme", next);
           b.textContent = next === "dark" ? "☀️" : "🌙";
         });
       });

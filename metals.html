@@ -126,7 +126,7 @@
             <div class="cal-title">${calY}년 ${calM}월 ${sumBadge}</div>
             <div class="cal-nav">
               <button class="btn" type="button" id="mcal-prev" style="padding:4px 10px;">‹</button>
-              <button class="btn" type="button" id="mcal-next" style="padding:4px 10px;">›</button>
+              <button class="btn" type="button" id="mcal-next" style="padding:4px 10px;" ${(calY > new Date().getFullYear() || (calY === new Date().getFullYear() && calM >= new Date().getMonth() + 1)) ? 'disabled aria-disabled="true"' : ""}>›</button>
             </div>
           </div>
           <div class="cal-grid">${cells}</div>`;
