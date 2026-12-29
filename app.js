@@ -99,20 +99,35 @@
     `;
   }
 
-  function renderDonutSVG(lgPct, etcPct) {
+  function renderPortfolioDonut(holdings) {
+    const palette = ["#7dd3fc", "#34d399", "#a78bfa", "#fbbf24", "#f87171", "#64748b"];
+    const sorted = [...(holdings || [])].sort((a, b) => Number(b.weightPct || 0) - Number(a.weightPct || 0));
+    const top5 = sorted.slice(0, 5);
+    const restSum = Math.max(0, sorted.slice(5).reduce((acc, h) => acc + Number(h.weightPct || 0), 0));
+    const slices = top5.map((h, i) => ({ label: h.name, pct: Number(h.weightPct || 0), color: palette[i] }));
+    if (restSum > 0.01) slices.push({ label: `기타 ${sorted.length - 5}종목`, pct: Number(restSum.toFixed(1)), color: palette[5] });
+
     const r = 68, c = 2 * Math.PI * r;
-    const lgLen = (lgPct / 100) * c, etcLen = (etcPct / 100) * c;
-    return `
-      <svg class="donut-svg" viewBox="0 0 180 180" aria-label="그룹별 비중 도넛 차트">
-        <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="20"></circle>
-        <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--accent)" stroke-width="20"
-          stroke-dasharray="${lgLen.toFixed(2)} ${c.toFixed(2)}" transform="rotate(-90 90 90)"></circle>
-        <circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--ok)" stroke-width="20"
-          stroke-dasharray="${etcLen.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-lgLen).toFixed(2)}" transform="rotate(-90 90 90)"></circle>
-        <text x="90" y="84" text-anchor="middle" fill="var(--ink-faint)" font-size="11" font-weight="700">LG 계열 비중</text>
-        <text x="90" y="106" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="800">${lgPct.toFixed(1)}%</text>
+    let offset = 0;
+    const circles = slices.map((sl) => {
+      const len = (sl.pct / 100) * c;
+      const el = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${sl.color}" stroke-width="20" stroke-dasharray="${len.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 90 90)"></circle>`;
+      offset += len;
+      return el;
+    }).join("");
+
+    const svg = `
+      <svg class="donut-svg" viewBox="0 0 180 180" aria-label="전체 포트폴리오 비중 도넛 차트">
+        <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="20"></circle>
+        ${circles}
+        <text x="90" y="84" text-anchor="middle" fill="var(--ink-faint)" font-size="11" font-weight="700">전체 포트폴리오</text>
+        <text x="90" y="106" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="800">${sorted.length}종목</text>
       </svg>
     `;
+    const legend = slices.map((sl) => `
+      <div class="legend-item"><span class="legend-left"><i class="swatch" style="background:${sl.color}"></i>${esc(sl.label)}</span><strong>${sl.pct.toFixed(1)}%</strong></div>
+    `).join("");
+    return { svg, legend };
   }
 
   function renderHome() {
@@ -260,11 +275,9 @@
     const dEl = document.getElementById("invest-donut");
     const lEl = document.getElementById("invest-legend");
     if (dEl && lEl) {
-      dEl.innerHTML = renderDonutSVG(Number(s.lgWeightPct), Number(etcPct));
-      lEl.innerHTML = `
-        <div class="legend-item"><span class="legend-left"><i class="swatch" style="background:var(--accent)"></i>LG 계열</span><strong>${s.lgWeightPct.toFixed(1)}%</strong></div>
-        <div class="legend-item"><span class="legend-left"><i class="swatch" style="background:var(--ok)"></i>기타 국내</span><strong>${etcPct}%</strong></div>
-      `;
+      const { svg, legend } = renderPortfolioDonut(p.holdings);
+      dEl.innerHTML = svg;
+      lEl.innerHTML = legend;
     }
 
     const barEl = document.getElementById("invest-top-bars");
