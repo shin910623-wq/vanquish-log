@@ -37,29 +37,31 @@
       <div class="stats-strip" id="home-strip"></div>
     </section>
 
-    <section class="card music-card" aria-label="오늘의 한 곡" style="margin:0 0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+    <section class="card music-card" aria-label="오늘의 한 곡" style="margin:0 0 28px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 220px;">
         <div class="music-glyph" id="music-glyph" aria-hidden="true">
           <span></span><span></span><span></span><span></span>
         </div>
         <div style="min-width:0;">
           <div style="font-size:0.72rem;font-weight:700;color:var(--accent);letter-spacing:0.02em;">오늘의 한 곡</div>
-          <div style="font-size:0.96rem;font-weight:750;color:var(--ink);">For You — Instrumental</div>
-          <div style="font-size:0.78rem;color:var(--ink-dim);">Hikaru Utada · 가사 없이 멜로디만, 조용히 기록하는 시간에 어울리는 곡</div>
+          <div style="font-size:0.96rem;font-weight:750;color:var(--ink);">aruarian dance</div>
+          <div style="font-size:0.78rem;color:var(--ink-dim);">Nujabes · 가사 없이 흐르는 재즈 힙합, 조용히 기록하는 시간에 어울리는 곡</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
             <div style="flex:1;max-width:160px;height:4px;border-radius:999px;background:var(--line);overflow:hidden;">
               <div id="music-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.3s linear;"></div>
             </div>
-            <span id="music-time" style="font-size:0.72rem;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap;">0:00 / 5:22</span>
+            <span id="music-time" style="font-size:0.72rem;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap;">0:00 / --:--</span>
           </div>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
         <button class="btn" id="music-loop-btn" type="button" aria-pressed="false" style="min-height:44px;padding:0 12px;">반복 끔</button>
-        <button class="btn primary" id="music-play-btn" type="button" style="min-height:44px;min-width:80px;">▶ 재생</button>
+        <button class="btn primary" id="music-play-btn" type="button" style="min-height:44px;min-width:88px;">▶ 재생</button>
       </div>
-      <div id="yt-music-host" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
-      <div style="width:100%;font-size:0.7rem;color:var(--ink-faint);">공식 YouTube 임베드 재생 (클릭 시에만 시작 · 기본 볼륨 30%) · <a href="https://www.youtube.com/watch?v=r9MVdKgp-wU" target="_blank" rel="noopener" style="color:var(--accent);">원본 링크 ↗</a></div>
+      <div id="yt-music-wrap" style="display:none;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#000;">
+        <div id="yt-music-host" style="position:relative;width:100%;aspect-ratio:16/9;max-height:180px;"></div>
+      </div>
+      <div id="music-status" style="width:100%;font-size:0.72rem;color:var(--ink-faint);">YouTube 임베드 재생 · 클릭 시에만 시작 · 기본 볼륨 30% · <a href="https://www.youtube.com/watch?v=qYcoJpqCha4" target="_blank" rel="noopener" style="color:var(--accent);">원본 영상 ↗</a></div>
     </section>
 
     <div class="section-head">
@@ -126,38 +128,88 @@
   <script src="app.js?v=16"></script>
   <script>
     (() => {
-      const VID = "r9MVdKgp-wU";
-      let player = null, ready = false, playing = false, looping = false, timer = null;
+      const VID = "qYcoJpqCha4";
+      const WATCH_URL = `https://www.youtube.com/watch?v=${VID}`;
+      let player = null, ready = false, playing = false, looping = false, timer = null, connectTimer = null, connecting = false, durSec = 0;
       const playBtn = document.getElementById("music-play-btn");
       const loopBtn = document.getElementById("music-loop-btn");
       const bar = document.getElementById("music-bar");
       const timeEl = document.getElementById("music-time");
       const glyph = document.getElementById("music-glyph");
-      if (!playBtn) return;
+      const wrap = document.getElementById("yt-music-wrap");
+      const host = document.getElementById("yt-music-host");
+      const statusEl = document.getElementById("music-status");
+      if (!playBtn || !host) return;
 
       const fmt = (s) => {
         s = Math.max(0, Math.floor(s || 0));
         return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
       };
-      const tick = () => {
-        if (!player || !ready) return;
-        const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
-        const dur = player.getDuration ? player.getDuration() : 322;
-        if (dur > 0) bar.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
-        timeEl.textContent = `${fmt(cur)} / ${fmt(dur || 322)}`;
+      const clearConnectTimer = () => {
+        if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; }
+      };
+      const showStatus = (msg, isError = false) => {
+        if (!statusEl) return;
+        statusEl.style.color = isError ? "#ef4444" : "var(--ink-faint)";
+        statusEl.innerHTML = `${msg} · <a href="${WATCH_URL}" target="_blank" rel="noopener" style="color:var(--accent);">원본 영상 ↗</a>`;
       };
       const setUI = (isPlay) => {
         playing = isPlay;
+        playBtn.disabled = false;
         playBtn.textContent = isPlay ? "❚❚ 일시정지" : "▶ 재생";
         if (glyph) glyph.classList.toggle("is-playing", isPlay);
       };
-      const loadYT = () => new Promise((resolve) => {
+      const failUI = (msg) => {
+        clearConnectTimer();
+        connecting = false;
+        playing = false;
+        playBtn.disabled = false;
+        playBtn.textContent = "↻ 다시 시도";
+        if (glyph) glyph.classList.remove("is-playing");
+        showStatus(msg, true);
+      };
+      const tick = () => {
+        if (!player || !ready) return;
+        const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
+        const d = player.getDuration ? player.getDuration() : 0;
+        if (d > 0) durSec = d;
+        if (durSec > 0) bar.style.width = `${Math.min(100, (cur / durSec) * 100)}%`;
+        timeEl.textContent = `${fmt(cur)} / ${durSec > 0 ? fmt(durSec) : "--:--"}`;
+      };
+
+      const loadYT = () => new Promise((resolve, reject) => {
         if (window.YT && window.YT.Player) return resolve();
-        window.onYouTubeIframeAPIReady = () => resolve();
+        const prevReady = window.onYouTubeIframeAPIReady;
+        window.onYouTubeIframeAPIReady = () => {
+          try { if (typeof prevReady === "function") prevReady(); } catch {}
+          resolve();
+        };
+        const existing = document.querySelector('script[src="https://www.youtube.com/iframe_api"]');
+        if (existing) {
+          existing.addEventListener("error", () => reject(new Error("api_load_failed")), { once: true });
+          return;
+        }
         const s = document.createElement("script");
         s.src = "https://www.youtube.com/iframe_api";
+        s.async = true;
+        s.onerror = () => reject(new Error("api_load_failed"));
         document.head.appendChild(s);
       });
+
+      const buildIframe = () => {
+        const iframe = document.createElement("iframe");
+        iframe.id = "yt-music-iframe";
+        iframe.title = "Nujabes - aruarian dance";
+        const origin = encodeURIComponent(window.location.origin);
+        iframe.src = `https://www.youtube.com/embed/${VID}?enablejsapi=1&autoplay=1&controls=1&rel=0&playsinline=1&origin=${origin}`;
+        iframe.style.cssText = "width:100%;height:100%;border:0;display:block;";
+        iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+        iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+        iframe.setAttribute("allowfullscreen", "");
+        host.innerHTML = "";
+        host.appendChild(iframe);
+        return iframe;
+      };
 
       loopBtn.addEventListener("click", () => {
         looping = !looping;
@@ -166,39 +218,92 @@
       });
 
       playBtn.addEventListener("click", async () => {
-        if (!player) {
-          playBtn.textContent = "연결 중…";
+        if (connecting) return;
+
+        if (player && ready) {
+          if (playing) {
+            try { player.pauseVideo(); } catch {}
+          } else {
+            showStatus("재생을 시작합니다 · 기본 볼륨 30%");
+            try { player.playVideo(); } catch { failUI("재생을 시작하지 못했어요. 아래 플레이어나 원본 링크를 이용해 주세요"); }
+          }
+          return;
+        }
+
+        connecting = true;
+        playBtn.textContent = "연결 중…";
+        playBtn.disabled = true;
+        wrap.style.display = "block";
+        showStatus("YouTube 임베드 연결 중… (10초 안에 안 열리면 안내가 뜹니다)");
+
+        // 사용자 클릭 직후 즉시 iframe을 삽입해 모바일 자동재생 제스처를 유지
+        buildIframe();
+
+        clearConnectTimer();
+        connectTimer = setTimeout(() => {
+          if (!playing && !ready) {
+            failUI("연결 시간이 초과됐어요. 아래 플레이어를 직접 누르거나 원본 링크로 들어 주세요");
+          }
+        }, 10000);
+
+        try {
           await loadYT();
-          player = new YT.Player("yt-music-host", {
-            height: "1",
-            width: "1",
-            videoId: VID,
-            playerVars: { autoplay: 0, controls: 0, modestbranding: 1, playsinline: 1 },
+          player = new YT.Player("yt-music-iframe", {
             events: {
               onReady: () => {
+                clearConnectTimer();
                 ready = true;
+                connecting = false;
+                playBtn.disabled = false;
                 try { player.setVolume(30); } catch {}
-                player.playVideo();
+                tick();
+                try { player.playVideo(); } catch {}
+                if (timer) clearInterval(timer);
                 timer = setInterval(tick, 500);
+                showStatus("YouTube 임베드 재생 · 클릭 시에만 시작 · 기본 볼륨 30%");
               },
               onStateChange: (ev) => {
-                if (ev.data === YT.PlayerState.PLAYING) setUI(true);
-                else if (ev.data === YT.PlayerState.PAUSED) setUI(false);
-                else if (ev.data === YT.PlayerState.ENDED) {
-                  if (looping) { player.seekTo(0); player.playVideo(); }
-                  else { setUI(false); bar.style.width = "0%"; }
+                if (ev.data === YT.PlayerState.PLAYING) {
+                  clearConnectTimer();
+                  connecting = false;
+                  setUI(true);
+                  tick();
+                  showStatus("재생 중 · Nujabes — aruarian dance · 볼륨 30%");
+                } else if (ev.data === YT.PlayerState.PAUSED) {
+                  setUI(false);
+                } else if (ev.data === YT.PlayerState.ENDED) {
+                  if (looping) {
+                    try { player.seekTo(0); player.playVideo(); } catch {}
+                  } else {
+                    setUI(false);
+                    bar.style.width = "0%";
+                  }
                 }
+              },
+              onError: (ev) => {
+                const code = ev && ev.data;
+                const map = {
+                  2: "잘못된 영상 주소예요",
+                  5: "이 브라우저에서 재생할 수 없어요",
+                  100: "영상을 찾을 수 없어요",
+                  101: "권리 정책으로 임베드 재생이 제한된 영상이에요",
+                  150: "권리 정책으로 임베드 재생이 제한된 영상이에요"
+                };
+                failUI(map[code] || `재생 오류(코드 ${code}). 원본 영상 링크로 확인해 주세요`);
               }
             }
           });
-          return;
+        } catch {
+          failUI("플레이어를 불러오지 못했어요. 아래 플레이어나 원본 링크를 이용해 주세요");
         }
-        if (playing) player.pauseVideo();
-        else player.playVideo();
       });
 
       window.addEventListener("beforeunload", () => {
-        try { if (timer) clearInterval(timer); if (player && player.stopVideo) player.stopVideo(); } catch {}
+        try {
+          clearConnectTimer();
+          if (timer) clearInterval(timer);
+          if (player && player.stopVideo) player.stopVideo();
+        } catch {}
       });
     })();
   </script>
