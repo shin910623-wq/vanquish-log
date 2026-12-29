@@ -336,6 +336,7 @@
       const wSum = filtered.reduce((acc, h) => acc + Number(h.weightPct || 0), 0);
       fSum.textContent = `${filtered.length}종목 · 비중 합계 ${wSum.toFixed(1)}%`;
     }
+    document.querySelectorAll("[data-group-filter]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-group-filter") === state.groupFilter));
     document.querySelectorAll("[data-sort]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-sort") === state.sortBy));
   }
 

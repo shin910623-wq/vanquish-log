@@ -31,7 +31,8 @@
     <section class="hero">
       <div class="intro-kicker"><span class="dot"></span>Public View · 수익률 · 평단 · 금액 비공개</div>
       <h1>투자 구성 · 일별 변화</h1>
-      <p>공개 화면에는 종목별 비중(%)과 당일 시장 등락률(%)만 표시됩니다. 수익률 · 평단가 · 수량 · 금액은 관리자 로그인 뒤에만 열립니다.</p>
+      <p><strong>국내주식 15종목 평가액 기준 비중(%)</strong>과 당일 시장 등락률(%)만 표시합니다. 수익률·평단가·수량·금액은 비공개입니다.</p>
+      <div style="margin-top:8px;font-size:0.76rem;color:var(--ink-faint);">※ 본 페이지의 모든 내용은 개인 기록이며 투자 권유가 아닙니다.</div>
       <div class="meta-note" id="invest-asof">불러오는 중…</div>
       <div style="margin-top:12px;">
         <button class="btn" type="button" id="refresh-live-btn">↻ 현재가 기준 비중 새로고침</button>
@@ -67,6 +68,7 @@
       <h2>일별 종가 등락 달력 (%)</h2>
     </div>
     <section class="card" id="invest-calendar"></section>
+    <div style="font-size:0.73rem;color:var(--ink-faint);margin:6px 0 18px;">※ 종가 기준 가중 일별 등락률(%) · 빈 칸은 주말·휴장일 또는 기록 전 날짜입니다.</div>
 
     <div class="section-head">
       <h2>전체 포트폴리오 구성</h2>
@@ -75,6 +77,7 @@
       <div class="card donut-box">
         <div id="invest-donut"></div>
         <div class="legend-row" id="invest-legend"></div>
+    <div style="font-size:0.72rem;color:var(--ink-faint);margin-top:8px;">※ 반올림 오차로 합계가 99.9%~100.1%로 보일 수 있습니다.</div>
       </div>
       <div class="card">
         <div class="kpi-label">상위 비중 6종목 (%)</div>
@@ -83,7 +86,8 @@
     </section>
 
     <div class="section-head">
-      <h2>국내 보유 15종목 (비중 · 당일 등락)</h2>
+      <h2>국내 보유 종목 (비중 · 당일 등락)</h2>
+      <span id="filter-summary" style="font-size:0.78rem;color:var(--ink-dim);"></span>
     </div>
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
       <div class="filters">
