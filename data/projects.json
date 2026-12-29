@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "auto-trader",
+    "name": "한투·토스 자동매매 뼈대",
+    "status": "진행 중",
+    "category": "자동화",
+    "summary": "한국투자증권(KIS)과 토스증권 Open API에 붙는 파이썬 2종. 기본 DRY_RUN·이중 잠금으로 안전장치 우선 설계.",
+    "detail": "5/20일 이동평균 예시 전략 포함. 실전 주문 전 읽기 전용 잔고·복기 파이프라인 검증 예정."
+  },
+  {
+    "slug": "invest-dashboard",
+    "name": "Vanquish 투자 대시보드",
+    "status": "진행 중",
+    "category": "웹",
+    "summary": "icenovel.com 구조를 참고해 만든 개인 투자 아카이브. 금액 숨김 토글로 수익률(%)·비중만 공개 가능.",
+    "detail": "정적 HTML/CSS/JS + JSON 구조라 Cloudflare Pages·GitHub Pages에 월 0원으로 배포 가능."
+  },
+  {
+    "slug": "btc-journal",
+    "name": "비트코인 자동 일지",
+    "status": "구상",
+    "category": "자동화",
+    "summary": "거래소 읽기 전용 API를 붙여 체결·손익·복기를 하루 단위로 자동 기록하는 모듈.",
+    "detail": "고배율 자동매매 대신 실패·원칙 위반을 그대로 남기는 기록 시스템 지향."
+  },
+  {
+    "slug": "summit-system",
+    "name": "써밋시스템",
+    "status": "준비 중",
+    "category": "사업",
+    "summary": "본업과 병행하는 스마트홈·주거 안전 시공 사업 준비 아카이브.",
+    "detail": "2027년 모두의 창업 공고 확인 대기(2~3월 예정)."
+  },
+  {
+    "slug": "rockfish-log",
+    "name": "볼락 출조·포인트 기록",
+    "status": "운영 중",
+    "category": "취미",
+    "summary": "마산·거제 겨울 볼락 포인트, 물때, 바람 조건과 출조 기록.",
+    "detail": "네이버 블로그 연재와 병행."
+  }
+]

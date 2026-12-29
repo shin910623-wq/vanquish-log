@@ -1,0 +1,10 @@
+export async function onRequestPost() {
+  return Response.json(
+    { ok: true },
+    {
+      headers: {
+        "Set-Cookie": "vq_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"
+      }
+    }
+  );
+}

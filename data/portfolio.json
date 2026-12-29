@@ -1,0 +1,129 @@
+{
+  "asOf": "2026-12-28 11:48 KST",
+  "sourceNote": "공개용 스냅샷 — 원본 금액·수량·평단은 제외하고 비중(%)과 수익률(%)만 기록합니다.",
+  "summary": {
+    "holdingCount": 15,
+    "totalReturnPct": -16.21,
+    "lgWeightPct": 82.0,
+    "etcWeightPct": 18.0
+  },
+  "holdings": [
+    {
+      "code": "066570",
+      "name": "LG전자",
+      "group": "LG 계열",
+      "weightPct": 29.67,
+      "returnPct": -26.23
+    },
+    {
+      "code": "066575",
+      "name": "LG전자우",
+      "group": "LG 계열",
+      "weightPct": 24.34,
+      "returnPct": -28.8
+    },
+    {
+      "code": "003550",
+      "name": "LG",
+      "group": "LG 계열",
+      "weightPct": 15.38,
+      "returnPct": 24.75
+    },
+    {
+      "code": "068270",
+      "name": "셀트리온",
+      "group": "기타 국내",
+      "weightPct": 9.41,
+      "returnPct": 12.48
+    },
+    {
+      "code": "051900",
+      "name": "LG생활건강",
+      "group": "LG 계열",
+      "weightPct": 6.83,
+      "returnPct": -19.01
+    },
+    {
+      "code": "032640",
+      "name": "LG유플러스",
+      "group": "LG 계열",
+      "weightPct": 4.01,
+      "returnPct": 2.5
+    },
+    {
+      "code": "018880",
+      "name": "한온시스템",
+      "group": "기타 국내",
+      "weightPct": 2.97,
+      "returnPct": -25.39
+    },
+    {
+      "code": "005380",
+      "name": "현대차",
+      "group": "기타 국내",
+      "weightPct": 2.77,
+      "returnPct": -2.31
+    },
+    {
+      "code": "064400",
+      "name": "LG씨엔에스",
+      "group": "LG 계열",
+      "weightPct": 1.76,
+      "returnPct": 9.17
+    },
+    {
+      "code": "083450",
+      "name": "GST",
+      "group": "기타 국내",
+      "weightPct": 1.2,
+      "returnPct": -26.76
+    },
+    {
+      "code": "003490",
+      "name": "대한항공",
+      "group": "기타 국내",
+      "weightPct": 0.66,
+      "returnPct": 11.16
+    },
+    {
+      "code": "035900",
+      "name": "JYP Ent.",
+      "group": "기타 국내",
+      "weightPct": 0.54,
+      "returnPct": -17.53
+    },
+    {
+      "code": "272450",
+      "name": "진에어",
+      "group": "기타 국내",
+      "weightPct": 0.25,
+      "returnPct": 18.99
+    },
+    {
+      "code": "021320",
+      "name": "KCC건설",
+      "group": "기타 국내",
+      "weightPct": 0.15,
+      "returnPct": -13.99
+    },
+    {
+      "code": "008830",
+      "name": "대동기어",
+      "group": "기타 국내",
+      "weightPct": 0.04,
+      "returnPct": -79.34
+    }
+  ],
+  "watchlist": [
+    {
+      "asset": "KRX 금현물 / 금현물 ETF",
+      "broker": "한투",
+      "note": "한투 API는 금현물 직접 주문 미지원 → ETF 검토"
+    },
+    {
+      "asset": "비트코인 (BTC)",
+      "broker": "거래소 연동 대기",
+      "note": "읽기 전용 API로 매매일지·복기 자동화 예정"
+    }
+  ]
+}
