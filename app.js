@@ -414,6 +414,34 @@
     });
   }
 
+  async function fetchNews() {
+    const el = document.getElementById("invest-news");
+    if (!el) return;
+    try {
+      const res = await fetch("/api/news", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      const items = d.items || [];
+      if (!items.length) {
+        el.innerHTML = `<div class="clean-row"><div class="clean-row-main"><span class="clean-row-sub">현재 표시할 뉴스가 없습니다.</span></div></div>`;
+        return;
+      }
+      el.innerHTML = items.map((n) => {
+        const dt = n.dt && n.dt.length >= 12 ? `${n.dt.slice(4, 6)}/${n.dt.slice(6, 8)} ${n.dt.slice(8, 10)}:${n.dt.slice(10, 12)}` : "";
+        return `
+        <a class="clean-row" href="${esc(n.url)}" target="_blank" rel="noopener">
+          <div class="clean-row-main">
+            <span class="clean-row-title">${esc(n.title)}</span>
+            <span class="clean-row-sub">${esc(n.press)}${dt ? " · " + dt : ""}</span>
+          </div>
+          <span class="badge">↗</span>
+        </a>`;
+      }).join("");
+    } catch {
+      el.innerHTML = `<div class="clean-row"><div class="clean-row-main"><span class="clean-row-sub">뉴스를 불러오지 못했습니다.</span></div></div>`;
+    }
+  }
+
   async function fetchBtc() {
     const pEl = document.getElementById("btc-price");
     const cEl = document.getElementById("btc-chg");
@@ -499,6 +527,7 @@
     renderJournal();
     fetchLivePublic();
     fetchFx();
+    fetchNews();
   }
 
   document.addEventListener("DOMContentLoaded", init);
