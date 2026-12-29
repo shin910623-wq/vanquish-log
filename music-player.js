@@ -257,7 +257,7 @@
       }
       #vq-top-music-bar .vq-tmb-inner {
         pointer-events: auto;
-        max-width: 590px;
+        max-width: 720px;
         width: 100%;
         margin: 0;
         padding: 6px 10px 6px 10px;
@@ -294,8 +294,8 @@
       .vq-tmb-text { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
       .vq-tmb-kicker { font-size: 0.65rem; font-weight: 700; color: var(--accent); letter-spacing: 0.02em; }
       .vq-tmb-title { font-size: 0.8rem; font-weight: 750; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); }
-      .vq-tmb-mid { display: flex; align-items: center; gap: 7px; flex: 0 1 110px; min-width: 80px; }
+      .vq-tmb-artist { font-weight: 500; color: var(--ink-faint); white-space: nowrap; }
+      .vq-tmb-mid { display: flex; align-items: center; gap: 7px; flex: 0 0 112px; min-width: 96px; }
       .vq-tmb-track { flex: 1; height: 3px; border-radius: 999px; background: var(--line); overflow: hidden; }
       .vq-tmb-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.3s linear; }
       .vq-tmb-time { font-size: 0.69rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
