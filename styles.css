@@ -549,3 +549,31 @@ footer { border-top: 1px solid var(--line); padding: 22px 0 42px; color: var(--i
 }
 
 .kpi-value, .stat-cell .v, .modal-price, .bar-val { white-space: nowrap; /* unit */ }
+
+.music-glyph {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.music-glyph span {
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: height 0.2s ease;
+}
+.music-glyph span:nth-child(2) { height: 20px; }
+.music-glyph span:nth-child(3) { height: 15px; }
+.music-glyph span:nth-child(4) { height: 10px; }
+.music-glyph.is-playing span { animation: mwave 0.9s ease-in-out infinite alternate; }
+.music-glyph.is-playing span:nth-child(2) { animation-delay: 0.18s; }
+.music-glyph.is-playing span:nth-child(3) { animation-delay: 0.36s; }
+.music-glyph.is-playing span:nth-child(4) { animation-delay: 0.52s; }
+@keyframes mwave { from { height: 7px; } to { height: 22px; } }

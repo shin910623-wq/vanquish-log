@@ -37,6 +37,31 @@
       <div class="stats-strip" id="home-strip"></div>
     </section>
 
+    <section class="card music-card" aria-label="오늘의 한 곡" style="margin:0 0 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1 1 220px;">
+        <div class="music-glyph" id="music-glyph" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:0.72rem;font-weight:700;color:var(--accent);letter-spacing:0.02em;">오늘의 한 곡</div>
+          <div style="font-size:0.96rem;font-weight:750;color:var(--ink);">For You — Instrumental</div>
+          <div style="font-size:0.78rem;color:var(--ink-dim);">Hikaru Utada · 가사 없이 멜로디만, 조용히 기록하는 시간에 어울리는 곡</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+            <div style="flex:1;max-width:160px;height:4px;border-radius:999px;background:var(--line);overflow:hidden;">
+              <div id="music-bar" style="height:100%;width:0%;background:var(--accent);transition:width 0.3s linear;"></div>
+            </div>
+            <span id="music-time" style="font-size:0.72rem;color:var(--ink-faint);font-variant-numeric:tabular-nums;white-space:nowrap;">0:00 / 5:22</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <button class="btn" id="music-loop-btn" type="button" aria-pressed="false" style="min-height:44px;padding:0 12px;">반복 끔</button>
+        <button class="btn primary" id="music-play-btn" type="button" style="min-height:44px;min-width:80px;">▶ 재생</button>
+      </div>
+      <div id="yt-music-host" style="position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;"></div>
+      <div style="width:100%;font-size:0.7rem;color:var(--ink-faint);">공식 YouTube 임베드 재생 (클릭 시에만 시작 · 기본 볼륨 30%) · <a href="https://www.youtube.com/watch?v=r9MVdKgp-wU" target="_blank" rel="noopener" style="color:var(--accent);">원본 링크 ↗</a></div>
+    </section>
+
     <div class="section-head">
       <h2>지금 집중 중</h2>
       <span style="font-size:0.74rem;color:var(--ink-faint);">진행 중 상위 2건 · <a href="projects.html" style="color:var(--accent);">전체 →</a></span>
@@ -98,6 +123,84 @@
       </div>
     </div>
   </footer>
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=16"></script>
+  <script>
+    (() => {
+      const VID = "r9MVdKgp-wU";
+      let player = null, ready = false, playing = false, looping = false, timer = null;
+      const playBtn = document.getElementById("music-play-btn");
+      const loopBtn = document.getElementById("music-loop-btn");
+      const bar = document.getElementById("music-bar");
+      const timeEl = document.getElementById("music-time");
+      const glyph = document.getElementById("music-glyph");
+      if (!playBtn) return;
+
+      const fmt = (s) => {
+        s = Math.max(0, Math.floor(s || 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      };
+      const tick = () => {
+        if (!player || !ready) return;
+        const cur = player.getCurrentTime ? player.getCurrentTime() : 0;
+        const dur = player.getDuration ? player.getDuration() : 322;
+        if (dur > 0) bar.style.width = `${Math.min(100, (cur / dur) * 100)}%`;
+        timeEl.textContent = `${fmt(cur)} / ${fmt(dur || 322)}`;
+      };
+      const setUI = (isPlay) => {
+        playing = isPlay;
+        playBtn.textContent = isPlay ? "❚❚ 일시정지" : "▶ 재생";
+        if (glyph) glyph.classList.toggle("is-playing", isPlay);
+      };
+      const loadYT = () => new Promise((resolve) => {
+        if (window.YT && window.YT.Player) return resolve();
+        window.onYouTubeIframeAPIReady = () => resolve();
+        const s = document.createElement("script");
+        s.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(s);
+      });
+
+      loopBtn.addEventListener("click", () => {
+        looping = !looping;
+        loopBtn.setAttribute("aria-pressed", String(looping));
+        loopBtn.textContent = looping ? "반복 켬" : "반복 끔";
+      });
+
+      playBtn.addEventListener("click", async () => {
+        if (!player) {
+          playBtn.textContent = "연결 중…";
+          await loadYT();
+          player = new YT.Player("yt-music-host", {
+            height: "1",
+            width: "1",
+            videoId: VID,
+            playerVars: { autoplay: 0, controls: 0, modestbranding: 1, playsinline: 1 },
+            events: {
+              onReady: () => {
+                ready = true;
+                try { player.setVolume(30); } catch {}
+                player.playVideo();
+                timer = setInterval(tick, 500);
+              },
+              onStateChange: (ev) => {
+                if (ev.data === YT.PlayerState.PLAYING) setUI(true);
+                else if (ev.data === YT.PlayerState.PAUSED) setUI(false);
+                else if (ev.data === YT.PlayerState.ENDED) {
+                  if (looping) { player.seekTo(0); player.playVideo(); }
+                  else { setUI(false); bar.style.width = "0%"; }
+                }
+              }
+            }
+          });
+          return;
+        }
+        if (playing) player.pauseVideo();
+        else player.playVideo();
+      });
+
+      window.addEventListener("beforeunload", () => {
+        try { if (timer) clearInterval(timer); if (player && player.stopVideo) player.stopVideo(); } catch {}
+      });
+    })();
+  </script>
 </body>
 </html>
