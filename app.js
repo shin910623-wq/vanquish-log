@@ -10,6 +10,7 @@
     calMonth: 12,
     groupFilter: "전체",
     projFilter: "전체",
+    journalFilter: "전체",
     sortBy: "weight"
   };
 
@@ -377,14 +378,29 @@
   function renderJournal() {
     const el = document.getElementById("journal-list");
     if (!el) return;
-    el.innerHTML = state.journal.entries.map((e) => `
+    const searchEl = document.getElementById("journal-search");
+    const countEl = document.getElementById("journal-count");
+    const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+    const list = (state.journal.entries || []).filter((e) => {
+      if (state.journalFilter !== "전체" && e.category !== state.journalFilter) return false;
+      if (q) {
+        const hay = `${e.title || ""} ${e.summary || ""} ${e.outcome || ""} ${e.category || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    if (countEl) countEl.textContent = `${list.length}건 표시 (전체 ${(state.journal.entries || []).length}건)`;
+    el.innerHTML = list.map((e) => `
       <article class="tl-item">
         <div class="badges"><span class="badge">${esc(e.date)}</span><span class="badge">${esc(e.category)}</span></div>
         <div class="item-title">${esc(e.title)}</div>
         <p class="item-desc">${esc(e.summary)}</p>
         <div class="outcome"><strong>정리</strong> · ${esc(e.outcome)}</div>
       </article>
-    `).join("");
+    `).join("") || `<p style="color:var(--ink-faint);">조건에 맞는 기록이 없습니다.</p>`;
+    document.querySelectorAll("[data-journal-filter]").forEach((btn) =>
+      btn.classList.toggle("active", btn.getAttribute("data-journal-filter") === state.journalFilter)
+    );
   }
 
   function bindFilters() {
@@ -393,6 +409,9 @@
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.addEventListener("click", () => { state.projFilter = btn.getAttribute("data-proj-filter"); renderProjects(); }));
     const searchEl = document.getElementById("proj-search");
     if (searchEl) searchEl.addEventListener("input", () => renderProjects());
+    document.querySelectorAll("[data-journal-filter]").forEach((btn) => btn.addEventListener("click", () => { state.journalFilter = btn.getAttribute("data-journal-filter"); renderJournal(); }));
+    const jSearchEl = document.getElementById("journal-search");
+    if (jSearchEl) jSearchEl.addEventListener("input", () => renderJournal());
     const refreshBtn = document.getElementById("refresh-live-btn");
     if (refreshBtn) {
       refreshBtn.addEventListener("click", async () => {
