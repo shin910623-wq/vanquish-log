@@ -4,22 +4,43 @@
     "name": "한투·토스 자동매매 뼈대",
     "status": "진행 중",
     "category": "자동화",
+    "updated": "2026-12-29",
     "summary": "한국투자증권(KIS)과 토스증권 Open API에 붙는 파이썬 2종. 기본 DRY_RUN·이중 잠금으로 안전장치 우선 설계.",
-    "detail": "5/20일 이동평균 예시 전략 포함. 실전 주문 전 읽기 전용 잔고·복기 파이프라인 검증 예정."
+    "detail": "5/20일 이동평균 예시 전략 포함. 실전 주문 전 읽기 전용 잔고·복기 파이프라인 검증 예정.",
+    "next": "모의투자 API 응답 검증 및 체결 로그 자동 수집",
+    "link": "journal.html",
+    "linkLabel": "기록 보기 →"
   },
   {
     "slug": "invest-dashboard",
-    "name": "Vanquish 투자 대시보드",
+    "name": "신창민 × AI 투자 대시보드",
     "status": "진행 중",
     "category": "웹",
-    "summary": "icenovel.com 구조를 참고해 만든 개인 투자 아카이브. 금액 숨김 토글로 수익률(%)·비중만 공개 가능.",
-    "detail": "정적 HTML/CSS/JS + JSON 구조라 Cloudflare Pages·GitHub Pages에 월 0원으로 배포 가능."
+    "updated": "2026-12-29",
+    "summary": "icenovel.com 구조를 참고해 만든 개인 투자 아카이브. 공개 화면에는 비중(%)과 당일 등락률(%)만 표시하고 수익률·금액은 관리자 로그인 전용.",
+    "detail": "Cloudflare Pages + GitHub 자동 배포, 실시간 시세·달력·차트 모달 연동 완료.",
+    "next": "해외주식 티커 등록 및 평일 16시 종가 자동 갱신 검증",
+    "link": "invest.html",
+    "linkLabel": "투자 탭 열기 →"
+  },
+  {
+    "slug": "btc-journal",
+    "name": "업비트 비트코인 자동 일지",
+    "status": "진행 중",
+    "category": "자동화",
+    "updated": "2026-12-29",
+    "summary": "업비트(KRW-BTC) 원화 현물 API를 붙여 체결·손익·복기를 하루 단위로 자동 기록하는 모듈.",
+    "detail": "강제청산 위험이 없는 현물 전용으로, 실패·원칙 위반을 그대로 남기는 기록 시스템 지향.",
+    "next": "업비트 읽기 전용 자산조회 키 발급 및 테스트 연결",
+    "link": "invest.html",
+    "linkLabel": "비트코인 탭 보기 →"
   },
   {
     "slug": "youtube-daily-me",
     "name": "일일 자기관리 AI 유튜브",
     "status": "계획",
     "category": "자동화",
+    "updated": "2026-12-29",
     "summary": "매일 건강한 나를 가꾸는 일일 루틴 영상을 AI로 기획·제작하는 유튜브 자동화 프로젝트.",
     "detail": "건강·운동·습관 중심의 데일리 콘텐츠 제작 파이프라인 구상 중."
   },
@@ -28,22 +49,16 @@
     "name": "불교·수면 롱폼 AI 유튜브",
     "status": "계획",
     "category": "자동화",
+    "updated": "2026-12-29",
     "summary": "부처님 말씀·신화·옛이야기를 담은 롱폼 및 수면 시 들을 영상을 AI로 제작하는 자동화 프로젝트.",
     "detail": "대본·내레이션·배경 이미지·편집 자동화 파이프라인 구상 중."
-  },
-  {
-    "slug": "btc-journal",
-    "name": "업비트 비트코인 자동 일지",
-    "status": "진행 중",
-    "category": "자동화",
-    "summary": "업비트(KRW-BTC) 원화 현물 API를 붙여 체결·손익·복기를 하루 단위로 자동 기록하는 모듈.",
-    "detail": "강제청산 위험이 없는 현물 전용으로, 실패·원칙 위반을 그대로 남기는 기록 시스템 지향."
   },
   {
     "slug": "summit-system",
     "name": "써밋시스템",
     "status": "준비 중",
     "category": "사업",
+    "updated": "2026-12-29",
     "summary": "본업과 병행하는 스마트홈·주거 안전 시공 사업 준비 아카이브.",
     "detail": "2027년 모두의 창업 공고 확인 대기(2~3월 예정)."
   },
@@ -52,7 +67,10 @@
     "name": "볼락 출조·포인트 기록",
     "status": "운영 중",
     "category": "취미",
+    "updated": "2026-12-28",
     "summary": "마산·거제 겨울 볼락 포인트, 물때, 바람 조건과 출조 기록.",
-    "detail": "네이버 블로그 연재와 병행."
+    "detail": "네이버 블로그 연재와 병행.",
+    "link": "life.html",
+    "linkLabel": "라이프 탭 보기 →"
   }
 ]

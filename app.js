@@ -322,17 +322,26 @@
   }
 
   function renderProjects() {
+    const pill = document.getElementById("proj-count-pill");
+    if (pill) pill.textContent = `Archive · ${state.projects.length} Projects`;
     const el = document.getElementById("projects-list");
     if (!el) return;
     const filtered = state.projects.filter((item) => state.projFilter === "전체" || item.category === state.projFilter);
-    el.innerHTML = filtered.map((item) => `
+    el.innerHTML = filtered.map((item) => {
+      const upd = item.updated ? `<span class="badge">업데이트 ${esc(item.updated)}</span>` : "";
+      const nextLine = item.next ? `<div class="proj-next"><strong>다음 단계</strong> · ${esc(item.next)}</div>` : "";
+      const linkLine = item.link ? `<div class="proj-link-row"><a class="proj-link" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 →")}</a></div>` : "";
+      return `
       <div class="card">
-        <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span></div>
+        <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span>${upd}</div>
         <div class="item-title">${esc(item.name)}</div>
         <p class="item-desc">${esc(item.summary)}</p>
         <div class="outcome">${esc(item.detail)}</div>
+        ${nextLine}
+        ${linkLine}
       </div>
-    `).join("");
+    `;
+    }).join("");
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-proj-filter") === state.projFilter));
   }
 

@@ -384,10 +384,40 @@ tr.clickable-row:hover td { background: var(--surface-hover); }
 .cal-day { font-size: 0.72rem; font-weight: 700; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 .cal-pct { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .cal-amt { font-size: 0.66rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.outcome { color: var(--ink-dim); font-size: 0.85rem; line-height: 1.5; margin-top: 8px; }
+html[data-theme="dark"] .outcome { color: #b8c2d2; }
+.proj-next { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 0.82rem; color: var(--accent); }
+.proj-link-row { margin-top: 10px; }
+.proj-link { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+.proj-link:hover { text-decoration: underline; }
+
 @media (max-width: 640px) {
-  .cal-cell { min-height: 50px; padding: 4px; }
-  .cal-pct { font-size: 0.68rem; }
-  .cal-amt { font-size: 0.58rem; }
+  .nav {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 0 8px;
+    gap: 8px;
+  }
+  .nav-right {
+    display: contents;
+  }
+  .icon-btn {
+    order: 2;
+    margin-left: auto;
+  }
+  .menu {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+    overflow-x: visible;
+  }
+  .menu a {
+    padding: 6px 8px;
+    font-size: 0.82rem;
+    flex: 1 1 auto;
+    text-align: center;
+  }
 }
 
 /* Daily Changelog list */
@@ -504,4 +534,10 @@ footer { border-top: 1px solid var(--line); padding: 22px 0 42px; color: var(--i
   .menu a { padding: 5px 8px; font-size: 0.81rem; }
   main { padding-top: 22px; }
   th, td { padding: 10px 12px; }
+}
+
+@media (max-width: 640px) {
+  .cal-cell { min-height: 50px; padding: 4px; }
+  .cal-pct { font-size: 0.68rem; }
+  .cal-amt { font-size: 0.58rem; }
 }
