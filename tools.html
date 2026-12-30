@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>무료 투자 계산기 — 평단·리밸런싱·복리 | Vanquish Log</title>
+  <meta name="description" content="물타기 평단가 계산기, 목표 비중 리밸런싱 계산기, 장기 복리 시뮬레이터. 로그인 없이 브라우저에서 바로 계산합니다." />
+  <meta property="og:title" content="무료 투자 계산기 — 평단·리밸런싱·복리 | Vanquish Log" />
+  <meta property="og:description" content="로그인 없이 바로 쓰는 물타기 평단가·리밸런싱·복리 계산기 3종." />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="icon" type="image/png" href="favicon.png?v=1" />
+  <style>
+    .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .calc-field{display:grid;gap:6px}
+    .calc-field label{font-size:.82rem;color:var(--ink-dim);font-weight:700}
+    .calc-field input{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:11px;border:1px solid var(--line-strong,rgba(148,163,184,.28));background:var(--bg-elev,rgba(15,23,42,.6));color:var(--ink,#f8fafc);font-size:.98rem;font-weight:700}
+    .calc-field input:focus{outline:none;border-color:var(--accent,#6366f1)}
+    .calc-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+    .calc-kpi{padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:var(--surface,rgba(30,41,59,.45))}
+    .calc-kpi .k{font-size:.76rem;color:var(--ink-dim);font-weight:700}
+    .calc-kpi .v{font-size:1.25rem;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+    .calc-kpi .s{font-size:.74rem;color:var(--ink-dim);margin-top:3px}
+    .calc-panel{padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--surface,rgba(15,23,42,.5))}
+    .calc-note{margin-top:14px;font-size:.78rem;color:var(--ink-dim);line-height:1.6}
+    .calc-bar-wrap{margin-top:16px;padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:var(--bg-elev,rgba(15,23,42,.45))}
+    @media(max-width:640px){.calc-grid,.calc-result{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" style="background:transparent;border:0;padding:0;border-radius:0;width:auto;height:30px;overflow:visible;display:inline-flex;align-items:center;"><img src="brand-symbol.png?v=2" alt="Vanquish Log 엠블럼" style="height:28px;width:auto;display:block;object-fit:contain;" /></span>
+        <span>신창민 × AI</span><span class="brand-sub">VANQUISH LOG</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a href="projects.html">프로젝트</a>
+          <a href="invest.html">투자</a>
+          <a href="metals.html">원자재</a>
+          <a href="life.html">라이프</a>
+          <a href="journal.html">기록</a>
+        </nav>
+        <a class="nav-login-btn" href="admin.html">로그인</a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <div class="intro-kicker"><span class="dot"></span>Free Tools · 브라우저 내 즉시 계산</div>
+      <h1>투자 계산기 3종</h1>
+      <p>입력한 값은 어디에도 저장·전송되지 않고, 지금 화면에서만 바로 계산됩니다.</p>
+      <div class="filters" id="calc-tabs" style="margin-top:16px;">
+        <button class="filter-btn active" type="button" data-calc-tab="avg">물타기 · 평단</button>
+        <button class="filter-btn" type="button" data-calc-tab="rebal">리밸런싱</button>
+        <button class="filter-btn" type="button" data-calc-tab="compound">복리 · 장기 목표</button>
+      </div>
+    </section>
+
+    <!-- 1. 물타기 · 평단 계산기 -->
+    <section class="calc-panel" id="calc-avg">
+      <h2 style="margin:0 0 14px;font-size:1.1rem;">물타기 · 평균단가 계산기</h2>
+      <div class="calc-grid">
+        <div class="calc-field"><label for="avg-p1">기존 평단가 (원)</label><input id="avg-p1" type="number" inputmode="decimal" value="50000" min="0" step="100"></div>
+        <div class="calc-field"><label for="avg-q1">기존 보유 수량 (주)</label><input id="avg-q1" type="number" inputmode="decimal" value="20" min="0" step="1"></div>
+        <div class="calc-field"><label for="avg-p2">추가 매수가 (원)</label><input id="avg-p2" type="number" inputmode="decimal" value="40000" min="0" step="100"></div>
+        <div class="calc-field"><label for="avg-q2">추가 매수 수량 (주)</label><input id="avg-q2" type="number" inputmode="decimal" value="10" min="0" step="1"></div>
+      </div>
+      <div class="calc-result" id="avg-out"></div>
+      <p class="calc-note">※ 수수료·세금 제외 단순 계산입니다. 하락 중 추가 매수는 비중이 커질수록 손실 폭도 커지므로 목표 비중과 함께 확인해 주세요.</p>
+    </section>
+
+    <!-- 2. 리밸런싱 계산기 -->
+    <section class="calc-panel hidden" id="calc-rebal">
+      <h2 style="margin:0 0 14px;font-size:1.1rem;">목표 비중 · 리밸런싱 계산기</h2>
+      <div class="calc-grid">
+        <div class="calc-field"><label for="rb-total">현재 총 투자금 (원)</label><input id="rb-total" type="number" inputmode="decimal" value="10000000" min="0" step="100000"></div>
+        <div class="calc-field"><label for="rb-cur">특정 종목·군 현재 비중 (%)</label><input id="rb-cur" type="number" inputmode="decimal" value="70" min="0" max="100" step="0.5"></div>
+        <div class="calc-field"><label for="rb-tgt">원하는 목표 비중 (%)</label><input id="rb-tgt" type="number" inputmode="decimal" value="50" min="1" max="100" step="0.5"></div>
+        <div class="calc-field"><label for="rb-add">이번에 새로 넣을 금액 (원)</label><input id="rb-add" type="number" inputmode="decimal" value="1000000" min="0" step="100000"></div>
+      </div>
+      <div class="calc-result" id="rb-out"></div>
+      <p class="calc-note">※ 기존 종목을 팔지 않고 <strong>다른 자산에만 추가 매수</strong>해 목표 비중까지 내려가려면 얼마나 더 필요한지도 함께 계산합니다.</p>
+    </section>
+
+    <!-- 3. 복리 · 장기 목표 계산기 -->
+    <section class="calc-panel hidden" id="calc-compound">
+      <h2 style="margin:0 0 14px;font-size:1.1rem;">복리 · 장기 목표 시뮬레이터</h2>
+      <div class="calc-grid">
+        <div class="calc-field"><label for="cp-init">시작 금액 (원)</label><input id="cp-init" type="number" inputmode="decimal" value="10000000" min="0" step="1000000"></div>
+        <div class="calc-field"><label for="cp-mon">월 적립 금액 (원)</label><input id="cp-mon" type="number" inputmode="decimal" value="1000000" min="0" step="100000"></div>
+        <div class="calc-field"><label for="cp-rate">연 기대 수익률 (%)</label><input id="cp-rate" type="number" inputmode="decimal" value="7" min="0" max="50" step="0.5"></div>
+        <div class="calc-field"><label for="cp-yrs">투자 기간 (년)</label><input id="cp-yrs" type="number" inputmode="numeric" value="10" min="1" max="50" step="1"></div>
+      </div>
+      <div class="calc-result" id="cp-out"></div>
+      <div class="calc-bar-wrap" id="cp-chart"></div>
+      <p class="calc-note">※ 월 복리 가정(세전·수수료 제외) 시뮬레이션입니다. 실제 시장 수익률은 변동 폭이 큽니다.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>신창민 × AI 미래 준비 · 무료 투자 계산기</span>
+      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="metals.html">원자재</a><a href="tools.html">계산기</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const won = (n) => Math.round(Number(n || 0)).toLocaleString("ko-KR") + "원";
+      const pct = (n) => (n >= 0 ? "+" : "") + Number(n || 0).toFixed(2) + "%";
+      const val = (id) => Math.max(0, Number(document.getElementById(id)?.value || 0));
+
+      function calcAvg() {
+        const p1 = val("avg-p1"), q1 = val("avg-q1"), p2 = val("avg-p2"), q2 = val("avg-q2");
+        const totQ = q1 + q2;
+        const totAmt = p1 * q1 + p2 * q2;
+        const newAvg = totQ > 0 ? totAmt / totQ : 0;
+        const needPct = p2 > 0 ? ((newAvg - p2) / p2) * 100 : 0;
+        const diff = p1 > 0 ? ((newAvg - p1) / p1) * 100 : 0;
+        document.getElementById("avg-out").innerHTML = `
+          <div class="calc-kpi"><div class="k">새 평균단가</div><div class="v">${won(newAvg)}</div><div class="s">기존 대비 ${pct(diff)}</div></div>
+          <div class="calc-kpi"><div class="k">본전 필요 상승률</div><div class="v" style="color:${needPct > 0 ? "#f59e0b" : "#22c55e"};">${pct(needPct)}</div><div class="s">추가 매수가(${won(p2)}) 기준</div></div>
+          <div class="calc-kpi"><div class="k">총 보유 수량</div><div class="v">${totQ.toLocaleString("ko-KR")}주</div><div class="s">기존 ${q1}주 + 추가 ${q2}주</div></div>
+          <div class="calc-kpi"><div class="k">총 투자 금액</div><div class="v">${won(totAmt)}</div><div class="s">추가 투입 ${won(p2 * q2)}</div></div>`;
+      }
+
+      function calcRebal() {
+        const total = val("rb-total"), cur = Math.min(100, val("rb-cur")), tgt = Math.max(1, Math.min(100, val("rb-tgt")));
+        const add = val("rb-add");
+        const curAmt = total * (cur / 100);
+        const newTotal = total + add;
+        const afterPct = newTotal > 0 ? (curAmt / newTotal) * 100 : 0;
+        const tgtAmtNow = total * (tgt / 100);
+        const deltaAmt = tgtAmtNow - curAmt;
+        const needOther = cur > tgt ? Math.max(0, curAmt / (tgt / 100) - total) : 0;
+        const actionTxt = deltaAmt >= 0
+          ? `<span style="color:#22c55e;">+${won(deltaAmt)} 추가 매수</span>`
+          : `<span style="color:#ef4444;">${won(Math.abs(deltaAmt))} 축소</span>`;
+        document.getElementById("rb-out").innerHTML = `
+          <div class="calc-kpi"><div class="k">즉시 조정 시 (현재 총액 기준)</div><div class="v" style="font-size:1.08rem;">${actionTxt}</div><div class="s">현재 보유분 ${won(curAmt)} → 목표 ${won(tgtAmtNow)}</div></div>
+          <div class="calc-kpi"><div class="k">다른 자산에만 ${won(add)} 투입 시</div><div class="v">${afterPct.toFixed(1)}%</div><div class="s">비중 ${cur.toFixed(1)}% → ${afterPct.toFixed(1)}% (${(afterPct - cur).toFixed(1)}%p)</div></div>
+          <div class="calc-kpi"><div class="k">매도 없이 목표 맞추기</div><div class="v">${needOther > 0 ? won(needOther) : "충족 완료"}</div><div class="s">다른 자산에 추가 투입 필요 금액</div></div>
+          <div class="calc-kpi"><div class="k">목표까지 남은 차이</div><div class="v">${(cur - tgt).toFixed(1)}%p</div><div class="s">${cur > tgt ? "비중 축소·분산 필요" : "여유 있음"}</div></div>`;
+      }
+
+      function calcCompound() {
+        const init = val("cp-init"), mon = val("cp-mon"), rate = val("cp-rate") / 100, yrs = Math.max(1, Math.min(50, Math.round(val("cp-yrs") || 1)));
+        const r = rate / 12;
+        const yearly = [];
+        let bal = init, prin = init;
+        for (let y = 1; y <= yrs; y++) {
+          for (let m = 0; m < 12; m++) {
+            bal = bal * (1 + r) + mon;
+            prin += mon;
+          }
+          yearly.push({ y, bal, prin });
+        }
+        const gain = bal - prin;
+        const mult = prin > 0 ? bal / prin : 0;
+        document.getElementById("cp-out").innerHTML = `
+          <div class="calc-kpi"><div class="k">${yrs}년 뒤 예상 자산</div><div class="v" style="color:#6366f1;">${won(bal)}</div><div class="s">원금 대비 ${mult.toFixed(2)}배</div></div>
+          <div class="calc-kpi"><div class="k">복리 수익금</div><div class="v" style="color:#22c55e;">+${won(gain)}</div><div class="s">수익 비중 ${bal > 0 ? ((gain / bal) * 100).toFixed(1) : "0.0"}%</div></div>
+          <div class="calc-kpi"><div class="k">총 납입 원금</div><div class="v">${won(prin)}</div><div class="s">시작 ${won(init)} + 월 ${won(mon)} × ${yrs * 12}개월</div></div>
+          <div class="calc-kpi"><div class="k">연 평균 수익률</div><div class="v">${(rate * 100).toFixed(1)}%</div><div class="s">월 복리 가정 (세전)</div></div>`;
+
+        const maxB = Math.max(1, bal);
+        const step = Math.max(1, Math.ceil(yrs / 10));
+        const pts = yearly.filter((p) => p.y === 1 || p.y === yrs || p.y % step === 0);
+        const bars = pts.map((p) => {
+          const hp = Math.max(4, Math.round((p.bal / maxB) * 100));
+          const pp = Math.max(2, Math.round((p.prin / maxB) * 100));
+          return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;">
+            <div style="height:92px;width:100%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
+              <div style="height:${hp}%;width:100%;border-radius:6px 6px 2px 2px;background:#6366f1;position:relative;overflow:hidden;">
+                <div style="position:absolute;bottom:0;left:0;right:0;height:${Math.round((pp / hp) * 100)}%;background:rgba(255,255,255,0.28);"></div>
+              </div>
+            </div>
+            <span style="font-size:0.68rem;color:var(--ink-dim);">${p.y}년</span>
+          </div>`;
+        }).join("");
+        document.getElementById("cp-chart").innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--ink-dim);margin-bottom:8px;">
+            <span>연도별 자산 성장 (하단 연한색 = 원금 · 진한색 = 복리 수익)</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:flex-end;">${bars}</div>`;
+      }
+
+      document.querySelectorAll("#calc-tabs [data-calc-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const t = btn.getAttribute("data-calc-tab");
+          document.querySelectorAll("#calc-tabs [data-calc-tab]").forEach((b) => b.classList.toggle("active", b === btn));
+          document.getElementById("calc-avg").classList.toggle("hidden", t !== "avg");
+          document.getElementById("calc-rebal").classList.toggle("hidden", t !== "rebal");
+          document.getElementById("calc-compound").classList.toggle("hidden", t !== "compound");
+        });
+      });
+      ["avg-p1", "avg-q1", "avg-p2", "avg-q2"].forEach((id) => document.getElementById(id)?.addEventListener("input", calcAvg));
+      ["rb-total", "rb-cur", "rb-tgt", "rb-add"].forEach((id) => document.getElementById(id)?.addEventListener("input", calcRebal));
+      ["cp-init", "cp-mon", "cp-rate", "cp-yrs"].forEach((id) => document.getElementById(id)?.addEventListener("input", calcCompound));
+
+      calcAvg();
+      calcRebal();
+      calcCompound();
+    })();
+  </script>
+  <script src="music-player.js?v=16"></script>
+</body>
+</html>

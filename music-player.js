@@ -21,6 +21,7 @@
     "projects.html",
     "journal.html",
     "journal-detail.html",
+    "tools.html",
     "invest.html",
     "metals.html",
     "life.html",
@@ -792,7 +793,7 @@
 
   function updateHeaderActive(targetPath) {
     const base = (targetPath.split("/").pop() || "index.html");
-    const activeTarget = (base === "project.html" ? "projects.html" : base === "journal-detail.html" ? "journal.html" : base);
+    const activeTarget = (base === "project.html" ? "projects.html" : base === "journal-detail.html" ? "journal.html" : base === "tools.html" ? "invest.html" : base);
     document.querySelectorAll("header .menu a").forEach((a) => {
       const h = (a.getAttribute("href") || "").split("#")[0];
       a.classList.toggle("active", h === activeTarget);
