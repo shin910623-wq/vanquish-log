@@ -1174,3 +1174,16 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 .dp-bar-stop { position: absolute; top: -3px; width: 3px; height: 16px; background: #ef5350; border-radius: 2px; transform: translateX(-50%); }
 .dp-bar-cur { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); transform: translate(-50%,-50%); }
 .dp-bar-labels { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
+
+/* home widgets + picks pre-line */
+.hw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.hw-card{display:block;padding:20px;text-decoration:none;color:inherit}
+.hw-title{display:block;color:var(--ink-faint);font-size:.85rem;font-weight:800;margin-bottom:10px}
+.hw-big{font-size:1.6rem;font-weight:850;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hw-sub{margin-top:6px;color:var(--ink-dim);font-size:.9rem;line-height:1.55}
+.hw-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.hw-up{color:var(--up)} .hw-down{color:var(--down)}
+.foot-yt{display:inline-flex;align-items:center;color:var(--ink-dim)}
+.foot-yt:hover{color:#ff4e45}
+.dp-detail-body p{white-space:pre-line}
+@media(max-width:820px){.hw-grid{grid-template-columns:1fr}}

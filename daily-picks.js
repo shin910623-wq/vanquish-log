@@ -26,16 +26,19 @@
       +'<span class="dp-bar-cur" style="left:'+pc(cur)+'%"></span></div>'
       +'<div class="dp-bar-labels"><span>손절 '+fmt(stop,it.currency)+'</span><span>현재 '+fmt(cur,it.currency)+'</span><span>목표 '+esc(it.targetRange)+'</span></div></div>';
   }
-  var dpFilter='전체';
+  var dpFilter='전체',dpMarket='전체';
   function filterHtml(){
-    return '<div class="dp-filters" role="group" aria-label="기간 필터">'+['전체','단기','스윙','장기'].map(function(f){
+    return '<div class="dp-filters" role="group" aria-label="시장 필터">'+[['전체','전체'],['국내','KR'],['해외','US']].map(function(f){
+      return '<button type="button" class="dp-filter'+(dpMarket===f[1]?' dp-filter-on':'')+'" data-dp-market="'+f[1]+'">'+f[0]+'</button>';
+    }).join('')+'</div>'
+    +'<div class="dp-filters" role="group" aria-label="기간 필터">'+['전체','단기','스윙','장기'].map(function(f){
       return '<button type="button" class="dp-filter'+(dpFilter===f?' dp-filter-on':'')+'" data-dp-filter="'+f+'">'+f+'</button>';
     }).join('')+'</div>';
   }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
   function load(date){
     fetch('data/daily-picks/'+date+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-      var allItems=d.items||[],items=dpFilter==='전체'?allItems:allItems.filter(function(x){return x.horizon===dpFilter;}),tot=0,cnt=0;
+      var allItems=d.items||[],items=allItems.filter(function(x){return (dpFilter==='전체'||x.horizon===dpFilter)&&(dpMarket==='전체'||x.market===dpMarket);}),tot=0,cnt=0;
       cards.innerHTML=filterHtml()+items.map(function(it){
         var pnl='현재가 미확인',pnlClass='';
         if(it.entryRefPrice&&it.currentPrice){var pct=(it.currentPrice/it.entryRefPrice-1)*100;var amt=it.currentPrice-it.entryRefPrice;tot+=pct;cnt++;pnl=(pct>=0?'+':'')+pct.toFixed(2)+'% ('+(amt>=0?'+':'')+fmt(amt,it.currency)+')';pnlClass=pct>0?' dp-up':(pct<0?' dp-down':'');}
@@ -58,6 +61,7 @@
         +'<p><b>전문가 의견</b> '+an+'</p>'
         +'</div></details></article>';
       }).join('')||'<div style="color:var(--ink-dim);">이 날짜의 기록이 없어요.</div>';
+      cards.querySelectorAll('[data-dp-market]').forEach(function(b){b.addEventListener('click',function(){dpMarket=b.getAttribute('data-dp-market');load(date);});});
       cards.querySelectorAll('[data-dp-filter]').forEach(function(b){b.addEventListener('click',function(){dpFilter=b.getAttribute('data-dp-filter');load(date);});});
       sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':'');
     }).catch(function(){empty('이 날짜의 기록을 불러오지 못했어요.');});

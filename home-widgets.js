@@ -1,0 +1,83 @@
+(function(){
+  var picksEl=document.getElementById('home-picks-summary');
+  var aiEl=document.getElementById('home-ai-balance');
+  var scoreEl=document.getElementById('home-picks-score');
+  if(!picksEl&&!aiEl&&!scoreEl)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function won(n){return Number(n||0).toLocaleString('ko-KR')+'원';}
+  function signed(n){n=Number(n||0);return (n>=0?'+':'')+won(n);}
+  function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+  function stateOf(it){
+    var entry=nums(it.entryRange),target=nums(it.targetRange),cur=it.currentPrice||it.entryRefPrice;
+    if(entry.length<2||!cur)return '대기';
+    if(cur>=entry[0]&&cur<=entry[1])return '진입';
+    if(target.length>=2&&cur>=target[0]*0.97)return '목표 근접';
+    return '대기';
+  }
+  function pnlPct(it){
+    if(!it.entryRefPrice||!it.currentPrice)return null;
+    return (it.currentPrice/it.entryRefPrice-1)*100;
+  }
+  fetch('data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+    var dates=idx.dates||[];
+    if(!dates.length)throw 0;
+    var latest=idx.latest||dates[dates.length-1];
+    return Promise.all(dates.map(function(d){
+      return fetch('data/daily-picks/'+d+'.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    })).then(function(all){
+      var byDate={};
+      dates.forEach(function(d,i){byDate[d]=all[i];});
+      var today=byDate[latest];
+      if(picksEl&&today){
+        var items=today.items||[];
+        var kr=items.filter(function(x){return x.market==='KR';}).length;
+        var us=items.filter(function(x){return x.market==='US';}).length;
+        var counts={'대기':0,'진입':0,'목표 근접':0};
+        items.forEach(function(it){counts[stateOf(it)]++;});
+        var horizons=['단기','스윙','장기'].map(function(h){
+          return h+' '+items.filter(function(x){return x.horizon===h;}).length;
+        }).join(' · ');
+        picksEl.innerHTML='<div class="hw-big">'+items.length+'종목</div>'
+          +'<div class="hw-sub">'+esc(latest)+' 기록 · 국내 '+kr+' · 해외 '+us+'</div>'
+          +'<div class="hw-sub">'+esc(horizons)+'</div>'
+          +'<div class="hw-badges"><span class="dp-badge dp-badge-wait">대기 '+counts['대기']+'</span>'
+          +'<span class="dp-badge dp-badge-enter">진입 '+counts['진입']+'</span>'
+          +'<span class="dp-badge dp-badge-target">목표 근접 '+counts['목표 근접']+'</span></div>';
+      }
+      if(scoreEl){
+        var pcts=[],wins=0,total=0;
+        dates.forEach(function(d){
+          var day=byDate[d];if(!day)return;
+          (day.items||[]).forEach(function(it){
+            var p=pnlPct(it);if(p==null)return;
+            pcts.push(p);total++;if(p>0)wins++;
+          });
+        });
+        if(total){
+          var avg=pcts.reduce(function(a,b){return a+b;},0)/total;
+          scoreEl.innerHTML='<div class="hw-big '+(avg>=0?'hw-up':'hw-down')+'">'+(avg>=0?'+':'')+avg.toFixed(2)+'%</div>'
+            +'<div class="hw-sub">기록 '+dates.length+'일 · 누적 '+total+'종목 평균 가상 등락</div>'
+            +'<div class="hw-sub">상승 '+wins+' / '+total+'종목 · 환율·수수료·세금 제외</div>';
+        }else{
+          scoreEl.innerHTML='<div class="hw-sub">아직 성적 기록이 없어요.</div>';
+        }
+      }
+    });
+  }).catch(function(){
+    if(picksEl)picksEl.innerHTML='<div class="hw-sub">아직 추천 기록이 없어요.</div>';
+    if(scoreEl)scoreEl.innerHTML='<div class="hw-sub">아직 성적 기록이 없어요.</div>';
+  });
+  if(aiEl){
+    fetch('data/ai-paper.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(paper){
+      var st=paper.state||{},cfg=paper.config||{};
+      var evalKrw=Number(st.evalKrw||cfg.totalBudgetKrw||500000);
+      var delta=Number(st.simTotalDeltaKrw!=null?st.simTotalDeltaKrw:(evalKrw-Number(cfg.totalBudgetKrw||500000)));
+      var pct=Number(st.simTotalDeltaPct!=null?st.simTotalDeltaPct:0);
+      aiEl.innerHTML='<div class="hw-big">'+won(evalKrw)+'</div>'
+        +'<div class="hw-sub">누적 <span class="'+(delta>=0?'hw-up':'hw-down')+'">'+signed(delta)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)</span></div>'
+        +'<div class="hw-sub">현금 '+won(st.cashKrw)+' · '+esc(st.status||'가상 운용 중')+'</div>';
+    }).catch(function(){
+      aiEl.innerHTML='<div class="hw-sub">잔고를 불러오지 못했어요.</div>';
+    });
+  }
+})();
