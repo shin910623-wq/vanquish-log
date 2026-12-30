@@ -1082,3 +1082,29 @@ a:focus-visible, button:focus-visible, input:focus-visible {
     letter-spacing: 0.06em;
   }
 }
+
+
+.nav-login-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.nav-login-btn:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: var(--accent-soft);
+}
+@media (max-width: 640px) {
+  .nav-login-btn { height: 29px; padding: 0 10px; font-size: 0.73rem; }
+}
