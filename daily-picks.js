@@ -3,11 +3,40 @@
   if(!cal)return;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(n,cur){if(n==null||isNaN(n))return '미확인';return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+(cur==='USD'?' USD':'원');}
+
+  function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+  function barHtml(it){
+    var entry=nums(it.entryRange),target=nums(it.targetRange),stop=nums(it.stopRef)[0];
+    var cur=it.currentPrice||it.entryRefPrice;
+    if(entry.length<2||target.length<2||!stop||!cur)return '';
+    var lo=Math.min(stop,entry[0],cur),hi=Math.max(target[1],cur),span=hi-lo||1;
+    function pc(v){return Math.max(0,Math.min(100,(v-lo)/span*100));}
+    var badge,badgeClass;
+    if(cur<entry[0]){badge='손절 주의 구간';badgeClass='dp-badge-warn';}
+    else if(cur<=entry[1]){badge='매수구간 진입';badgeClass='dp-badge-enter';}
+    else if(cur>=target[0]*0.97){badge='목표 근접';badgeClass='dp-badge-target';}
+    else{badge='대기 중 · 매수구간보다 +'+((cur/entry[1]-1)*100).toFixed(1)+'% 위';badgeClass='dp-badge-wait';}
+    var stopDist=(entry[0]-stop)/entry[0]*100;
+    var warn=stopDist<3?'<span class="dp-badge dp-badge-warn">손절 거리 '+stopDist.toFixed(1)+'% 경고</span>':'';
+    return '<div class="dp-bar-wrap"><div class="dp-badges"><span class="dp-badge '+badgeClass+'">'+badge+'</span>'+warn+'</div>'
+      +'<div class="dp-bar" role="img" aria-label="손절 '+fmt(stop,it.currency)+', 매수구간 '+esc(it.entryRange)+', 현재가 '+fmt(cur,it.currency)+', 목표 '+esc(it.targetRange)+'">'
+      +'<span class="dp-bar-entry" style="left:'+pc(entry[0])+'%;width:'+(pc(entry[1])-pc(entry[0]))+'%"></span>'
+      +'<span class="dp-bar-target" style="left:'+pc(target[0])+'%;width:'+(pc(target[1])-pc(target[0]))+'%"></span>'
+      +'<span class="dp-bar-stop" style="left:'+pc(stop)+'%"></span>'
+      +'<span class="dp-bar-cur" style="left:'+pc(cur)+'%"></span></div>'
+      +'<div class="dp-bar-labels"><span>손절 '+fmt(stop,it.currency)+'</span><span>현재 '+fmt(cur,it.currency)+'</span><span>목표 '+esc(it.targetRange)+'</span></div></div>';
+  }
+  var dpFilter='전체';
+  function filterHtml(){
+    return '<div class="dp-filters" role="group" aria-label="기간 필터">'+['전체','단기','스윙','장기'].map(function(f){
+      return '<button type="button" class="dp-filter'+(dpFilter===f?' dp-filter-on':'')+'" data-dp-filter="'+f+'">'+f+'</button>';
+    }).join('')+'</div>';
+  }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
   function load(date){
     fetch('data/daily-picks/'+date+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
-      var items=d.items||[],tot=0,cnt=0;
-      cards.innerHTML=items.map(function(it){
+      var allItems=d.items||[],items=dpFilter==='전체'?allItems:allItems.filter(function(x){return x.horizon===dpFilter;}),tot=0,cnt=0;
+      cards.innerHTML=filterHtml()+items.map(function(it){
         var pnl='현재가 미확인',pnlClass='';
         if(it.entryRefPrice&&it.currentPrice){var pct=(it.currentPrice/it.entryRefPrice-1)*100;var amt=it.currentPrice-it.entryRefPrice;tot+=pct;cnt++;pnl=(pct>=0?'+':'')+pct.toFixed(2)+'% ('+(amt>=0?'+':'')+fmt(amt,it.currency)+')';pnlClass=pct>0?' dp-up':(pct<0?' dp-down':'');}
         var an=it.analyst?esc(it.analyst.summary||'미확인')+(it.analyst.source?' · '+esc(it.analyst.source):'')+(it.analyst.date?' · '+esc(it.analyst.date):''):'미확인';
@@ -21,7 +50,7 @@
         +'<div><dt>참고 매수</dt><dd>'+esc(it.entryRange||'미확인')+'</dd></div>'
         +'<div><dt>참고 목표</dt><dd>'+esc(it.targetRange||'미확인')+'</dd></div>'
         +'<div><dt>손절선</dt><dd>'+esc(it.stopRef||'미확인')+'</dd></div>'
-        +'</dl>'
+        +'</dl>'+barHtml(it)
         +'<details class="dp-details"><summary>상세 보기</summary><div class="dp-detail-body">'
         +(it.refBasis?'<p><b>기준</b> '+esc(it.refBasis)+'</p>':'')
         +'<p><b>선정 이유</b> '+esc(it.why||'미확인')+'</p>'
@@ -29,6 +58,7 @@
         +'<p><b>전문가 의견</b> '+an+'</p>'
         +'</div></details></article>';
       }).join('')||'<div style="color:var(--ink-dim);">이 날짜의 기록이 없어요.</div>';
+      cards.querySelectorAll('[data-dp-filter]').forEach(function(b){b.addEventListener('click',function(){dpFilter=b.getAttribute('data-dp-filter');load(date);});});
       sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':'');
     }).catch(function(){empty('이 날짜의 기록을 불러오지 못했어요.');});
   }

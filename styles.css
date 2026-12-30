@@ -1156,3 +1156,21 @@ a:focus-visible, button:focus-visible, input:focus-visible {
   .dp-key-grid dd { font-size: 1.04rem; }
   .dp-detail-body { font-size: 0.96rem; line-height: 1.72; }
 }
+
+/* 추천주식 가격 위치 막대·배지·필터 */
+.dp-filters { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.dp-filter { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink-dim); font-weight: 800; cursor: pointer; }
+.dp-filter-on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dp-bar-wrap { margin-top: 16px; }
+.dp-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.dp-badge { padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; background: var(--accent-soft); color: var(--accent); }
+.dp-badge-wait { background: rgba(255,183,77,.18); color: #ffb74d; }
+.dp-badge-enter { background: rgba(102,187,106,.2); color: #66bb6a; }
+.dp-badge-target { background: rgba(66,165,245,.2); color: #42a5f5; }
+.dp-badge-warn { background: rgba(239,83,80,.2); color: #ef5350; }
+.dp-bar { position: relative; height: 10px; border-radius: 999px; background: var(--line); }
+.dp-bar-entry { position: absolute; top: 0; height: 100%; background: #66bb6a; border-radius: 999px; }
+.dp-bar-target { position: absolute; top: 0; height: 100%; background: #42a5f5; border-radius: 999px; opacity: .75; }
+.dp-bar-stop { position: absolute; top: -3px; width: 3px; height: 16px; background: #ef5350; border-radius: 2px; transform: translateX(-50%); }
+.dp-bar-cur { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); transform: translate(-50%,-50%); }
+.dp-bar-labels { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 0.78rem; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
