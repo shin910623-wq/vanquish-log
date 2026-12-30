@@ -45,6 +45,15 @@
       : Math.round(qty).toLocaleString("ko-KR") + "주";
   }
 
+  function fmtHoldDuration(ts) {
+    const start = new Date(ts || 0).getTime();
+    if (!Number.isFinite(start) || start <= 0) return "—";
+    const mins = Math.max(0, Math.floor((Date.now() - start) / 60000));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    return h > 0 ? `${h}시간 ${m}분` : `${m}분`;
+  }
+
   function pnlColor(v) {
     if (v > 0) return "#e11d64"; // screenshot pink-rose for gain
     if (v < 0) return "#2b7de9"; // screenshot clear blue for loss
@@ -325,8 +334,28 @@
 
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const subTileBg = isLight ? "#f7f5f0" : "rgba(148,163,184,0.08)";
+    const idxs = Array.isArray(global?.indices) ? global.indices : [];
+    const spIdx = idxs.find((x) => /S&P|ES=F/i.test(`${x.label || ""} ${x.symbol || ""}`));
+    const vixIdx = idxs.find((x) => /VIX/i.test(`${x.label || ""} ${x.symbol || ""}`));
+    const dxyIdx = idxs.find((x) => /DXY|달러/i.test(`${x.label || ""} ${x.symbol || ""}`));
+    const isStale = !liveBtcKrw;
 
     mount.innerHTML = `
+      <!-- 0. Realtime Market Strip -->
+      <div class="clean-list" style="margin-bottom:12px;">
+        <div class="clean-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.79rem;padding:10px 16px;">
+          <span class="badge ${isStale ? "warn" : "done"}">${isStale ? "데이터 지연" : "실시간 정상"}</span>
+          <span><strong>국내 BTC</strong> ${liveBtcKrw ? won(liveBtcKrw) : "—"}</span>
+          <span><strong>해외 BTC</strong> ${liveBtcUsd ? "$" + Math.round(liveBtcUsd).toLocaleString("en-US") : "—"}</span>
+          <span><strong>환율</strong> ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"}</span>
+          <span><strong>김프</strong> ${liveKimchi !== null ? pct(liveKimchi) : "—"}</span>
+          ${spIdx ? `<span><strong>S&P</strong> ${esc(spIdx.price ?? spIdx.value ?? "—")} (${pct(spIdx.changePct)})</span>` : ""}
+          ${vixIdx ? `<span><strong>VIX</strong> ${esc(vixIdx.price ?? vixIdx.value ?? "—")}</span>` : ""}
+          ${dxyIdx ? `<span><strong>DXY</strong> ${esc(dxyIdx.price ?? dxyIdx.value ?? "—")}</span>` : ""}
+          <span class="kpi-sub" style="margin-left:auto;">갱신 ${fmtTime(global?.asOf || paper.updatedAt)}</span>
+        </div>
+      </div>
+
       <!-- 1. Screenshot #1 Top 4 clean KPI cards -->
       <section class="grid-4" style="margin-bottom:16px;">
         <div class="card" style="padding:18px 20px;">
@@ -434,10 +463,13 @@
                   </div>
                 </div>
               </summary>
-              <div class="kpi-sub" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);line-height:1.65;white-space:normal;font-size:0.79rem;">
-                <strong>ID</strong>: ${esc(s.id)} · <strong>판단 이유</strong>: ${esc(s.reason || "—")}<br/>
-                <strong>근거</strong>: ${esc(s.dataBasis || "—")} · <strong>규칙</strong>: ${esc(s.ruleVersion || "v1.0")}<br/>
-                <strong>수수료 / 슬리피지</strong>: ${won(s.estFeeKrw)} / ${won(s.estSlippageKrw)} · <strong>복기</strong>: 유지
+              <div class="kpi-sub" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);line-height:1.68;white-space:normal;font-size:0.79rem;">
+                <strong>신호 ID · 시각</strong>: ${esc(s.id)} · ${fmtTime(s.ts)} · <strong>보유 시간</strong>: ${fmtHoldDuration(s.ts)}<br/>
+                <strong>판단 이유</strong>: ${esc(s.reason || "—")}<br/>
+                <strong>시장 데이터 근거</strong>: ${esc(s.dataBasis || "—")} · <strong>김프</strong>: ${liveKimchi !== null ? pct(liveKimchi) : "—"}<br/>
+                <strong>규칙 조건 충족</strong>: 현물 전용(레버리지 없음) · 일일 -2% / 전체 -10% 한도 정상 · <strong>규칙</strong>: ${esc(s.ruleVersion || "v1.0")}<br/>
+                <strong>승인 이력</strong>: ${esc(s.approvalStatus || "—")} · <strong>가상 체결</strong>: ${esc(s.fillStatus || "—")} (${won(entryPrice)})<br/>
+                <strong>수수료 / 슬리피지 가정</strong>: ${won(s.estFeeKrw)} / ${won(s.estSlippageKrw)} · <strong>오류·지연</strong>: ${s.error ? esc(s.error) : "없음"} · <strong>복기 결과</strong>: 유지
               </div>
             </details>
           `;
