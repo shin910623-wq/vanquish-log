@@ -7,7 +7,7 @@
   <meta property="og:title" content="투자 현황 — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="국내주식 15종목 비중(%), 일별 등락 달력, 실시간 환율 및 주요 증시 뉴스." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=19" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -21,8 +21,8 @@
         <nav class="menu">
           <a href="index.html">홈</a>
           <a href="projects.html">프로젝트</a>
-          <a class="active" href="invest.html">투자</a><a href="metals.html">원자재</a>
-          <a href="tools.html">계산기</a><a href="life.html">라이프</a>
+          <a class="active" href="invest.html">투자</a>
+          <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
         </nav>
         <a class="nav-login-btn" href="admin.html">로그인</a>
@@ -52,7 +52,6 @@
       <button class="filter-btn active" type="button" data-itabs="kr">국내주식</button>
       <button class="filter-btn" type="button" data-itabs="us">해외주식</button>
       <a class="filter-btn" href="metals.html">원자재 ↗</a>
-      <a class="filter-btn" href="tools.html">계산기 ↗</a>
     </div>
 
     <div class="filters hidden" id="invest-subtabs-ai" style="margin:0 0 18px;">
@@ -282,45 +281,30 @@
         <a class="btn" href="project.html?slug=auto-trader">한투·토스 자동매매 뼈대 상세 →</a>
       </div>
     </div>
+
+    <div class="section-head" id="daily-picks">
+      <h2>일일 10종목 리서치</h2>
+      <span style="font-size:0.76rem;color:var(--ink-faint);">국내 7 · 미국 3</span>
+    </div>
+    <section class="card" style="margin-bottom:22px;">
+      <div style="font-size:0.8rem;color:var(--ink-dim);margin-bottom:12px;">AI 참고 리서치 · 투자 권유 아님 · 실제 투자 판단 책임은 본인</div>
+      <div id="dp-calendar" style="margin-bottom:14px;"></div>
+      <div id="dp-summary" style="font-size:0.85rem;color:var(--ink-dim);margin-bottom:12px;"></div>
+      <div id="dp-cards" class="grid-2"></div>
+      <div style="font-size:0.73rem;color:var(--ink-faint);margin-top:12px;">사후 가상 손익은 기준가에 샀다고 가정한 값으로, 환율 변동·수수료·세금은 제외합니다. 미국 종목은 달러 기준입니다.</div>
+    </section>
   </main>
 
   <footer>
     <div class="wrap foot-inner">
       <span>신창민 × AI 미래 준비 · 공개 비중 화면</span>
-      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="metals.html">원자재</a><a href="tools.html">계산기</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
+      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
   <script src="chart-modal.js"></script>
-  <script src="ai-paper.js?v=17"></script>
-  <script src="app.js?v=27"></script>
-  <script src="music-player.js?v=16"></script>
-  <script>
-    (function () {
-      function applyInvestHash() {
-        var h = (location.hash || "").toLowerCase();
-        if (h === "#ai" || h === "#ai-paper") {
-          var aiBtn = document.querySelector('[data-igroup="ai"]');
-          if (aiBtn && !aiBtn.classList.contains("active")) aiBtn.click();
-          if (typeof window.VQ_LOAD_AI_PAPER === "function") window.VQ_LOAD_AI_PAPER();
-        } else {
-          var mineBtn = document.querySelector('[data-igroup="mine"]');
-          if (mineBtn && !mineBtn.classList.contains("active")) mineBtn.click();
-        }
-      }
-      applyInvestHash();
-      setTimeout(applyInvestHash, 60);
-      window.addEventListener("hashchange", applyInvestHash);
-      document.addEventListener("click", function (e) {
-        var b = e.target && e.target.closest ? e.target.closest("[data-igroup]") : null;
-        if (!b) return;
-        var g = b.getAttribute("data-igroup");
-        if (g === "ai") {
-          if (location.hash !== "#ai") history.replaceState(null, "", location.pathname + location.search + "#ai");
-        } else if (location.hash === "#ai" || location.hash === "#ai-paper") {
-          history.replaceState(null, "", location.pathname + location.search);
-        }
-      });
-    })();
-  </script>
+  <script src="ai-paper.js?v=10"></script>
+  <script src="app.js?v=25"></script>
+  <script src="daily-picks.js?v=1"></script>
+  <script src="music-player.js?v=12"></script>
 </body>
 </html>
