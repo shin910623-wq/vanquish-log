@@ -11,20 +11,22 @@
   <link rel="stylesheet" href="styles.css?v=36" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
   <style>
-    .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-    .calc-field{display:grid;gap:6px}
-    .calc-field label{font-size:.82rem;color:var(--ink-dim);font-weight:700}
-    .calc-field input{width:100%;box-sizing:border-box;padding:11px 13px;border-radius:11px;border:1px solid var(--line-strong,rgba(148,163,184,.28));background:var(--bg-elev,rgba(15,23,42,.6));color:var(--ink,#f8fafc);font-size:.98rem;font-weight:700}
-    .calc-field input:focus{outline:none;border-color:var(--accent,#6366f1)}
-    .calc-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-    .calc-kpi{padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:var(--surface,rgba(30,41,59,.45))}
-    .calc-kpi .k{font-size:.76rem;color:var(--ink-dim);font-weight:700}
-    .calc-kpi .v{font-size:1.25rem;font-weight:800;margin-top:4px;letter-spacing:-.02em}
-    .calc-kpi .s{font-size:.74rem;color:var(--ink-dim);margin-top:3px}
-    .calc-panel{padding:20px;border-radius:16px;border:1px solid var(--line);background:var(--surface,rgba(15,23,42,.5))}
-    .calc-note{margin-top:14px;font-size:.78rem;color:var(--ink-dim);line-height:1.6}
-    .calc-bar-wrap{margin-top:16px;padding:14px 16px;border-radius:13px;border:1px solid var(--line);background:var(--bg-elev,rgba(15,23,42,.45))}
-    @media(max-width:640px){.calc-grid,.calc-result{grid-template-columns:1fr}}
+    .calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .calc-field{display:grid;gap:8px}
+    .calc-field label{font-size:1rem;color:var(--ink);font-weight:800;letter-spacing:-.01em}
+    .calc-field input{width:100%;box-sizing:border-box;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line-strong,rgba(148,163,184,.4));background:var(--bg-elev,rgba(15,23,42,.6));color:var(--ink,#f8fafc);font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums}
+    .calc-field input:focus{outline:3px solid var(--accent,#6366f1);outline-offset:2px;border-color:var(--accent,#6366f1)}
+    .calc-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+    .calc-kpi{padding:20px 22px;border-radius:16px;border:1.5px solid var(--line);background:var(--surface,rgba(30,41,59,.45))}
+    .calc-kpi .k{font-size:.95rem;color:var(--ink);font-weight:800}
+    .calc-kpi .v{font-size:1.7rem;font-weight:900;margin-top:8px;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums;word-break:keep-all}
+    .calc-kpi .s{font-size:.92rem;color:var(--ink-dim);margin-top:6px;line-height:1.55}
+    .calc-panel{padding:30px;border-radius:20px;border:1.5px solid var(--line);background:var(--surface,rgba(15,23,42,.5))}
+    .calc-panel h2{font-size:1.45rem !important;margin:0 0 22px !important;letter-spacing:-.02em}
+    .calc-note{margin-top:20px;font-size:.95rem;color:var(--ink-dim);line-height:1.75}
+    .calc-bar-wrap{margin-top:20px;padding:20px 22px;border-radius:16px;border:1.5px solid var(--line);background:var(--bg-elev,rgba(15,23,42,.45))}
+    #calc-tabs .filter-btn{font-size:1.02rem;font-weight:800;padding:12px 20px}
+    @media(max-width:640px){.calc-grid,.calc-result{grid-template-columns:1fr}.calc-panel{padding:22px 18px}.calc-kpi .v{font-size:1.5rem}}
   </style>
 </head>
 <body>
@@ -40,6 +42,7 @@
           <a href="projects.html">프로젝트</a>
           <a href="invest.html">투자</a>
           <a href="metals.html">원자재</a>
+          <a class="active" href="tools.html">계산기</a>
           <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
         </nav>
@@ -142,7 +145,7 @@
           ? `<span style="color:#22c55e;">+${won(deltaAmt)} 추가 매수</span>`
           : `<span style="color:#ef4444;">${won(Math.abs(deltaAmt))} 축소</span>`;
         document.getElementById("rb-out").innerHTML = `
-          <div class="calc-kpi"><div class="k">즉시 조정 시 (현재 총액 기준)</div><div class="v" style="font-size:1.08rem;">${actionTxt}</div><div class="s">현재 보유분 ${won(curAmt)} → 목표 ${won(tgtAmtNow)}</div></div>
+          <div class="calc-kpi"><div class="k">즉시 조정 시 (현재 총액 기준)</div><div class="v" style="font-size:1.35rem;">${actionTxt}</div><div class="s">현재 보유분 ${won(curAmt)} → 목표 ${won(tgtAmtNow)}</div></div>
           <div class="calc-kpi"><div class="k">다른 자산에만 ${won(add)} 투입 시</div><div class="v">${afterPct.toFixed(1)}%</div><div class="s">비중 ${cur.toFixed(1)}% → ${afterPct.toFixed(1)}% (${(afterPct - cur).toFixed(1)}%p)</div></div>
           <div class="calc-kpi"><div class="k">매도 없이 목표 맞추기</div><div class="v">${needOther > 0 ? won(needOther) : "충족 완료"}</div><div class="s">다른 자산에 추가 투입 필요 금액</div></div>
           <div class="calc-kpi"><div class="k">목표까지 남은 차이</div><div class="v">${(cur - tgt).toFixed(1)}%p</div><div class="s">${cur > tgt ? "비중 축소·분산 필요" : "여유 있음"}</div></div>`;
@@ -175,16 +178,16 @@
           const hp = Math.max(4, Math.round((p.bal / maxB) * 100));
           const pp = Math.max(2, Math.round((p.prin / maxB) * 100));
           return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;">
-            <div style="height:92px;width:100%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
+            <div style="height:120px;width:100%;max-width:26px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;">
               <div style="height:${hp}%;width:100%;border-radius:6px 6px 2px 2px;background:#6366f1;position:relative;overflow:hidden;">
                 <div style="position:absolute;bottom:0;left:0;right:0;height:${Math.round((pp / hp) * 100)}%;background:rgba(255,255,255,0.28);"></div>
               </div>
             </div>
-            <span style="font-size:0.68rem;color:var(--ink-dim);">${p.y}년</span>
+            <span style="font-size:0.85rem;color:var(--ink-dim);">${p.y}년</span>
           </div>`;
         }).join("");
         document.getElementById("cp-chart").innerHTML = `
-          <div style="display:flex;justify-content:space-between;font-size:0.75rem;color:var(--ink-dim);margin-bottom:8px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.92rem;color:var(--ink-dim);margin-bottom:8px;">
             <span>연도별 자산 성장 (하단 연한색 = 원금 · 진한색 = 복리 수익)</span>
           </div>
           <div style="display:flex;gap:6px;align-items:flex-end;">${bars}</div>`;
