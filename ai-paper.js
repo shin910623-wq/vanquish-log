@@ -375,8 +375,8 @@
     const aiPosSub = document.getElementById("ai-pos-sub");
     if (aiStatusEl) aiStatusEl.textContent = st.halted ? "일시 정지" : "가상 운용 중";
     if (aiStatusSub) aiStatusSub.textContent = st.halted ? (st.haltReason || "한도 도달") : "자동 분할 매수 · 일일 -2% / 전체 -10%";
-    if (aiPosEl) aiPosEl.textContent = allPositions.length > 0 ? `${allPositions.length}건 보유` : "없음";
-    if (aiPosSub) aiPosSub.textContent = `누적 기록 ${allSignals.length}회 · 청산 ${allClosed.length}건`;
+    if (aiPosEl) aiPosEl.textContent = positions.length > 0 ? `${positions.length}건 보유` : "없음";
+    if (aiPosSub) aiPosSub.textContent = `${scopeLabel} 기준 · 기록 ${signals.length}회 · 청산 ${scopeClosed.length}건`;
 
     // #2: build scoped equity curve starting from tab budget
     const nowIso = new Date().toISOString();
@@ -435,7 +435,7 @@
         <div class="card" style="padding:18px 20px;">
           <div class="kpi-label">순 평가 변동 (비용 포함)</div>
           <div style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;color:${pnlColor(netEvalDeltaKrw)};">${signedWon(netEvalDeltaKrw)}</div>
-          <div class="kpi-sub">${pct(netEvalDeltaPct)} · 비용 ${won(totalFees)} 차감</div>
+          <div class="kpi-sub">${pct(netEvalDeltaPct)} · 비용 ${won(totalFees)} 중 수수료만 현금 차감 · 슬리피지는 체결가 반영</div>
         </div>
         <div class="card" style="padding:18px 20px;">
           <div class="kpi-label">미실현 손익 (평가)</div>
@@ -474,7 +474,7 @@
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">누적 비용</div>
             <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${won(totalFees)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">수수료·슬리피지</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">수수료 현금 차감 · 슬리피지 체결가 반영</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">승률 (청산 기준)</div>
@@ -526,7 +526,7 @@
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                   <div style="flex:1;min-width:210px;">
                     <div style="font-size:0.9rem;font-weight:750;word-break:keep-all;">${fmtDateDot(s.ts)} ${fmtHHMM(s.ts)} · ${esc(s.asset)} · ${esc(shortAction)}</div>
-                    <div style="margin-top:3px;font-size:0.77rem;color:var(--ink-soft, var(--ink-faint));">금액 ${won(s.amountKrw)} · 진입 ${won(entryPrice)} → ${won(curPrice)} (${priceTime}) · 비용 ${won(feeTotal)} 별도</div>
+                    <div style="margin-top:3px;font-size:0.77rem;color:var(--ink-soft, var(--ink-faint));">금액 ${won(s.amountKrw)} · 진입 ${won(entryPrice)} → ${won(curPrice)} (${priceTime}) · 비용 ${won(feeTotal)} (수수료 현금 차감·슬리피지 체결가 반영)</div>
                   </div>
                   <div style="text-align:right;flex-shrink:0;">
                     <div style="font-weight:800;font-size:0.9rem;color:${pnlColor(itemPnl)};">${signedWon(itemPnl)} <span style="font-size:0.76rem;">(${pct(itemRetPct)})</span></div>
