@@ -323,9 +323,11 @@
       }
       .vq-tmb-pop {
         position: absolute;
-        top: calc(100% + 10px);
+        top: calc(100% + 12px);
         right: 0;
-        width: 310px;
+        width: min(320px, calc(100vw - 24px));
+        min-width: 260px;
+        white-space: normal;
         max-width: calc(100vw - 24px);
         padding: 12px 14px;
         border-radius: 14px;
@@ -360,7 +362,15 @@
         .vq-tmb-pill { height: 32px; gap: 2px; padding: 0 4px 0 3px; }
         .vq-tmb-icon { width: 23px; height: 23px; font-size: 0.72rem; }
         .vq-tmb-icon.primary { width: 25px; height: 25px; font-size: 0.62rem; }
-        .vq-tmb-pop { right: 0; width: min(300px, calc(100vw - 24px)); }
+        .vq-tmb-pop {
+          position: fixed;
+          top: 96px;
+          left: 12px;
+          right: 12px;
+          width: auto;
+          min-width: 0;
+          z-index: 999;
+        }
       }
       #vq-music-dock.is-minimized {
         width: auto;

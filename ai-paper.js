@@ -102,21 +102,24 @@
 
       <section class="grid-2" style="margin-bottom:16px;">
         <div class="card">
-          <div class="kpi-label">목표 비중 · 배정 금액</div>
+          <div class="kpi-label">목표 비중 vs 현재 투자금 (전체 50만 원 대비)</div>
           <div style="margin-top:10px;">
             <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
-              <strong>국내주식 ${cfg.targetWeights?.krPct ?? 70}%</strong>
-              <span>${won(cfg.allocationsKrw?.kr ?? 350000)} (현재 ${krShare.toFixed(1)}%)</span>
+              <strong>국내주식 목표 ${cfg.targetWeights?.krPct ?? 70}%</strong>
+              <span>배정 ${won(cfg.allocationsKrw?.kr ?? 350000)} · 투자 ${won(st.krInvestedKrw || 0)} (${krShare.toFixed(1)}%)</span>
             </div>
             <div class="bar-track" style="height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:10px;">
               <div style="width:${Math.min(100, krShare)}%;height:100%;background:#4f46e5;"></div>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
-              <strong>비트코인 ${cfg.targetWeights?.btcPct ?? 30}%</strong>
-              <span>${won(cfg.allocationsKrw?.btc ?? 150000)} (현재 ${btcShare.toFixed(1)}%)</span>
+              <strong>비트코인 목표 ${cfg.targetWeights?.btcPct ?? 30}%</strong>
+              <span>배정 ${won(cfg.allocationsKrw?.btc ?? 150000)} · 투자 ${won(st.btcInvestedKrw || 0)} (${btcShare.toFixed(1)}%)</span>
             </div>
             <div class="bar-track" style="height:8px;border-radius:999px;background:var(--line);overflow:hidden;">
               <div style="width:${Math.min(100, btcShare)}%;height:100%;background:#38bdf8;"></div>
+            </div>
+            <div class="kpi-sub" style="margin-top:8px;">
+              현재 상태: 투자 <strong>${((Number(st.investedKrw || 0) / totalBudget) * 100).toFixed(1)}%</strong> (${won(st.investedKrw || 0)}) · 현금 <strong>${((Number(st.cashKrw || 0) / totalBudget) * 100).toFixed(1)}%</strong> (${won(st.cashKrw || 0)})
             </div>
           </div>
         </div>
