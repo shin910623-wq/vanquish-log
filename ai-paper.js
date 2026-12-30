@@ -265,6 +265,7 @@
   }
 
   let currentAiScope = "all"; // "all" | "btc" | "kr"
+  let currentPerfDays = 30; // 1 | 7 | 30 | 90
 
   function bindScopeTabs() {
     const wrap = document.getElementById("invest-subtabs-ai");
@@ -301,9 +302,15 @@
     const cfg = paper.config || {};
     const st = paper.state || {};
     const allSignals = Array.isArray(paper.signals) ? paper.signals : [];
-    const signals = currentAiScope === "all"
+    const scopeSignals = currentAiScope === "all"
       ? allSignals
       : allSignals.filter((s) => (currentAiScope === "btc" ? s.marketKey === "btc" : s.marketKey !== "btc"));
+    const cutoffMs = Date.now() - currentPerfDays * 24 * 60 * 60 * 1000;
+    const signals = scopeSignals.filter((s) => {
+      const t = new Date(s.ts || 0).getTime();
+      return !Number.isFinite(t) || t >= cutoffMs;
+    });
+    const perfLabel = currentPerfDays === 1 ? "최근 24시간" : `최근 ${currentPerfDays}일`;
     const deposits = Array.isArray(paper.deposits) ? paper.deposits : [];
     const k = global?.kimchi || {};
     const liveBtcKrw = k.btcKrw ? Number(k.btcKrw) : null;
@@ -323,6 +330,22 @@
         : Number(st.cashKrw || 0);
     const scopeLabel = currentAiScope === "btc" ? "비트코인" : currentAiScope === "kr" ? "국내주식" : "종합";
     const positions = buildPositions(signals, liveBtcKrw);
+    const tradeStats = signals.map((s) => {
+      const isFilled = String(s.fillStatus || "").includes("체결 완료");
+      const pos = positions.find((p) => p.asset === s.asset);
+      const curP = pos ? pos.lastPriceKrw : Number(s.suggestedPriceKrw || 0);
+      const entP = Number(s.fillPriceKrw || s.suggestedPriceKrw || 0);
+      const amt = Number(s.amountKrw || 0);
+      const pnl = isFilled && entP > 0 ? Math.round(((curP - entP) / entP) * amt) : 0;
+      const retPct = isFilled && entP > 0 ? ((curP - entP) / entP) * 100 : 0;
+      return { pnl, retPct };
+    });
+    const winCount = tradeStats.filter((t) => t.pnl > 0).length;
+    const lossCount = tradeStats.filter((t) => t.pnl < 0).length;
+    const winRate = tradeStats.length ? (winCount / tradeStats.length) * 100 : 0;
+    const avgRetPct = tradeStats.length ? tradeStats.reduce((a, t) => a + t.retPct, 0) / tradeStats.length : 0;
+    const maxWin = tradeStats.reduce((best, t) => t.pnl > best.pnl ? t : best, { pnl: 0, retPct: 0 });
+    const maxLoss = tradeStats.reduce((worst, t) => t.pnl < worst.pnl ? t : worst, { pnl: 0, retPct: 0 });
     const totalFees = positions.reduce((a, p) => a + p.feeKrw, 0);
     const totalPosEval = positions.reduce((a, p) => a + p.evalKrw, 0);
     const unrealizedKrw = positions.reduce((a, p) => a + p.pnlKrw, 0);
@@ -390,45 +413,42 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
             <strong style="font-size:1.05rem;">성과</strong>
-            <span class="kpi-sub" style="margin-left:8px;">가상 검증 · 최근 30일</span>
+            <span class="kpi-sub" style="margin-left:8px;">가상 검증 · ${perfLabel}</span>
           </div>
           <div style="display:flex;gap:4px;background:${subTileBg};padding:3px;border-radius:999px;">
-            <span class="filter-btn" style="padding:4px 10px;font-size:0.74rem;border:0;background:transparent;">1D</span>
-            <span class="filter-btn" style="padding:4px 10px;font-size:0.74rem;border:0;background:transparent;">7D</span>
-            <span class="filter-btn active" style="padding:4px 10px;font-size:0.74rem;border:0;">30D</span>
-            <span class="filter-btn" style="padding:4px 10px;font-size:0.74rem;border:0;background:transparent;">90D</span>
+            ${[1, 7, 30, 90].map((d) => `<button type="button" data-perf-days="${d}" class="filter-btn ${currentPerfDays === d ? "active" : ""}" style="padding:4px 10px;font-size:0.74rem;border:0;${currentPerfDays === d ? "" : "background:transparent;"}">${d}D</button>`).join("")}
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px;">
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">누적 손익</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">실현/누적 손익</div>
             <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(totalDeltaKrw)};">${signedWon(totalDeltaKrw)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">수수료·슬리피지 포함</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">${winCount}승 ${lossCount}패</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">목표 비중</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">70 : 30</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">국내주식 : BTC</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">승률</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${winRate.toFixed(1)}%</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">${tradeStats.length}건 중 ${winCount}건 이익</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">체결 수</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${signals.length}건</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">가상 현물 분할</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">거래 수</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${tradeStats.length}건</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">가상 현물 체결</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">누적 수익률</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(totalDeltaPct)};">${pct(totalDeltaPct)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">시작 50만 원 대비</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">평균 수익률</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(avgRetPct)};">${pct(avgRetPct)}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">거래당 평균</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">일일 한도</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">-2.00%</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">-10,000원 정지</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">최대 이익</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(maxWin.pnl)};">${signedWon(maxWin.pnl)}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">${pct(maxWin.retPct)}</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">전체 한도</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">-10.00%</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">-50,000원 정지</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">최대 손실</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(maxLoss.pnl)};">${signedWon(maxLoss.pnl)}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">${pct(maxLoss.retPct)}</div>
           </div>
         </div>
         <div class="kpi-sub" style="font-size:0.76rem;margin-bottom:4px;">누적 ${signedWon(totalDeltaKrw)} · 해외 BTC ${liveBtcUsd ? "$" + Math.round(liveBtcUsd).toLocaleString("en-US") : "—"} · 환율 ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"}</div>
@@ -536,6 +556,13 @@
         dl("ai-paper-signals.csv", [hdr, ...body].join("\n"), "text/csv;charset=utf-8");
       };
     }
+
+    mount.querySelectorAll("[data-perf-days]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentPerfDays = Number(btn.getAttribute("data-perf-days") || 30);
+        loadPaperDashboard();
+      });
+    });
 
     if (window._vqPaperTimer) clearInterval(window._vqPaperTimer);
     window._vqPaperTimer = setInterval(() => {
