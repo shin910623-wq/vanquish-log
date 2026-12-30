@@ -82,7 +82,7 @@
         map[key] = { asset: key, marketKey: s.marketKey || "kr", qty: 0, costKrw: 0, feeKrw: 0, lastPriceKrw: fillPrice, isLive: false };
       }
       map[key].qty += qty;
-      map[key].costKrw += amt;
+      map[key].costKrw += fillPrice * qty; // 체결가 기준 원가로 통일 (행 손익과 합계 일치)
       map[key].feeKrw += feeTotal;
       if (String(key).includes("BTC") && Number.isFinite(liveBtcKrw) && liveBtcKrw > 0) {
         map[key].lastPriceKrw = liveBtcKrw;
@@ -106,7 +106,7 @@
     const isSparse = pts.length <= 3;
     const W = 720, H = isSparse ? 150 : 184, padL = 64, padR = 24, padT = 20, padB = 30;
     const vals = pts.map((p) => Number(p.deltaKrw || 0));
-    const minScale = Math.max(1000, Math.round(baseBudget * 0.005)); // 0.5% 이상 축 범위 보장 → 작은 손실 과장 방지
+    const minScale = Math.max(200, Math.round(baseBudget * 0.001)); // 작은 손익도 읽히되 과장 방지
     const maxAbs = Math.max(minScale, ...vals.map((v) => Math.abs(v) * 1.15));
     const midY = padT + (H - padT - padB) * 0.5;
     const barMaxH = (H - padT - padB) * 0.44;
@@ -410,7 +410,7 @@
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     const subTileBg = isLight ? "#f7f5f0" : "rgba(148,163,184,0.08)";
     const fxNote = liveFx
-      ? `환율 출처: ${esc(k.fxSource || "open.er-api.com")} (USD/KRW · ${fmtTime(k.fxAsOf)}) — 투자 상단 Yahoo Finance 실시간 환율과 약 1~3원 차이는 출처·갱신 시각 차이입니다.`
+      ? `환율 출처: ${esc(k.fxSource || "open.er-api.com")} (USD/KRW · ${fmtTime(k.fxAsOf)}) — 투자 상단 Yahoo Finance 실시간 환율과 차이는 출처·갱신 시각 차이입니다.`
       : "";
 
     mount.innerHTML = `
