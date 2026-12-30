@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>라이프 — 신창민 × AI 미래 준비</title>
   <meta property="og:title" content="라이프 — 신창민 × AI 미래 준비" />
-  <meta property="og:description" content="운동, 인바디 추이, 볼락 출조 기록을 차곡차곡 남기는 라이프 아카이브." />
+  <meta property="og:description" content="인바디 추이와 볼락 출조 기록을 차곡차곡 남기는 라이프 아카이브." />
   <meta property="og:type" content="website" />
   <link rel="stylesheet" href="styles.css?v=36" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
@@ -21,7 +21,7 @@
         <nav class="menu">
           <a href="index.html">홈</a>
           <a href="projects.html">프로젝트</a>
-          <a href="invest.html">투자</a>
+          <a href="invest.html">투자</a><a href="metals.html">원자재</a>
           <a class="active" href="life.html">라이프</a>
           <a href="journal.html">기록</a>
         </nav>
@@ -33,13 +33,36 @@
 
   <main class="wrap">
     <section class="hero">
-      <div class="intro-kicker"><span class="dot"></span>운동 · 인바디 · 볼락 출조 기록</div>
+      <div class="intro-kicker"><span class="dot"></span>인바디 · 볼락 출조 기록</div>
       <h1>라이프 로그</h1>
       <p>투자 말고도 몸 변화랑 낚시 기록을 부담 없이 한 줄씩 모아 두는 곳이에요.</p>
     </section>
 
     <div class="section-head">
       <h2>인바디 추이 · 감량 목표</h2>
+      <div id="inbody-svg-chart" style="margin:14px 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+          <strong style="font-size:0.9rem;">체중 · 체지방률 추이</strong>
+          <span style="font-size:0.78rem;color:var(--ink-dim);">다음 측정 예정 2027-01-10 · 목표 기한 2027-07</span>
+        </div>
+        <svg viewBox="0 0 360 110" width="100%" height="110" role="img" aria-label="인바디 체중 및 체지방률 추이">
+          <line x1="36" y1="22" x2="334" y2="22" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3,3"/>
+          <line x1="36" y1="56" x2="334" y2="56" stroke="rgba(148,163,184,0.18)" stroke-dasharray="3,3"/>
+          <line x1="36" y1="90" x2="334" y2="90" stroke="rgba(148,163,184,0.28)"/>
+          <polyline fill="none" stroke="#6366f1" stroke-width="2.5" points="66,24 190,34"/>
+          <polyline fill="none" stroke="#6366f1" stroke-width="2" stroke-dasharray="4,4" opacity="0.65" points="190,34 316,84"/>
+          <circle cx="66" cy="24" r="4.5" fill="#6366f1"/>
+          <circle cx="190" cy="34" r="4.5" fill="#22c55e"/>
+          <circle cx="316" cy="84" r="4.5" fill="none" stroke="#6366f1" stroke-width="2"/>
+          <text x="66" y="15" text-anchor="middle" fill="currentColor" font-size="10" font-weight="700">87.9kg · 23.4%</text>
+          <text x="190" y="25" text-anchor="middle" fill="#22c55e" font-size="10" font-weight="700">86.2kg · 21.0%</text>
+          <text x="316" y="74" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.8">목표 75kg · 11~13%</text>
+          <text x="66" y="104" text-anchor="middle" fill="#94a3b8" font-size="9">2026-12-02</text>
+          <text x="190" y="104" text-anchor="middle" fill="#94a3b8" font-size="9">2026-12-18</text>
+          <text x="316" y="104" text-anchor="middle" fill="#94a3b8" font-size="9">2027-07 (목표)</text>
+        </svg>
+      </div>
+
     </div>
     <section class="grid-3">
       <div class="card">
@@ -122,6 +145,6 @@
       });
     })();
   </script>
-  <script src="music-player.js?v=14"></script>
+  <script src="music-player.js?v=15"></script>
 </body>
 </html>

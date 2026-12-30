@@ -792,7 +792,7 @@
 
   function updateHeaderActive(targetPath) {
     const base = (targetPath.split("/").pop() || "index.html");
-    const activeTarget = (base === "metals.html" ? "invest.html" : base === "project.html" ? "projects.html" : base);
+    const activeTarget = (base === "project.html" ? "projects.html" : base === "journal-detail.html" ? "journal.html" : base);
     document.querySelectorAll("header .menu a").forEach((a) => {
       const h = (a.getAttribute("href") || "").split("#")[0];
       a.classList.toggle("active", h === activeTarget);

@@ -68,7 +68,7 @@
   <footer>
     <div class="wrap foot-inner">
       <span>신창민 × AI 미래 준비 · 원자재 자동 시세</span>
-      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
+      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a class="active" href="metals.html">원자재</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
 
@@ -121,7 +121,7 @@
         mRecs.forEach((d) => { mFactor *= (1 + Number(d.dayPct || 0) / 100); });
         const mPct = (mFactor - 1) * 100;
         const sumBadge = mRecs.length
-          ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">합계 ${fmtPct(mPct)}</span>`
+          ? `<span class="badge ${mPct >= 0 ? "up" : "down"}" style="margin-left:8px;font-size:0.76rem;background:var(--bg-elev);border:1px solid var(--line-strong);">복리 합계 ${fmtPct(mPct)}</span>`
           : "";
         el.innerHTML = `
           <div class="cal-head">
@@ -194,6 +194,6 @@
       loadMetalsCalendar();
     })();
   </script>
-  <script src="music-player.js?v=14"></script>
+  <script src="music-player.js?v=15"></script>
 </body>
 </html>

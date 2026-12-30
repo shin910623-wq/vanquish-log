@@ -352,6 +352,8 @@
     const allPositions = buildPositions(allSignals, liveBtcKrw);
     const positions = buildPositions(signals, liveBtcKrw);
     const totalFees = positions.reduce((a, p) => a + p.feeKrw, 0);
+    const totalFeeOnly = signals.filter((s) => s.fillStatus === "체결 완료").reduce((a, s) => a + Number(s.estFeeKrw || 0), 0);
+    const totalSlipOnly = signals.filter((s) => s.fillStatus === "체결 완료").reduce((a, s) => a + Number(s.estSlippageKrw || 0), 0);
     const totalPosEval = positions.reduce((a, p) => a + p.evalKrw, 0);
     const unrealizedKrw = positions.reduce((a, p) => a + p.pnlKrw, 0);
     const realizedKrw = scopeClosed.reduce((a, c) => a + Number(c.realizedPnlKrw || 0), 0);
@@ -474,7 +476,7 @@
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">누적 비용</div>
             <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${won(totalFees)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">수수료 현금 차감 · 슬리피지 체결가 반영</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">수수료 ${won(totalFeeOnly)} · 슬리피지 ${won(totalSlipOnly)}</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">승률 (청산 기준)</div>
@@ -564,7 +566,7 @@
         </div>
         <div class="kpi-sub" style="font-size:0.78rem;margin-bottom:6px;">최고 ${won(maxEq)} · 최저 ${won(minEq)}</div>
         ${renderAreaEquitySvg(scopedCurve, totalBudget)}
-        <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">60초마다 BTC 시세를 자동 반영해 그립니다 · 평일 16:00 국내 ETF 종가 갱신</div>
+        <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">60초마다 BTC 시세 자동 반영 · <span style="color:#f59e0b;font-weight:700;">국내 ETF 장중 미반영</span> (평일 16:00 종가 갱신)</div>
       </section>
     `;
 

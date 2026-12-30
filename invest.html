@@ -21,7 +21,7 @@
         <nav class="menu">
           <a href="index.html">홈</a>
           <a href="projects.html">프로젝트</a>
-          <a class="active" href="invest.html">투자</a>
+          <a class="active" href="invest.html">투자</a><a href="metals.html">원자재</a>
           <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
         </nav>
@@ -290,9 +290,9 @@
     </div>
   </footer>
   <script src="chart-modal.js"></script>
-  <script src="ai-paper.js?v=14"></script>
+  <script src="ai-paper.js?v=15"></script>
   <script src="app.js?v=26"></script>
-  <script src="music-player.js?v=14"></script>
+  <script src="music-player.js?v=15"></script>
   <script>
     (function () {
       function applyInvestHash() {
@@ -309,6 +309,16 @@
       applyInvestHash();
       setTimeout(applyInvestHash, 60);
       window.addEventListener("hashchange", applyInvestHash);
+      document.addEventListener("click", function (e) {
+        var b = e.target && e.target.closest ? e.target.closest("[data-igroup]") : null;
+        if (!b) return;
+        var g = b.getAttribute("data-igroup");
+        if (g === "ai") {
+          if (location.hash !== "#ai") history.replaceState(null, "", location.pathname + location.search + "#ai");
+        } else if (location.hash === "#ai" || location.hash === "#ai-paper") {
+          history.replaceState(null, "", location.pathname + location.search);
+        }
+      });
     })();
   </script>
 </body>
