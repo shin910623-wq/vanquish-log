@@ -105,7 +105,7 @@
     const pts = Array.isArray(curve) && curve.length ? curve : [{ label: "시작", deltaKrw: 0 }];
     const isSparse = pts.length <= 3;
     const W = 720, H = isSparse ? 150 : 184, padL = 64, padR = 24, padT = 20, padB = 30;
-    const vals = pts.map((p) => Number(p.deltaKrw || 0));
+    const vals = pts.flatMap((p) => [Number(p.barKrw ?? p.deltaKrw ?? 0), Number(p.cumKrw ?? p.deltaKrw ?? 0)]);
     const minScale = Math.max(200, Math.round(baseBudget * 0.001)); // 작은 손익도 읽히되 과장 방지
     const maxAbs = Math.max(minScale, ...vals.map((v) => Math.abs(v) * 1.15));
     const midY = padT + (H - padT - padB) * 0.5;
@@ -118,16 +118,16 @@
     const yLabel = (v) => `${v > 0 ? "+" : ""}${Math.round(v).toLocaleString("ko-KR")}원`;
 
     const bars = pts.map((p, i) => {
-      const v = Number(p.deltaKrw || 0);
+      const v = Number(p.barKrw ?? p.deltaKrw ?? 0);
       const h = Math.max(v === 0 ? 0 : 4, (Math.abs(v) / maxAbs) * barMaxH);
       const x = padL + slotW * i + (slotW - barW) / 2;
       const y = v >= 0 ? midY - h : midY;
-      const fill = v >= 0 ? "#e85d88" : "#3f93df";
+      const fill = v >= 0 ? "#e5484d" : "#2b7de9";
       return h > 0 ? `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${fill}" />` : "";
     }).join("");
 
     const linePts = pts.map((p, i) => {
-      const v = Number(p.deltaKrw || 0);
+      const v = Number(p.cumKrw ?? p.deltaKrw ?? 0);
       const x = padL + slotW * i + slotW / 2;
       const y = midY - (v / maxAbs) * barMaxH;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -135,7 +135,8 @@
 
     const lastPt = pts[pts.length - 1];
     const lastX = padL + slotW * (pts.length - 1) + slotW / 2;
-    const lastY = midY - (Number(lastPt.deltaKrw || 0) / maxAbs) * barMaxH;
+    const lastCum = Number(lastPt.cumKrw ?? lastPt.deltaKrw ?? 0);
+    const lastY = midY - (lastCum / maxAbs) * barMaxH;
 
     return `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="손익 추이 그래프">
@@ -148,6 +149,7 @@
         ${bars}
         ${pts.length > 1 ? `<polyline fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" points="${linePts}" opacity="0.85" />` : ""}
         <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="var(--ink)" />
+        <text x="${Math.min(W - padR, lastX + 8).toFixed(1)}" y="${Math.max(12, lastY - 8).toFixed(1)}" text-anchor="${lastX > W - 150 ? "end" : "start"}" fill="var(--ink)" font-size="11" font-weight="700">누적 ${yLabel(lastCum)}</text>
         <text x="${padL}" y="${H - 8}" fill="var(--ink-faint)" font-size="10">${esc(pts[0].label || "")}</text>
         <text x="${W - padR}" y="${H - 8}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${esc(lastPt.label || "")}</text>
       </svg>
@@ -308,7 +310,45 @@
       paper = await rPaper.json();
       if (rGlobal && rGlobal.ok) global = await rGlobal.json();
     } catch {
-      mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. <button class="btn" type="button" onclick="window.VQ_LOAD_AI_PAPER&&window.VQ_LOAD_AI_PAPER()">다시 시도</button></span></div>`;
+      // 구간별 막대(실현+오늘 평가 변동) + 누적 꺾은선
+    const dayMs = 24 * 60 * 60 * 1000;
+    const bucketDays = currentPerfDays === 90 ? 7 : 1;
+    const bucketCount = currentPerfDays === 1 ? 1 : Math.ceil(currentPerfDays / bucketDays);
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    const rangeStart = todayStart.getTime() - (bucketCount - 1) * bucketDays * dayMs;
+    const buckets = Array.from({ length: bucketCount }, (_, i) => {
+      const start = rangeStart + i * bucketDays * dayMs;
+      const d = new Date(start);
+      return { start, label: `${d.getMonth() + 1}/${d.getDate()}`, barKrw: 0, has: false };
+    });
+    let realizedBeforeRange = 0;
+    scopeClosed.forEach((c) => {
+      const ct = new Date(c.closedAt || c.ts || c.date || 0).getTime();
+      const v = Number(c.realizedPnlKrw || 0);
+      if (!Number.isFinite(ct) || ct < rangeStart) { realizedBeforeRange += v; return; }
+      const idx = Math.min(bucketCount - 1, Math.floor((ct - rangeStart) / (bucketDays * dayMs)));
+      buckets[idx].barKrw += v; buckets[idx].has = true;
+    });
+    signals.forEach((s) => {
+      const st2 = new Date(s.ts || 0).getTime();
+      if (!Number.isFinite(st2) || st2 < rangeStart) return;
+      const idx = Math.min(bucketCount - 1, Math.floor((st2 - rangeStart) / (bucketDays * dayMs)));
+      buckets[idx].has = true;
+    });
+    buckets[bucketCount - 1].has = true;
+    buckets[bucketCount - 1].barKrw += netEvalDeltaKrw - realizedBeforeRange - buckets.reduce((a, b) => a + b.barKrw, 0);
+    let firstHas = buckets.findIndex((b) => b.has);
+    if (firstHas < 0) firstHas = bucketCount - 1;
+    let cumRun = 0;
+    const perfSeries = buckets.slice(firstHas).map((b) => {
+      cumRun += b.barKrw;
+      return { label: b.label, barKrw: Math.round(b.barKrw), cumKrw: Math.round(cumRun), deltaKrw: Math.round(b.barKrw) };
+    });
+    const rangeLabel = perfSeries.length > 1
+      ? `${perfSeries[0].label} ~ ${perfSeries[perfSeries.length - 1].label}`
+      : `${perfSeries[0].label} (오늘)`;
+
+    mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. <button class="btn" type="button" onclick="window.VQ_LOAD_AI_PAPER&&window.VQ_LOAD_AI_PAPER()">다시 시도</button></span></div>`;
       return;
     }
 
@@ -352,8 +392,8 @@
     const allPositions = buildPositions(allSignals, liveBtcKrw);
     const positions = buildPositions(signals, liveBtcKrw);
     const totalFees = positions.reduce((a, p) => a + p.feeKrw, 0);
-    const totalFeeOnly = signals.filter((s) => s.fillStatus === "체결 완료").reduce((a, s) => a + Number(s.estFeeKrw || 0), 0);
-    const totalSlipOnly = signals.filter((s) => s.fillStatus === "체결 완료").reduce((a, s) => a + Number(s.estSlippageKrw || 0), 0);
+    const totalFeeOnly = signals.filter((s) => String(s.fillStatus || "").includes("체결 완료")).reduce((a, s) => a + Number(s.estFeeKrw || 0), 0);
+    const totalSlipOnly = signals.filter((s) => String(s.fillStatus || "").includes("체결 완료")).reduce((a, s) => a + Number(s.estSlippageKrw || 0), 0);
     const totalPosEval = positions.reduce((a, p) => a + p.evalKrw, 0);
     const unrealizedKrw = positions.reduce((a, p) => a + p.pnlKrw, 0);
     const realizedKrw = scopeClosed.reduce((a, c) => a + Number(c.realizedPnlKrw || 0), 0);
@@ -369,6 +409,10 @@
     const avgRetText = closedCount > 0
       ? pct(scopeClosed.reduce((a, c) => a + Number(c.returnPct || 0), 0) / closedCount)
       : "청산 없음";
+    const closedPnls = scopeClosed.map((c) => Number(c.realizedPnlKrw || 0));
+    const maxGainText = closedCount > 0 ? signedWon(Math.max(...closedPnls)) : "청산 없음";
+    const maxLossText = closedCount > 0 ? signedWon(Math.min(...closedPnls)) : "청산 없음";
+    const tradeCount = signals.filter((s) => String(s.fillStatus || "").includes("체결 완료")).length;
 
     // #3: sync bottom status cards directly from source data
     const aiStatusEl = document.getElementById("ai-status-text");
@@ -462,41 +506,46 @@
             ${[1, 7, 30, 90].map((d) => `<button type="button" data-perf-days="${d}" class="filter-btn ${currentPerfDays === d ? "active" : ""}" style="padding:4px 10px;font-size:0.74rem;border:0;${currentPerfDays === d ? "" : "background:transparent;"}">${d}D</button>`).join("")}
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:10px;">
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">실현 손익</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(realizedKrw)};">${closedCount ? signedWon(realizedKrw) : "0원"}</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(realizedKrw)};">${closedCount ? signedWon(realizedKrw) : "청산 없음"}</div>
             <div class="kpi-sub" style="font-size:0.72rem;">청산 ${closedCount}건</div>
-          </div>
-          <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">미실현 손익</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(unrealizedKrw)};">${signedWon(unrealizedKrw)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">보유 ${positions.length}건 평가</div>
-          </div>
-          <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">누적 비용</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${won(totalFees)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">수수료 ${won(totalFeeOnly)} · 슬리피지 ${won(totalSlipOnly)}</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
             <div class="kpi-sub" style="font-size:0.74rem;">승률 (청산 기준)</div>
             <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${winRateText}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">평균 수익률: ${avgRetText}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">이익 청산 ${closedWins}건</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">진입 기록</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${signals.length}건</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">가상 현물 매수</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">거래 수</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${tradeCount + "건"}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">체결 기준 · 청산 ${closedCount}건</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">손실 한도</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">-2% / -10%</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">일일 / 전체 정지</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">평균 수익률</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${avgRetText}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">청산 건당 평균</div>
+          </div>
+          <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
+            <div class="kpi-sub" style="font-size:0.74rem;">최대 이익</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${closedCount ? pnlColor(Math.max(...closedPnls)) : "inherit"};">${maxGainText}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">청산 1건 기준</div>
+          </div>
+          <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
+            <div class="kpi-sub" style="font-size:0.74rem;">최대 손실</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${closedCount ? pnlColor(Math.min(...closedPnls)) : "inherit"};">${maxLossText}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">청산 1건 기준</div>
           </div>
         </div>
-        ${renderPerfComboSvg(scopedCurve, totalBudget)}
+        <div class="kpi-sub" style="font-size:0.78rem;margin-bottom:12px;display:flex;gap:14px;flex-wrap:wrap;">
+          <span>미실현 손익 <strong style="color:${pnlColor(unrealizedKrw)};">${signedWon(unrealizedKrw)}</strong> (보유 ${positions.length}건 평가)</span>
+          <span>누적 비용 <strong>${won(totalFees)}</strong> (수수료 ${won(totalFeeOnly)} · 슬리피지 ${won(totalSlipOnly)})</span>
+          <span>손실 한도 <strong>-2% / -10%</strong> (일일 / 전체)</span>
+        </div>
+        ${renderPerfComboSvg(perfSeries, totalBudget)}
         <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">
-          이익 막대는 0선 위(핑크), 손실 막대는 0선 아래(파랑) · ${fxNote}
+          ${rangeLabel} · 막대는 구간 손익(수익 빨강·손실 파랑, 0선 기준), 꺾은선은 누적 손익 · ${fxNote}
         </div>
       </section>
 
