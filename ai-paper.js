@@ -310,45 +310,7 @@
       paper = await rPaper.json();
       if (rGlobal && rGlobal.ok) global = await rGlobal.json();
     } catch {
-      // 구간별 막대(실현+오늘 평가 변동) + 누적 꺾은선
-    const dayMs = 24 * 60 * 60 * 1000;
-    const bucketDays = currentPerfDays === 90 ? 7 : 1;
-    const bucketCount = currentPerfDays === 1 ? 1 : Math.ceil(currentPerfDays / bucketDays);
-    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-    const rangeStart = todayStart.getTime() - (bucketCount - 1) * bucketDays * dayMs;
-    const buckets = Array.from({ length: bucketCount }, (_, i) => {
-      const start = rangeStart + i * bucketDays * dayMs;
-      const d = new Date(start);
-      return { start, label: `${d.getMonth() + 1}/${d.getDate()}`, barKrw: 0, has: false };
-    });
-    let realizedBeforeRange = 0;
-    scopeClosed.forEach((c) => {
-      const ct = new Date(c.closedAt || c.ts || c.date || 0).getTime();
-      const v = Number(c.realizedPnlKrw || 0);
-      if (!Number.isFinite(ct) || ct < rangeStart) { realizedBeforeRange += v; return; }
-      const idx = Math.min(bucketCount - 1, Math.floor((ct - rangeStart) / (bucketDays * dayMs)));
-      buckets[idx].barKrw += v; buckets[idx].has = true;
-    });
-    signals.forEach((s) => {
-      const st2 = new Date(s.ts || 0).getTime();
-      if (!Number.isFinite(st2) || st2 < rangeStart) return;
-      const idx = Math.min(bucketCount - 1, Math.floor((st2 - rangeStart) / (bucketDays * dayMs)));
-      buckets[idx].has = true;
-    });
-    buckets[bucketCount - 1].has = true;
-    buckets[bucketCount - 1].barKrw += netEvalDeltaKrw - realizedBeforeRange - buckets.reduce((a, b) => a + b.barKrw, 0);
-    let firstHas = buckets.findIndex((b) => b.has);
-    if (firstHas < 0) firstHas = bucketCount - 1;
-    let cumRun = 0;
-    const perfSeries = buckets.slice(firstHas).map((b) => {
-      cumRun += b.barKrw;
-      return { label: b.label, barKrw: Math.round(b.barKrw), cumKrw: Math.round(cumRun), deltaKrw: Math.round(b.barKrw) };
-    });
-    const rangeLabel = perfSeries.length > 1
-      ? `${perfSeries[0].label} ~ ${perfSeries[perfSeries.length - 1].label}`
-      : `${perfSeries[0].label} (오늘)`;
-
-    mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. <button class="btn" type="button" onclick="window.VQ_LOAD_AI_PAPER&&window.VQ_LOAD_AI_PAPER()">다시 시도</button></span></div>`;
+      mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. <button class="btn" type="button" onclick="window.VQ_LOAD_AI_PAPER&&window.VQ_LOAD_AI_PAPER()">다시 시도</button></span></div>`;
       return;
     }
 
@@ -458,6 +420,44 @@
     const fxNote = liveFx
       ? `환율 출처: ${esc(k.fxSource || "open.er-api.com")} (USD/KRW · ${fmtTime(k.fxAsOf)}) — 투자 상단 Yahoo Finance 실시간 환율과 차이는 출처·갱신 시각 차이입니다.`
       : "";
+
+    // 구간별 막대(실현+오늘 평가 변동) + 누적 꺾은선
+    const dayMs = 24 * 60 * 60 * 1000;
+    const bucketDays = currentPerfDays === 90 ? 7 : 1;
+    const bucketCount = currentPerfDays === 1 ? 1 : Math.ceil(currentPerfDays / bucketDays);
+    const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+    const rangeStart = todayStart.getTime() - (bucketCount - 1) * bucketDays * dayMs;
+    const buckets = Array.from({ length: bucketCount }, (_, i) => {
+      const start = rangeStart + i * bucketDays * dayMs;
+      const d = new Date(start);
+      return { start, label: `${d.getMonth() + 1}/${d.getDate()}`, barKrw: 0, has: false };
+    });
+    let realizedBeforeRange = 0;
+    scopeClosed.forEach((c) => {
+      const ct = new Date(c.closedAt || c.ts || c.date || 0).getTime();
+      const v = Number(c.realizedPnlKrw || 0);
+      if (!Number.isFinite(ct) || ct < rangeStart) { realizedBeforeRange += v; return; }
+      const idx = Math.min(bucketCount - 1, Math.floor((ct - rangeStart) / (bucketDays * dayMs)));
+      buckets[idx].barKrw += v; buckets[idx].has = true;
+    });
+    signals.forEach((s) => {
+      const st2 = new Date(s.ts || 0).getTime();
+      if (!Number.isFinite(st2) || st2 < rangeStart) return;
+      const idx = Math.min(bucketCount - 1, Math.floor((st2 - rangeStart) / (bucketDays * dayMs)));
+      buckets[idx].has = true;
+    });
+    buckets[bucketCount - 1].has = true;
+    buckets[bucketCount - 1].barKrw += netEvalDeltaKrw - realizedBeforeRange - buckets.reduce((a, b) => a + b.barKrw, 0);
+    let firstHas = buckets.findIndex((b) => b.has);
+    if (firstHas < 0) firstHas = bucketCount - 1;
+    let cumRun = 0;
+    const perfSeries = buckets.slice(firstHas).map((b) => {
+      cumRun += b.barKrw;
+      return { label: b.label, barKrw: Math.round(b.barKrw), cumKrw: Math.round(cumRun), deltaKrw: Math.round(b.barKrw) };
+    });
+    const rangeLabel = perfSeries.length > 1
+      ? `${perfSeries[0].label} ~ ${perfSeries[perfSeries.length - 1].label}`
+      : `${perfSeries[0].label} (오늘)`;
 
     mount.innerHTML = `
       <!-- 0. Realtime Market Strip with per-item stale badges -->
