@@ -166,6 +166,7 @@
         <a class="hs-stat" href="projects.html"><span class="v">${state.projects.length}</span><span class="k">프로젝트</span></a>
         <a class="hs-stat" href="journal.html"><span class="v">${state.journal.entries.length}</span><span class="k">기록</span></a>
         <a class="hs-stat" href="invest.html"><span class="v">${holdingCount}종목</span><span class="k">국내주식</span></a>
+        <a class="hs-stat" href="invest.html"><span class="v">50만원</span><span class="k">AI 가상검증</span></a>
       `;
     }
     if (heroFocusEl) {
