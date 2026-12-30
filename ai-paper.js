@@ -301,14 +301,14 @@
     let paper = null, global = null;
     try {
       const [rPaper, rGlobal] = await Promise.all([
-        fetch("data/ai-paper.json?v=" + Date.now(), { cache: "no-store" }),
-        fetch("/api/global", { cache: "no-store" }).catch(() => null)
+        fetch("data/ai-paper.json?v=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(8000) }),
+        fetch("/api/global", { cache: "no-store", signal: AbortSignal.timeout(8000) }).catch(() => null)
       ]);
       if (!rPaper.ok) throw new Error("http " + rPaper.status);
       paper = await rPaper.json();
       if (rGlobal && rGlobal.ok) global = await rGlobal.json();
     } catch {
-      mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span></div>`;
+      mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. <button class="btn" type="button" onclick="window.VQ_LOAD_AI_PAPER&&window.VQ_LOAD_AI_PAPER()">다시 시도</button></span></div>`;
       return;
     }
 

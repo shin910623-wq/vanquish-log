@@ -23,7 +23,8 @@
     });
   }
 
-  function initTheme() {
+  function fixMenuActive(){const page=(location.pathname.split("/").pop()||"index.html");document.querySelectorAll(".menu a").forEach(a=>{const href=(a.getAttribute("href")||"").split("?")[0];a.classList.toggle("active",href===page||(page===""&&href==="index.html"));});}
+  function initTheme() { fixMenuActive();
     applyTheme(localStorage.getItem(THEME_KEY) || "dark");
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       if (btn.dataset.vqThemeBound) return;
