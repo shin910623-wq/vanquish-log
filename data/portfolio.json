@@ -1,65 +1,65 @@
 {
-  "asOf": "2026-12-29 장 마감 종가 (KRX)",
+  "asOf": "2026-12-30 장 마감 종가 (KRX)",
   "sourceNote": "공개용 스냅샷 — 수익률·평단·수량·금액은 제외하고 비중(%)과 당일 등락률(%)만 표시합니다.",
   "summary": {
     "holdingCount": 15,
-    "lgWeightPct": 81.8,
-    "etcWeightPct": 18.2
+    "lgWeightPct": 81.3,
+    "etcWeightPct": 18.7
   },
   "holdings": [
     {
       "code": "066570",
       "name": "LG전자",
       "group": "LG 계열",
-      "weightPct": 29.45
+      "weightPct": 29.16
     },
     {
       "code": "066575",
       "name": "LG전자우",
       "group": "LG 계열",
-      "weightPct": 24.43
+      "weightPct": 24.02
     },
     {
       "code": "003550",
       "name": "LG",
       "group": "LG 계열",
-      "weightPct": 15.17
+      "weightPct": 15.35
     },
     {
       "code": "068270",
       "name": "셀트리온",
       "group": "기타 국내",
-      "weightPct": 9.53
+      "weightPct": 9.91
     },
     {
       "code": "051900",
       "name": "LG생활건강",
       "group": "LG 계열",
-      "weightPct": 6.91
+      "weightPct": 6.96
     },
     {
       "code": "032640",
       "name": "LG유플러스",
       "group": "LG 계열",
-      "weightPct": 4.07
+      "weightPct": 4.05
     },
     {
       "code": "018880",
       "name": "한온시스템",
       "group": "기타 국내",
-      "weightPct": 3.03
+      "weightPct": 3.0
     },
     {
       "code": "005380",
       "name": "현대차",
       "group": "기타 국내",
-      "weightPct": 2.82
+      "weightPct": 2.85
     },
     {
       "code": "064400",
       "name": "LG씨엔에스",
       "group": "LG 계열",
-      "weightPct": 1.73
+      "weightPct": 1.79
     },
     {
       "code": "083450",
@@ -77,7 +77,7 @@
       "code": "035900",
       "name": "JYP Ent.",
       "group": "기타 국내",
-      "weightPct": 0.54
+      "weightPct": 0.6
     },
     {
       "code": "272450",

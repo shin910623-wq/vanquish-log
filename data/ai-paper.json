@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updatedAt": "2026-12-30T09:11:02+09:00",
+  "updatedAt": "2026-12-30T16:18:00+09:00",
   "mode": "PAPER_SIMULATION_AUTO",
   "publicNotice": "50만 원 가상 검증 계좌 기록을 그대로 공개해요. 수익도 손실도 빼지 않고 적습니다. 실제 주문은 실행되지 않아요.",
   "config": {
@@ -45,11 +45,11 @@
     "krCashKrw": 270428,
     "btcInvestedKrw": 49950,
     "btcCashKrw": 100000,
-    "evalKrw": 499898,
-    "simDailyDeltaKrw": -102,
-    "simDailyDeltaPct": -0.02,
-    "simTotalDeltaKrw": -102,
-    "simTotalDeltaPct": -0.02,
+    "evalKrw": 500356,
+    "simDailyDeltaKrw": 356,
+    "simDailyDeltaPct": 0.07,
+    "simTotalDeltaKrw": 356,
+    "simTotalDeltaPct": 0.07,
     "duplicateBlockedCount": 0
   },
   "deposits": [
@@ -61,8 +61,24 @@
     }
   ],
   "equityCurve": [
-    { "ts": "2026-12-30T09:00:00+09:00", "label": "시작", "evalKrw": 500000, "realizedKrw": 0 },
-    { "ts": "2026-12-30T09:11:02+09:00", "label": "1차 체결", "evalKrw": 499898, "realizedKrw": -102 }
+    {
+      "ts": "2026-12-30T09:00:00+09:00",
+      "label": "시작",
+      "evalKrw": 500000,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-30T09:11:02+09:00",
+      "label": "1차 체결",
+      "evalKrw": 499898,
+      "realizedKrw": -102
+    },
+    {
+      "ts": "2026-12-30T16:18:00+09:00",
+      "label": "12/30 종가",
+      "evalKrw": 500356,
+      "realizedKrw": 0
+    }
   ],
   "closedPositions": [],
   "notes": [
@@ -113,6 +129,12 @@
     }
   ],
   "incidents": [
+    {
+      "ts": "2026-12-30T16:18:00+09:00",
+      "level": "info",
+      "source": "종가 재평가",
+      "message": "12/30 정규장 종가 반영: KODEX 200 79,720원(-1.72%) · 업비트 KRW-BTC 65,412,000원 기준 가상 평가액 500,356원으로 재평가(변동 +356원). 일일 -2%·전체 -10% 정지선 미도달."
+    },
     {
       "ts": "2026-12-30T09:11:02+09:00",
       "level": "info",
