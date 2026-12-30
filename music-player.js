@@ -20,6 +20,7 @@
     "index.html",
     "projects.html",
     "journal.html",
+    "journal-detail.html",
     "invest.html",
     "metals.html",
     "life.html",
