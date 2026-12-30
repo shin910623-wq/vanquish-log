@@ -635,7 +635,7 @@
       if (!d.rate) throw new Error("empty");
       try { localStorage.setItem(cacheKey, JSON.stringify({ ...d, savedAt: new Date().toISOString() })); } catch {}
       rateEl.textContent = Number(d.rate).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
-      if (subEl) subEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · 해외주식 티커 추가 대기`;
+      if (subEl) subEl.innerHTML = `<span class="${clsBySign(d.dayChangePct)}"><strong>${fmtSignedPct(d.dayChangePct)}</strong></span> · USD/KRW 참고 환율 (${d.source || "Yahoo Finance"})`;
       const rt = document.getElementById("fx-rate-tab");
       const st = document.getElementById("fx-sub-tab");
       if (rt) rt.textContent = rateEl.textContent;

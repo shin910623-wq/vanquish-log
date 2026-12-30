@@ -1,4 +1,6 @@
 (function () {
+  const STALE_MS = 20 * 60 * 1000; // 20분 이내 갱신 시 실시간 정상, 초과 시 지연
+
   function esc(s) {
     return String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -45,11 +47,11 @@
     return `${String(dt.getMonth() + 1).padStart(2, "0")}.${String(dt.getDate()).padStart(2, "0")} ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
   }
 
-  function fmtQty(asset, qty) {
-    if (!Number.isFinite(qty) || qty <= 0) return "—";
-    return String(asset || "").includes("BTC")
-      ? qty.toFixed(8) + " BTC"
-      : Math.round(qty).toLocaleString("ko-KR") + "주";
+  function isIndicatorStale(iso) {
+    if (!iso) return true;
+    const t = new Date(iso).getTime();
+    if (!Number.isFinite(t)) return true;
+    return (Date.now() - t) > STALE_MS;
   }
 
   function fmtHoldDuration(ts) {
@@ -62,8 +64,8 @@
   }
 
   function pnlColor(v) {
-    if (v > 0) return "#e11d64"; // screenshot pink-rose for gain
-    if (v < 0) return "#2b7de9"; // screenshot clear blue for loss
+    if (v > 0) return "#e11d64"; // 이익: 핑크
+    if (v < 0) return "#2b7de9"; // 손실: 파랑
     return "var(--ink)";
   }
 
@@ -98,19 +100,25 @@
     });
   }
 
-  // Screenshot #1: Pink/Blue bars + cumulative dark/ink line
-  function renderPerfComboSvg(curve) {
-    const pts = Array.isArray(curve) && curve.length ? curve : [{ label: "12.30", realizedKrw: 0 }];
-    const W = 720, H = 188, padL = 20, padR = 20, padT = 22, padB = 34;
-    const vals = pts.map((p) => Number(p.realizedKrw || 0));
-    const maxAbs = Math.max(300, ...vals.map((v) => Math.abs(v)));
-    const midY = padT + (H - padT - padB) * 0.48;
-    const barMaxH = (H - padT - padB) * 0.40;
+  // #6: Y-axis labels, unit (원), 0-line, gain up / loss down, compact height when sparse, no exaggerated crash
+  function renderPerfComboSvg(curve, baseBudget) {
+    const pts = Array.isArray(curve) && curve.length ? curve : [{ label: "시작", deltaKrw: 0 }];
+    const isSparse = pts.length <= 3;
+    const W = 720, H = isSparse ? 150 : 184, padL = 64, padR = 24, padT = 20, padB = 30;
+    const vals = pts.map((p) => Number(p.deltaKrw || 0));
+    const minScale = Math.max(1000, Math.round(baseBudget * 0.005)); // 0.5% 이상 축 범위 보장 → 작은 손실 과장 방지
+    const maxAbs = Math.max(minScale, ...vals.map((v) => Math.abs(v) * 1.15));
+    const midY = padT + (H - padT - padB) * 0.5;
+    const barMaxH = (H - padT - padB) * 0.44;
     const slotW = (W - padL - padR) / Math.max(1, pts.length);
-    const barW = Math.min(24, Math.max(10, slotW * 0.42));
+    const barW = Math.min(26, Math.max(10, slotW * 0.28));
+
+    const yTop = padT;
+    const yBot = H - padB;
+    const yLabel = (v) => `${v > 0 ? "+" : ""}${Math.round(v).toLocaleString("ko-KR")}원`;
 
     const bars = pts.map((p, i) => {
-      const v = Number(p.realizedKrw || 0);
+      const v = Number(p.deltaKrw || 0);
       const h = Math.max(v === 0 ? 0 : 4, (Math.abs(v) / maxAbs) * barMaxH);
       const x = padL + slotW * i + (slotW - barW) / 2;
       const y = v >= 0 ? midY - h : midY;
@@ -119,7 +127,7 @@
     }).join("");
 
     const linePts = pts.map((p, i) => {
-      const v = Number(p.realizedKrw || 0);
+      const v = Number(p.deltaKrw || 0);
       const x = padL + slotW * i + slotW / 2;
       const y = midY - (v / maxAbs) * barMaxH;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
@@ -127,30 +135,34 @@
 
     const lastPt = pts[pts.length - 1];
     const lastX = padL + slotW * (pts.length - 1) + slotW / 2;
-    const lastY = midY - (Number(lastPt.realizedKrw || 0) / maxAbs) * barMaxH;
-    const leftLbl = esc(pts[0].label || "");
-    const rightLbl = esc(pts[pts.length - 1].label || "");
+    const lastY = midY - (Number(lastPt.deltaKrw || 0) / maxAbs) * barMaxH;
 
     return `
-      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="성과 그래프">
-        <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="var(--line)" stroke-width="1" />
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="손익 추이 그래프">
+        <line x1="${padL}" y1="${yTop}" x2="${W - padR}" y2="${yTop}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="0.8" />
+        <line x1="${padL}" y1="${midY.toFixed(1)}" x2="${W - padR}" y2="${midY.toFixed(1)}" stroke="var(--line-strong, var(--line))" stroke-width="1.2" />
+        <line x1="${padL}" y1="${yBot}" x2="${W - padR}" y2="${yBot}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="0.8" />
+        <text x="${padL - 8}" y="${yTop + 4}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${yLabel(maxAbs)}</text>
+        <text x="${padL - 8}" y="${midY + 4}" text-anchor="end" fill="var(--ink-faint)" font-size="10">0원</text>
+        <text x="${padL - 8}" y="${yBot + 4}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${yLabel(-maxAbs)}</text>
         ${bars}
         ${pts.length > 1 ? `<polyline fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" points="${linePts}" opacity="0.85" />` : ""}
         <circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.5" fill="var(--ink)" />
-        <text x="${padL}" y="${H - 10}" fill="var(--ink-faint)" font-size="11">${leftLbl}</text>
-        <text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="var(--ink-faint)" font-size="11">${rightLbl}</text>
+        <text x="${padL}" y="${H - 8}" fill="var(--ink-faint)" font-size="10">${esc(pts[0].label || "")}</text>
+        <text x="${W - padR}" y="${H - 8}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${esc(lastPt.label || "")}</text>
       </svg>
     `;
   }
 
-  // Screenshot #3: Clean blue gradient area chart
+  // #2 & #6: Equity curve scaled strictly to tab budget with Y-axis labels
   function renderAreaEquitySvg(curve, baseKrw) {
     const pts = Array.isArray(curve) && curve.length ? curve : [{ label: "시작", evalKrw: baseKrw }];
-    const W = 720, H = 190, padL = 16, padR = 16, padT = 18, padB = 34;
+    const isSparse = pts.length <= 3;
+    const W = 720, H = isSparse ? 150 : 184, padL = 70, padR = 20, padT = 18, padB = 30;
     const vals = pts.map((p) => Number(p.evalKrw || baseKrw));
-    const minV = Math.min(...vals);
-    const maxV = Math.max(...vals);
-    const padSpan = Math.max(500, (maxV - minV) * 0.25);
+    const minV = Math.min(...vals, baseKrw);
+    const maxV = Math.max(...vals, baseKrw);
+    const padSpan = Math.max(Math.round(baseKrw * 0.005), (maxV - minV) * 0.35);
     const lo = minV - padSpan;
     const hi = maxV + padSpan;
     const span = Math.max(1, hi - lo);
@@ -161,8 +173,6 @@
     const areaPath = pts.length > 1
       ? `M ${xAt(0).toFixed(1)},${bottomY} L ${pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(Number(p.evalKrw || baseKrw)).toFixed(1)}`).join(" L ")} L ${xAt(pts.length - 1).toFixed(1)},${bottomY} Z`
       : "";
-    const leftLbl = esc(pts[0].label || "");
-    const rightLbl = esc(pts[pts.length - 1].label || "");
 
     return `
       <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img" aria-label="자산 추이 영역 그래프">
@@ -172,15 +182,18 @@
             <stop offset="100%" stop-color="#2b7de9" stop-opacity="0.01" />
           </linearGradient>
         </defs>
+        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="var(--line)" stroke-dasharray="3 3" stroke-width="0.8" />
+        <line x1="${padL}" y1="${bottomY}" x2="${W - padR}" y2="${bottomY}" stroke="var(--line)" stroke-width="1" />
+        <text x="${padL - 8}" y="${padT + 4}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${won(hi)}</text>
+        <text x="${padL - 8}" y="${bottomY + 4}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${won(lo)}</text>
         ${areaPath ? `<path d="${areaPath}" fill="url(#vqEqGrad)" />` : ""}
         ${pts.length > 1 ? `<polyline fill="none" stroke="#2b7de9" stroke-width="2" stroke-linejoin="round" points="${linePts}" />` : `<circle cx="${xAt(0).toFixed(1)}" cy="${yAt(vals[0]).toFixed(1)}" r="4" fill="#2b7de9" />`}
-        <text x="${padL}" y="${H - 10}" fill="var(--ink-faint)" font-size="11">${leftLbl}</text>
-        <text x="${W - padR}" y="${H - 10}" text-anchor="end" fill="var(--ink-faint)" font-size="11">${rightLbl}</text>
+        <text x="${padL}" y="${H - 8}" fill="var(--ink-faint)" font-size="10">${esc(pts[0].label || "")}</text>
+        <text x="${W - padR}" y="${H - 8}" text-anchor="end" fill="var(--ink-faint)" font-size="10">${esc(pts[pts.length - 1].label || "")}</text>
       </svg>
     `;
   }
 
-  // Screenshot #2: Clean pastel pink/blue PnL calendar
   function renderPnlCalendar(year, month, signals, curve) {
     const firstDow = new Date(year, month - 1, 1).getDay();
     const lastDay = new Date(year, month, 0).getDate();
@@ -194,9 +207,9 @@
     });
     (curve || []).forEach((pt) => {
       const d = String(pt.ts || "").slice(0, 10);
-      if (!d.startsWith(ym) || pt.realizedKrw === undefined) return;
+      if (!d.startsWith(ym) || pt.deltaKrw === undefined) return;
       if (!byDay[d]) byDay[d] = { count: 0, pnl: 0, hasPnl: false };
-      byDay[d].pnl = Number(pt.realizedKrw);
+      byDay[d].pnl = Number(pt.deltaKrw);
       byDay[d].hasPnl = true;
     });
 
@@ -256,7 +269,7 @@
       </div>
       <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;">${dowHtml}${cells.join("")}</div>
       <div class="kpi-sub" style="margin-top:12px;font-size:0.82rem;display:flex;gap:14px;flex-wrap:wrap;">
-        <span>이 달 손익 <strong style="color:${pnlColor(monthPnl)};">${signedWon(monthPnl)}</strong></span>
+        <span>이 달 평가 변동 <strong style="color:${pnlColor(monthPnl)};">${signedWon(monthPnl)}</strong></span>
         <span>이익 난 날 <strong style="color:#e11d64;">${winDays}일</strong></span>
         <span>손실 난 날 <strong style="color:#2b7de9;">${lossDays}일</strong></span>
         <span>체결 <strong>${totalTrades}건</strong></span>
@@ -295,16 +308,20 @@
       paper = await rPaper.json();
       if (rGlobal && rGlobal.ok) global = await rGlobal.json();
     } catch {
-      mount.innerHTML = `<div class="card"><span class="kpi-sub">가상투자 기록을 불러오지 못했어요.</span></div>`;
+      mount.innerHTML = `<div class="card"><span class="kpi-sub">불러오지 못했어요. 잠시 후 다시 시도해 주세요.</span></div>`;
       return;
     }
 
     const cfg = paper.config || {};
     const st = paper.state || {};
     const allSignals = Array.isArray(paper.signals) ? paper.signals : [];
+    const allClosed = Array.isArray(paper.closedPositions) ? paper.closedPositions : [];
     const scopeSignals = currentAiScope === "all"
       ? allSignals
       : allSignals.filter((s) => (currentAiScope === "btc" ? s.marketKey === "btc" : s.marketKey !== "btc"));
+    const scopeClosed = currentAiScope === "all"
+      ? allClosed
+      : allClosed.filter((c) => (currentAiScope === "btc" ? c.marketKey === "btc" : c.marketKey !== "btc"));
     const cutoffMs = Date.now() - currentPerfDays * 24 * 60 * 60 * 1000;
     const signals = scopeSignals.filter((s) => {
       const t = new Date(s.ts || 0).getTime();
@@ -312,12 +329,14 @@
     });
     const perfLabel = currentPerfDays === 1 ? "최근 24시간" : `최근 ${currentPerfDays}일`;
     const deposits = Array.isArray(paper.deposits) ? paper.deposits : [];
+
     const k = global?.kimchi || {};
     const liveBtcKrw = k.btcKrw ? Number(k.btcKrw) : null;
     const liveBtcUsd = k.btcUsd ? Number(k.btcUsd) : null;
     const liveFx = k.usdKrw ? Number(k.usdKrw) : null;
     const liveKimchi = Number.isFinite(Number(k.pct)) ? Number(k.pct) : null;
 
+    // #2: strictly tab-scoped budget & cash
     const totalBudget = currentAiScope === "btc"
       ? Number(cfg.allocationsKrw?.btc ?? 150000)
       : currentAiScope === "kr"
@@ -329,86 +348,108 @@
         ? Number(st.krCashKrw ?? 0)
         : Number(st.cashKrw || 0);
     const scopeLabel = currentAiScope === "btc" ? "비트코인" : currentAiScope === "kr" ? "국내주식" : "종합";
+
+    const allPositions = buildPositions(allSignals, liveBtcKrw);
     const positions = buildPositions(signals, liveBtcKrw);
-    const tradeStats = signals.map((s) => {
-      const isFilled = String(s.fillStatus || "").includes("체결 완료");
-      const pos = positions.find((p) => p.asset === s.asset);
-      const curP = pos ? pos.lastPriceKrw : Number(s.suggestedPriceKrw || 0);
-      const entP = Number(s.fillPriceKrw || s.suggestedPriceKrw || 0);
-      const amt = Number(s.amountKrw || 0);
-      const pnl = isFilled && entP > 0 ? Math.round(((curP - entP) / entP) * amt) : 0;
-      const retPct = isFilled && entP > 0 ? ((curP - entP) / entP) * 100 : 0;
-      return { pnl, retPct };
-    });
-    const winCount = tradeStats.filter((t) => t.pnl > 0).length;
-    const lossCount = tradeStats.filter((t) => t.pnl < 0).length;
-    const winRate = tradeStats.length ? (winCount / tradeStats.length) * 100 : 0;
-    const avgRetPct = tradeStats.length ? tradeStats.reduce((a, t) => a + t.retPct, 0) / tradeStats.length : 0;
-    const maxWin = tradeStats.reduce((best, t) => t.pnl > best.pnl ? t : best, { pnl: 0, retPct: 0 });
-    const maxLoss = tradeStats.reduce((worst, t) => t.pnl < worst.pnl ? t : worst, { pnl: 0, retPct: 0 });
     const totalFees = positions.reduce((a, p) => a + p.feeKrw, 0);
     const totalPosEval = positions.reduce((a, p) => a + p.evalKrw, 0);
     const unrealizedKrw = positions.reduce((a, p) => a + p.pnlKrw, 0);
-    const liveTotalEval = positions.length ? totalPosEval + cashKrw : Number(st.evalKrw || totalBudget);
-    const totalDeltaKrw = liveTotalEval - totalBudget;
-    const totalDeltaPct = totalBudget ? (totalDeltaKrw / totalBudget) * 100 : 0;
+    const realizedKrw = scopeClosed.reduce((a, c) => a + Number(c.realizedPnlKrw || 0), 0);
+    const liveTotalEval = totalPosEval + cashKrw;
+    const netEvalDeltaKrw = liveTotalEval - totalBudget; // 비용 포함 순 평가 변동
+    const netEvalDeltaPct = totalBudget ? (netEvalDeltaKrw / totalBudget) * 100 : 0;
     const cashShare = (cashKrw / Math.max(1, liveTotalEval)) * 100;
 
-    const curve = Array.isArray(paper.equityCurve) ? [...paper.equityCurve] : [];
-    if (liveBtcKrw && curve.length) {
-      curve.push({ ts: new Date().toISOString(), label: fmtTime(new Date().toISOString()), evalKrw: Math.round(liveTotalEval), realizedKrw: Math.round(totalDeltaKrw) });
-    }
-    const eqVals = curve.map((p) => Number(p.evalKrw || totalBudget));
-    const maxEq = Math.max(...eqVals, totalBudget);
-    const minEq = Math.min(...eqVals, totalBudget);
+    // #1: closed-only win rate & avg return
+    const closedCount = scopeClosed.length;
+    const closedWins = scopeClosed.filter((c) => Number(c.realizedPnlKrw || 0) > 0).length;
+    const winRateText = closedCount > 0 ? `${((closedWins / closedCount) * 100).toFixed(1)}%` : "청산 없음";
+    const avgRetText = closedCount > 0
+      ? pct(scopeClosed.reduce((a, c) => a + Number(c.returnPct || 0), 0) / closedCount)
+      : "청산 없음";
 
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    const subTileBg = isLight ? "#f7f5f0" : "rgba(148,163,184,0.08)";
+    // #3: sync bottom status cards directly from source data
+    const aiStatusEl = document.getElementById("ai-status-text");
+    const aiStatusSub = document.getElementById("ai-status-sub");
+    const aiPosEl = document.getElementById("ai-pos-value");
+    const aiPosSub = document.getElementById("ai-pos-sub");
+    if (aiStatusEl) aiStatusEl.textContent = st.halted ? "일시 정지" : "가상 운용 중";
+    if (aiStatusSub) aiStatusSub.textContent = st.halted ? (st.haltReason || "한도 도달") : "자동 분할 매수 · 일일 -2% / 전체 -10%";
+    if (aiPosEl) aiPosEl.textContent = allPositions.length > 0 ? `${allPositions.length}건 보유` : "없음";
+    if (aiPosSub) aiPosSub.textContent = `누적 기록 ${allSignals.length}회 · 청산 ${allClosed.length}건`;
+
+    // #2: build scoped equity curve starting from tab budget
+    const nowIso = new Date().toISOString();
+    const scopedCurve = [
+      { ts: signals[0]?.ts || nowIso, label: "시작", evalKrw: totalBudget, deltaKrw: 0 },
+      { ts: nowIso, label: fmtTime(nowIso), evalKrw: Math.round(liveTotalEval), deltaKrw: Math.round(netEvalDeltaKrw) }
+    ];
+    const eqVals = scopedCurve.map((p) => Number(p.evalKrw));
+    const maxEq = Math.max(...eqVals);
+    const minEq = Math.min(...eqVals);
+
+    // #4: per-indicator staleness badge (20 min threshold)
     const idxs = Array.isArray(global?.indices) ? global.indices : [];
     const spIdx = idxs.find((x) => /S&P|ES=F/i.test(`${x.label || ""} ${x.symbol || ""}`));
     const vixIdx = idxs.find((x) => /VIX/i.test(`${x.label || ""} ${x.symbol || ""}`));
     const dxyIdx = idxs.find((x) => /DXY|달러/i.test(`${x.label || ""} ${x.symbol || ""}`));
-    const isStale = !liveBtcKrw;
+
+    const stripItems = [
+      { label: "S&P", val: spIdx ? `${esc(spIdx.price)} (${pct(spIdx.chgPct)})` : "—", asOf: spIdx?.asOf },
+      { label: "VIX", val: vixIdx ? esc(vixIdx.price) : "—", asOf: vixIdx?.asOf },
+      { label: "DXY", val: dxyIdx ? esc(dxyIdx.price) : "—", asOf: dxyIdx?.asOf },
+      { label: "김프", val: liveKimchi !== null ? pct(liveKimchi) : "—", asOf: k.btcKrwAsOf || global?.asOf },
+      { label: "국내 BTC", val: liveBtcKrw ? won(liveBtcKrw) : "—", asOf: k.btcKrwAsOf },
+      { label: "환율(USD/KRW)", val: liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—", asOf: k.fxAsOf }
+    ];
+    const anyStale = stripItems.some((it) => isIndicatorStale(it.asOf));
+    const allStale = stripItems.every((it) => isIndicatorStale(it.asOf));
+    const overallLabel = allStale ? "데이터 지연" : anyStale ? "일부 지연" : "실시간 정상";
+    const overallCls = allStale ? "warn" : anyStale ? "plan" : "done";
+
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const subTileBg = isLight ? "#f7f5f0" : "rgba(148,163,184,0.08)";
+    const fxNote = liveFx
+      ? `환율 출처: ${esc(k.fxSource || "open.er-api.com")} (USD/KRW · ${fmtTime(k.fxAsOf)}) — 투자 상단 Yahoo Finance 실시간 환율과 약 1~3원 차이는 출처·갱신 시각 차이입니다.`
+      : "";
 
     mount.innerHTML = `
-      <!-- 0. Realtime Market Strip (with per-indicator timestamps) -->
+      <!-- 0. Realtime Market Strip with per-item stale badges -->
       <div class="clean-list" style="margin-bottom:12px;">
-        <div class="clean-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.78rem;padding:9px 15px;">
-          <span class="badge ${isStale ? "warn" : "done"}">${isStale ? "데이터 지연" : "실시간 정상"}</span>
-          ${spIdx ? `<span><strong>S&amp;P</strong> ${esc(spIdx.price ?? "—")} (${pct(spIdx.chgPct)}) <span class="kpi-sub">${fmtHHMM(spIdx.asOf)}</span></span>` : ""}
-          ${vixIdx ? `<span><strong>VIX</strong> ${esc(vixIdx.price ?? "—")} <span class="kpi-sub">${fmtHHMM(vixIdx.asOf)}</span></span>` : ""}
-          ${dxyIdx ? `<span><strong>DXY</strong> ${esc(dxyIdx.price ?? "—")} <span class="kpi-sub">${fmtHHMM(dxyIdx.asOf)}</span></span>` : ""}
-          <span><strong>김프</strong> ${liveKimchi !== null ? pct(liveKimchi) : "—"} <span class="kpi-sub">${fmtHHMM(k.btcKrwAsOf || global?.asOf)}</span></span>
-          <span><strong>국내 BTC</strong> ${liveBtcKrw ? won(liveBtcKrw) : "—"} <span class="kpi-sub">${fmtHHMM(k.btcKrwAsOf)}</span></span>
-          <span><strong>환율</strong> ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"} <span class="kpi-sub">${fmtHHMM(k.fxAsOf)}</span></span>
+        <div class="clean-row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:0.77rem;padding:9px 15px;">
+          <span class="badge ${overallCls}" title="판정 기준: 모든 항목이 20분 이내 갱신 시 '실시간 정상', 1개 이상 초과 시 '일부 지연'">${overallLabel}</span>
+          ${stripItems.map((it) => {
+            const stale = isIndicatorStale(it.asOf);
+            return `<span style="display:inline-flex;align-items:center;gap:4px;"><strong>${it.label}</strong> ${it.val} <span class="kpi-sub">${fmtHHMM(it.asOf)}</span>${stale ? `<span class="badge warn" style="font-size:0.62rem;padding:1px 5px;">지연</span>` : ""}</span>`;
+          }).join("")}
         </div>
       </div>
 
-      <!-- 1. Screenshot #1 Top 4 clean KPI cards -->
+      <!-- 1. Top 4 KPI cards (separated realized / unrealized / fee) -->
       <section class="grid-4" style="margin-bottom:16px;">
         <div class="card" style="padding:18px 20px;">
           <div class="kpi-label">총자산 (${scopeLabel}) <span style="opacity:.6;font-weight:500;">KRW</span></div>
           <div style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;">${won(liveTotalEval)}</div>
-          <div class="kpi-sub">현금 ${cashShare.toFixed(1)}% · 시작 ${won(totalBudget)}</div>
+          <div class="kpi-sub">현금 ${cashShare.toFixed(1)}% · 배정 ${won(totalBudget)}</div>
         </div>
         <div class="card" style="padding:18px 20px;">
-          <div class="kpi-label">오늘 손익</div>
-          <div style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;color:${pnlColor(totalDeltaKrw)};">${signedWon(totalDeltaKrw)}</div>
-          <div class="kpi-sub">${pct(totalDeltaPct)} · 비용 ${won(totalFees)} 포함</div>
+          <div class="kpi-label">순 평가 변동 (비용 포함)</div>
+          <div style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;color:${pnlColor(netEvalDeltaKrw)};">${signedWon(netEvalDeltaKrw)}</div>
+          <div class="kpi-sub">${pct(netEvalDeltaPct)} · 비용 ${won(totalFees)} 차감</div>
         </div>
         <div class="card" style="padding:18px 20px;">
-          <div class="kpi-label">미실현 손익</div>
+          <div class="kpi-label">미실현 손익 (평가)</div>
           <div style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;color:${pnlColor(unrealizedKrw)};">${signedWon(unrealizedKrw)}</div>
-          <div class="kpi-sub">보유 ${positions.length}종목 평가 기준</div>
+          <div class="kpi-sub">보유 ${positions.length}종목 · 비용 제외 기준</div>
         </div>
         <div class="card" style="padding:18px 20px;">
-          <div class="kpi-label">BTC 시세</div>
+          <div class="kpi-label">BTC 시세 (Upbit)</div>
           <div style="font-size:1.42rem;font-weight:800;letter-spacing:-0.02em;margin:8px 0 4px;">${liveBtcKrw ? won(liveBtcKrw) : "—"}</div>
-          <div class="kpi-sub">Upbit · 김프 ${liveKimchi !== null ? pct(liveKimchi) : "—"}</div>
+          <div class="kpi-sub">김프 ${liveKimchi !== null ? pct(liveKimchi) : "—"} · ${fmtHHMM(k.btcKrwAsOf)}</div>
         </div>
       </section>
 
-      <!-- 2. Screenshot #1 Performance card (6 sub-tiles + pink/blue bar & line chart) -->
+      <!-- 2. Performance Card (clean separated definitions, no misleading win rate when unclosed) -->
       <section class="card" style="padding:20px 22px;margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
           <div>
@@ -421,45 +462,46 @@
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin-bottom:14px;">
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">실현/누적 손익</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(totalDeltaKrw)};">${signedWon(totalDeltaKrw)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">${winCount}승 ${lossCount}패</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">실현 손익</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(realizedKrw)};">${closedCount ? signedWon(realizedKrw) : "0원"}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">청산 ${closedCount}건</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">승률</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${winRate.toFixed(1)}%</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">${tradeStats.length}건 중 ${winCount}건 이익</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">미실현 손익</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(unrealizedKrw)};">${signedWon(unrealizedKrw)}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">보유 ${positions.length}건 평가</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">거래 수</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${tradeStats.length}건</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">가상 현물 체결</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">누적 비용</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${won(totalFees)}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">수수료·슬리피지</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">평균 수익률</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(avgRetPct)};">${pct(avgRetPct)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">거래당 평균</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">승률 (청산 기준)</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${winRateText}</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">평균 수익률: ${avgRetText}</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">최대 이익</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(maxWin.pnl)};">${signedWon(maxWin.pnl)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">${pct(maxWin.retPct)}</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">진입 기록</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">${signals.length}건</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">가상 현물 매수</div>
           </div>
           <div style="background:${subTileBg};border-radius:12px;padding:12px 14px;">
-            <div class="kpi-sub" style="font-size:0.74rem;">최대 손실</div>
-            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;color:${pnlColor(maxLoss.pnl)};">${signedWon(maxLoss.pnl)}</div>
-            <div class="kpi-sub" style="font-size:0.72rem;">${pct(maxLoss.retPct)}</div>
+            <div class="kpi-sub" style="font-size:0.74rem;">손실 한도</div>
+            <div style="font-size:1.08rem;font-weight:800;margin:4px 0 2px;">-2% / -10%</div>
+            <div class="kpi-sub" style="font-size:0.72rem;">일일 / 전체 정지</div>
           </div>
         </div>
-        <div class="kpi-sub" style="font-size:0.76rem;margin-bottom:4px;">누적 ${signedWon(totalDeltaKrw)} · 해외 BTC ${liveBtcUsd ? "$" + Math.round(liveBtcUsd).toLocaleString("en-US") : "—"} · 환율 ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"}</div>
-        ${renderPerfComboSvg(curve)}
-        <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">막대는 구간별 손익, 선은 누적 손익이에요. 투자 권유가 아닌 개인 가상 검증 기록입니다.</div>
+        ${renderPerfComboSvg(scopedCurve, totalBudget)}
+        <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">
+          이익 막대는 0선 위(핑크), 손실 막대는 0선 아래(파랑) · ${fxNote}
+        </div>
       </section>
 
-      <!-- 3. Screenshot #2 Pastel PnL Calendar -->
+      <!-- 3. Pastel PnL Calendar -->
       <section class="card" id="paper-calendar-card" style="padding:20px 22px;margin-bottom:16px;"></section>
 
-      <!-- 4. Clean Trade Log rows (click to expand) -->
+      <!-- 4. Trade Log rows (with execution time, return %, cost tag, timestamped detail) -->
       <div class="section-head">
         <h2>매매 기록 ${signals.length}건</h2>
         <div style="display:flex;gap:6px;">
@@ -473,33 +515,37 @@
           const pos = positions.find((p) => p.asset === s.asset);
           const curPrice = pos ? pos.lastPriceKrw : Number(s.suggestedPriceKrw || 0);
           const entryPrice = Number(s.fillPriceKrw || s.suggestedPriceKrw || 0);
+          const feeTotal = Number(s.estFeeKrw || 0) + Number(s.estSlippageKrw || 0);
           const itemPnl = isFilled && entryPrice > 0 ? Math.round(((curPrice - entryPrice) / entryPrice) * Number(s.amountKrw || 0)) : 0;
+          const itemRetPct = isFilled && entryPrice > 0 ? ((curPrice - entryPrice) / entryPrice) * 100 : 0;
+          const shortAction = String(s.action || "").replace(/\s*\(.*?\)/g, "").trim();
+          const priceTime = pos && pos.isLive ? fmtHHMM(k.btcKrwAsOf) : fmtHHMM(s.ts);
           return `
             <details class="clean-row" style="display:block;padding:12px 16px;">
               <summary style="cursor:pointer;list-style:none;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
                   <div style="flex:1;min-width:210px;">
-                    <div style="font-size:0.9rem;font-weight:750;word-break:keep-all;">${fmtDateDot(s.ts)} · ${esc(s.asset)} — ${esc(s.action)} ${won(s.amountKrw)}</div>
-                    <div class="kpi-sub" style="margin-top:3px;font-size:0.76rem;">진입 ${won(entryPrice)} → 현재 ${won(curPrice)} · 비용 ${won((s.estFeeKrw || 0) + (s.estSlippageKrw || 0))} · 눌러서 상세 보기 ▾</div>
+                    <div style="font-size:0.9rem;font-weight:750;word-break:keep-all;">${fmtDateDot(s.ts)} ${fmtHHMM(s.ts)} · ${esc(s.asset)} · ${esc(shortAction)}</div>
+                    <div style="margin-top:3px;font-size:0.77rem;color:var(--ink-soft, var(--ink-faint));">금액 ${won(s.amountKrw)} · 진입 ${won(entryPrice)} → ${won(curPrice)} (${priceTime}) · 비용 ${won(feeTotal)} 별도</div>
                   </div>
                   <div style="text-align:right;flex-shrink:0;">
-                    <div style="font-weight:800;font-size:0.9rem;color:${pnlColor(itemPnl)};">${signedWon(itemPnl)}</div>
-                    <div class="kpi-sub" style="font-size:0.72rem;">${esc(isFilled ? "가상 체결" : s.approvalStatus)}</div>
+                    <div style="font-weight:800;font-size:0.9rem;color:${pnlColor(itemPnl)};">${signedWon(itemPnl)} <span style="font-size:0.76rem;">(${pct(itemRetPct)})</span></div>
+                    <div class="kpi-sub" style="font-size:0.72rem;">평가 기준 · 비용 별도 · 상세 ▾</div>
                   </div>
                 </div>
               </summary>
               <div class="kpi-sub" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);line-height:1.68;white-space:normal;font-size:0.79rem;">
                 <strong>신호 ID · 시각</strong>: ${esc(s.id)} · ${fmtTime(s.ts)} · <strong>보유 시간</strong>: ${fmtHoldDuration(s.ts)}<br/>
                 <strong>판단 이유</strong>: ${esc(s.reason || "—")}<br/>
-                <strong>시장 데이터 근거</strong>: ${esc(s.dataBasis || "—")} · <strong>김프</strong>: ${liveKimchi !== null ? pct(liveKimchi) : "—"}<br/>
-                <strong>규칙 조건 충족</strong>: 현물 전용(레버리지 없음) · 일일 -2% / 전체 -10% 한도 정상 · <strong>규칙</strong>: ${esc(s.ruleVersion || "v1.0")}<br/>
-                <strong>승인 이력</strong>: ${esc(s.approvalStatus || "—")} · <strong>가상 체결</strong>: ${esc(s.fillStatus || "—")} (${won(entryPrice)})<br/>
-                <strong>수수료 / 슬리피지 가정</strong>: ${won(s.estFeeKrw)} / ${won(s.estSlippageKrw)} · <strong>오류·지연</strong>: ${s.error ? esc(s.error) : "없음"} · <strong>복기 결과</strong>: 유지
+                <strong>시장 근거</strong>: ${esc(s.dataBasis || "—")} · <strong>현재 시세 기준</strong>: ${won(curPrice)} (${priceTime}) · <strong>김프</strong>: ${liveKimchi !== null ? pct(liveKimchi) : "—"} (${fmtHHMM(k.btcKrwAsOf)})<br/>
+                <strong>규칙 조건 충족</strong>: 현물 전용 · 일일 -2% / 전체 -10% 정상 · <strong>규칙</strong>: ${esc(s.ruleVersion || "v1.0")}<br/>
+                <strong>승인 이력</strong>: ${esc(s.approvalStatus || "—")} · <strong>체결 상태</strong>: ${esc(s.fillStatus || "—")} (${won(entryPrice)})<br/>
+                <strong>수수료 / 슬리피지</strong>: ${won(s.estFeeKrw)} / ${won(s.estSlippageKrw)} · <strong>오류·지연</strong>: ${s.error ? esc(s.error) : "없음"} · <strong>복기 결과</strong>: 유지
               </div>
             </details>
           `;
         }).join("")}
-        ${deposits.map((d) => `
+        ${currentAiScope === "all" ? deposits.map((d) => `
           <div class="clean-row" style="padding:11px 16px;">
             <div class="clean-row-main">
               <span class="clean-row-title">${esc(d.date)} · ${esc(d.type)}</span>
@@ -507,17 +553,17 @@
             </div>
             <span class="kpi-sub" style="font-weight:700;">+${won(d.amountKrw)}</span>
           </div>
-        `).join("")}
+        `).join("") : ""}
       </section>
 
-      <!-- 5. Screenshot #3 Equity Curve MOVED TO VERY BOTTOM -->
+      <!-- 5. Equity Curve strictly scoped to active tab budget -->
       <section class="card" style="padding:20px 22px;margin-bottom:16px;">
         <div style="margin-bottom:6px;">
-          <strong style="font-size:1.05rem;">자산 추이</strong>
-          <span class="kpi-sub" style="margin-left:8px;">KRW · 최근 30일</span>
+          <strong style="font-size:1.05rem;">자산 추이 (${scopeLabel})</strong>
+          <span class="kpi-sub" style="margin-left:8px;">배정 ${won(totalBudget)} 기준</span>
         </div>
         <div class="kpi-sub" style="font-size:0.78rem;margin-bottom:6px;">최고 ${won(maxEq)} · 최저 ${won(minEq)}</div>
-        ${renderAreaEquitySvg(curve, totalBudget)}
+        ${renderAreaEquitySvg(scopedCurve, totalBudget)}
         <div class="kpi-sub" style="font-size:0.73rem;margin-top:6px;">60초마다 BTC 시세를 자동 반영해 그립니다 · 평일 16:00 국내 ETF 종가 갱신</div>
       </section>
     `;
@@ -526,7 +572,7 @@
     if (calEl) {
       let calY = new Date().getFullYear(), calM = new Date().getMonth() + 1;
       const drawCal = () => {
-        calEl.innerHTML = renderPnlCalendar(calY, calM, signals, curve);
+        calEl.innerHTML = renderPnlCalendar(calY, calM, signals, scopedCurve);
         calEl.querySelectorAll("[data-pcal]").forEach((btn) => {
           btn.addEventListener("click", () => {
             calM += Number(btn.getAttribute("data-pcal"));

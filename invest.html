@@ -147,11 +147,11 @@
 
     <div id="itab-us" class="hidden">
       <section class="card" style="margin-bottom:16px;">
-        <div class="badges"><span class="badge plan">준비됨</span><span class="badge">실시간 USD/KRW 연동</span></div>
+        <div class="badges"><span class="badge">실시간 USD/KRW 연동</span></div>
         <div class="item-title">해외주식 포트폴리오</div>
-        <p class="item-desc">해외주식 포트폴리오는 준비 중이에요. 종목이 추가되면 실시간 주가와 달러 환율을 적용해 비중·달력에 자동 반영됩니다.</p>
-        <div class="kpi-value" id="fx-rate-tab" style="margin-top:14px;">—</div>
-        <div class="kpi-sub" id="fx-sub-tab">실시간 환율 조회 중…</div>
+        <p class="item-desc">종목을 담으면 실시간 주가와 달러 환율을 적용해 비중·달력에 자동 반영됩니다.</p>
+        <div class="kpi-value" id="fx-rate-tab" style="margin-top:14px;">불러오는 중…</div>
+        <div class="kpi-sub" id="fx-sub-tab">불러오는 중…</div>
       </section>
     </div>
 
@@ -164,13 +164,13 @@
         </div>
         <div class="card">
           <div class="kpi-label">AI 운용 상태</div>
-          <div class="kpi-value" style="font-size:1.12rem;">대기 중</div>
-          <div class="kpi-sub">API 연결 전 (모의 점검 중)</div>
+          <div class="kpi-value" id="ai-status-text" style="font-size:1.12rem;">불러오는 중…</div>
+          <div class="kpi-sub" id="ai-status-sub">가상 검증 계좌 기준</div>
         </div>
         <div class="card">
           <div class="kpi-label">현재 포지션</div>
-          <div class="kpi-value" style="font-size:1.12rem;">없음</div>
-          <div class="kpi-sub">누적 기록 0회</div>
+          <div class="kpi-value" id="ai-pos-value" style="font-size:1.12rem;">불러오는 중…</div>
+          <div class="kpi-sub" id="ai-pos-sub">원본 데이터 동기화 중</div>
         </div>
         <div class="card">
           <div class="kpi-label">리스크 안전장치</div>
@@ -290,8 +290,8 @@
     </div>
   </footer>
   <script src="chart-modal.js"></script>
-  <script src="ai-paper.js?v=9"></script>
-  <script src="app.js?v=24"></script>
-  <script src="music-player.js?v=11"></script>
+  <script src="ai-paper.js?v=10"></script>
+  <script src="app.js?v=25"></script>
+  <script src="music-player.js?v=12"></script>
 </body>
 </html>

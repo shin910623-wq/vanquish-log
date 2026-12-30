@@ -364,7 +364,8 @@
         .vq-tmb-icon.primary { width: 25px; height: 25px; font-size: 0.62rem; }
         .vq-tmb-pop {
           position: fixed;
-          top: 96px;
+          top: auto;
+          bottom: 14px;
           left: 12px;
           right: 12px;
           width: auto;
