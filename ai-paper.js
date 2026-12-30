@@ -31,6 +31,13 @@
     return `${dt.getFullYear()}.${String(dt.getMonth() + 1).padStart(2, "0")}.${String(dt.getDate()).padStart(2, "0")}`;
   }
 
+  function fmtHHMM(iso) {
+    if (!iso) return "—";
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return "—";
+    return `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+  }
+
   function fmtTime(iso) {
     if (!iso) return "미확인";
     const dt = new Date(iso);
@@ -341,18 +348,16 @@
     const isStale = !liveBtcKrw;
 
     mount.innerHTML = `
-      <!-- 0. Realtime Market Strip -->
+      <!-- 0. Realtime Market Strip (with per-indicator timestamps) -->
       <div class="clean-list" style="margin-bottom:12px;">
-        <div class="clean-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.79rem;padding:10px 16px;">
+        <div class="clean-row" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:0.78rem;padding:9px 15px;">
           <span class="badge ${isStale ? "warn" : "done"}">${isStale ? "데이터 지연" : "실시간 정상"}</span>
-          <span><strong>국내 BTC</strong> ${liveBtcKrw ? won(liveBtcKrw) : "—"}</span>
-          <span><strong>해외 BTC</strong> ${liveBtcUsd ? "$" + Math.round(liveBtcUsd).toLocaleString("en-US") : "—"}</span>
-          <span><strong>환율</strong> ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"}</span>
-          <span><strong>김프</strong> ${liveKimchi !== null ? pct(liveKimchi) : "—"}</span>
-          ${spIdx ? `<span><strong>S&P</strong> ${esc(spIdx.price ?? spIdx.value ?? "—")} (${pct(spIdx.changePct)})</span>` : ""}
-          ${vixIdx ? `<span><strong>VIX</strong> ${esc(vixIdx.price ?? vixIdx.value ?? "—")}</span>` : ""}
-          ${dxyIdx ? `<span><strong>DXY</strong> ${esc(dxyIdx.price ?? dxyIdx.value ?? "—")}</span>` : ""}
-          <span class="kpi-sub" style="margin-left:auto;">갱신 ${fmtTime(global?.asOf || paper.updatedAt)}</span>
+          ${spIdx ? `<span><strong>S&amp;P</strong> ${esc(spIdx.price ?? "—")} (${pct(spIdx.chgPct)}) <span class="kpi-sub">${fmtHHMM(spIdx.asOf)}</span></span>` : ""}
+          ${vixIdx ? `<span><strong>VIX</strong> ${esc(vixIdx.price ?? "—")} <span class="kpi-sub">${fmtHHMM(vixIdx.asOf)}</span></span>` : ""}
+          ${dxyIdx ? `<span><strong>DXY</strong> ${esc(dxyIdx.price ?? "—")} <span class="kpi-sub">${fmtHHMM(dxyIdx.asOf)}</span></span>` : ""}
+          <span><strong>김프</strong> ${liveKimchi !== null ? pct(liveKimchi) : "—"} <span class="kpi-sub">${fmtHHMM(k.btcKrwAsOf || global?.asOf)}</span></span>
+          <span><strong>국내 BTC</strong> ${liveBtcKrw ? won(liveBtcKrw) : "—"} <span class="kpi-sub">${fmtHHMM(k.btcKrwAsOf)}</span></span>
+          <span><strong>환율</strong> ${liveFx ? Math.round(liveFx).toLocaleString("ko-KR") + "원" : "—"} <span class="kpi-sub">${fmtHHMM(k.fxAsOf)}</span></span>
         </div>
       </div>
 
