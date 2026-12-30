@@ -854,6 +854,22 @@
         }
       }
 
+      const aiPaperTag = Array.from(doc.querySelectorAll("script[src]")).find((s) => (s.getAttribute("src") || "").includes("ai-paper.js"));
+      if (aiPaperTag) {
+        if (typeof window.VQ_LOAD_AI_PAPER !== "function") {
+          await new Promise((resolve) => {
+            const s = document.createElement("script");
+            s.src = aiPaperTag.getAttribute("src") || "ai-paper.js?v=14";
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.body.appendChild(s);
+          });
+        }
+        if (typeof window.VQ_LOAD_AI_PAPER === "function" && document.getElementById("ai-paper-mount")) {
+          window.VQ_LOAD_AI_PAPER();
+        }
+      }
+
       // 대상 페이지 전용 인라인 스크립트 실행 (theme 중복 제외)
       doc.querySelectorAll("body script:not([src])").forEach((oldScript) => {
         const code = oldScript.textContent || "";
