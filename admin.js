@@ -236,5 +236,130 @@
     });
   }
 
-  document.addEventListener("DOMContentLoaded", () => { initTheme(); loadPrivate(); });
+  const PAPER_KEY = "vanquish_ai_paper_override";
+
+  function recalcPaper(doc) {
+    const st = doc.state || {};
+    const cfg = doc.config || {};
+    const alloc = cfg.allocationsKrw || { kr: 350000, btc: 150000 };
+    let krInv = 0, btcInv = 0, totalFees = 0;
+    (doc.signals || []).forEach((s) => {
+      if (s.approvalStatus === "승인") {
+        const amt = Number(s.amountKrw || 0);
+        const fee = Number(s.estFeeKrw || 0) + Number(s.estSlippageKrw || 0);
+        totalFees += fee;
+        if (s.marketKey === "btc") btcInv += amt;
+        else krInv += amt;
+      }
+    });
+    st.krInvestedKrw = krInv;
+    st.krCashKrw = Math.max(0, Number(alloc.kr || 350000) - krInv);
+    st.btcInvestedKrw = btcInv;
+    st.btcCashKrw = Math.max(0, Number(alloc.btc || 150000) - btcInv);
+    st.investedKrw = krInv + btcInv;
+    st.cashKrw = st.krCashKrw + st.btcCashKrw;
+    st.evalKrw = st.investedKrw + st.cashKrw - totalFees;
+    st.simTotalDeltaKrw = -totalFees;
+    st.simTotalDeltaPct = cfg.totalBudgetKrw ? (-totalFees / cfg.totalBudgetKrw) * 100 : 0;
+    doc.state = st;
+    doc.updatedAt = new Date().toISOString();
+    return doc;
+  }
+
+  async function loadAdminPaper() {
+    const sumEl = document.getElementById("admin-paper-summary");
+    const listEl = document.getElementById("admin-paper-signals");
+    const haltBtn = document.getElementById("admin-paper-halt-btn");
+    const copyBtn = document.getElementById("admin-paper-copy-btn");
+    if (!sumEl || !listEl) return;
+
+    let doc = null;
+    try {
+      const saved = localStorage.getItem(PAPER_KEY);
+      if (saved) doc = JSON.parse(saved);
+    } catch {}
+    if (!doc) {
+      try {
+        const r = await fetch("data/ai-paper.json?v=" + Date.now(), { cache: "no-store" });
+        doc = await r.json();
+      } catch {
+        sumEl.textContent = "가상투자 신호를 불러오지 못했어요.";
+        return;
+      }
+    }
+
+    const render = () => {
+      recalcPaper(doc);
+      const st = doc.state;
+      sumEl.textContent = `${st.halted ? "⛔ 긴급 정지" : "✅ 정상"} · 가상 평가 ${fmtWon(st.evalKrw)} (투자 ${fmtWon(st.investedKrw)} / 현금 ${fmtWon(st.cashKrw)})`;
+      if (haltBtn) haltBtn.textContent = st.halted ? "정지 해제" : "긴급 정지";
+      listEl.innerHTML = (doc.signals || []).map((s, idx) => `
+        <div class="clean-row" style="align-items:flex-start;gap:10px;flex-wrap:wrap;">
+          <div class="clean-row-main" style="min-width:220px;flex:1;">
+            <span class="clean-row-title">${esc(s.id)} · ${esc(s.asset)} (${esc(s.action)})</span>
+            <span class="clean-row-sub" style="display:block;margin-top:3px;white-space:normal;">${esc(s.reason)}</span>
+            <span class="clean-row-sub" style="display:block;margin-top:3px;font-size:0.75rem;">
+              금액 ${fmtWon(s.amountKrw)} · 제안가 ${s.suggestedPriceKrw ? fmtWon(s.suggestedPriceKrw) : "—"} · 수수료/슬리피지 ${fmtWon(s.estFeeKrw)}/${fmtWon(s.estSlippageKrw)} · 현재: <strong>${esc(s.approvalStatus)}</strong>
+            </span>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button class="btn btn-accent" type="button" data-ap-approve="${idx}" style="padding:5px 11px;font-size:0.78rem;" ${st.halted ? "disabled" : ""}>승인</button>
+            <button class="btn" type="button" data-ap-reject="${idx}" style="padding:5px 11px;font-size:0.78rem;">거절</button>
+          </div>
+        </div>
+      `).join("");
+
+      listEl.querySelectorAll("[data-ap-approve]").forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute("data-ap-approve"));
+          const sig = doc.signals[i];
+          sig.approvalStatus = "승인";
+          sig.fillStatus = "가상 체결 완료 (관리자 승인)";
+          sig.fillPriceKrw = sig.suggestedPriceKrw;
+          doc.incidents = doc.incidents || [];
+          doc.incidents.unshift({ ts: new Date().toISOString(), level: "info", source: sig.id, message: `관리자 승인 → ${sig.asset} ${fmtWon(sig.amountKrw)} 가상 체결 반영` });
+          localStorage.setItem(PAPER_KEY, JSON.stringify(recalcPaper(doc)));
+          render();
+        };
+      });
+      listEl.querySelectorAll("[data-ap-reject]").forEach((btn) => {
+        btn.onclick = () => {
+          const i = Number(btn.getAttribute("data-ap-reject"));
+          const sig = doc.signals[i];
+          sig.approvalStatus = "거절";
+          sig.fillStatus = "미체결 (관리자 거절)";
+          sig.fillPriceKrw = null;
+          doc.incidents = doc.incidents || [];
+          doc.incidents.unshift({ ts: new Date().toISOString(), level: "info", source: sig.id, message: `관리자 거절 → ${sig.asset} 주문 취소` });
+          localStorage.setItem(PAPER_KEY, JSON.stringify(recalcPaper(doc)));
+          render();
+        };
+      });
+    };
+
+    if (haltBtn) {
+      haltBtn.onclick = () => {
+        doc.state.halted = !doc.state.halted;
+        doc.state.status = doc.state.halted ? "긴급 정지 (관리자 수동)" : "검증 진행 중";
+        doc.incidents = doc.incidents || [];
+        doc.incidents.unshift({ ts: new Date().toISOString(), level: doc.state.halted ? "error" : "info", source: "긴급 정지", message: doc.state.halted ? "관리자가 긴급 정지를 켰습니다." : "관리자가 긴급 정지를 해제했습니다." });
+        localStorage.setItem(PAPER_KEY, JSON.stringify(recalcPaper(doc)));
+        render();
+      };
+    }
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(recalcPaper(doc), null, 2));
+          copyBtn.textContent = "복사 완료!";
+          setTimeout(() => { copyBtn.textContent = "변경 JSON 복사"; }, 1800);
+        } catch {
+          copyBtn.textContent = "복사 실패";
+        }
+      };
+    }
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => { initTheme(); loadPrivate(); loadAdminPaper(); });
 })();

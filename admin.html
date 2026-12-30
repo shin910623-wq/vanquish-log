@@ -69,6 +69,21 @@
       <section class="card" id="admin-roadmap" style="margin-bottom:18px;"></section>
 
       <div class="section-head">
+        <h2>AI 가상투자 신호 승인 · 관리 (50만 원)</h2>
+      </div>
+      <section class="card" id="admin-paper-panel" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div class="kpi-sub" id="admin-paper-summary">가상투자 신호 불러오는 중…</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" id="admin-paper-halt-btn" type="button">긴급 정지</button>
+            <button class="btn" id="admin-paper-copy-btn" type="button">변경 JSON 복사</button>
+          </div>
+        </div>
+        <div class="clean-list" id="admin-paper-signals"></div>
+        <div class="meta-note" style="margin-top:8px;">※ 현재는 이 브라우저(관리자 세션)에 즉시 저장·재계산돼요. 공개 화면에 영구 반영하려면 [변경 JSON 복사] 후 채팅으로 보내 주세요.</div>
+      </section>
+
+      <div class="section-head">
         <h2>한 줄 매매 복기 · 메모</h2>
       </div>
       <section class="card" style="margin-bottom:18px;">
@@ -113,6 +128,6 @@
       <span>원본 금액은 비공개 서버에만 안전하게 보관돼요.</span>
     </div>
   </footer>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>
