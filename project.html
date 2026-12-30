@@ -69,7 +69,8 @@
         }
         document.title = `${item.name} — 신창민 × AI 미래 준비`;
         const tags = (item.tags || []).map((t) => `<span class="badge">#${esc(t)}</span>`).join("");
-        const action = item.link ? `<a class="btn primary" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 보기 →")}</a>` : "";
+        const extraLinks = (Array.isArray(item.links) && item.links.length) ? item.links : (item.link ? [{ href: item.link, label: item.linkLabel || "관련 페이지 보기 →" }] : []);
+        const action = extraLinks.map((l, i) => `<a class="btn${i === 0 ? " primary" : ""}" href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join(" ");
         box.innerHTML = `
           <div style="margin-bottom:14px;"><a class="proj-link" href="projects.html">← 프로젝트 목록</a></div>
           <section class="hero" style="margin-bottom:18px;">

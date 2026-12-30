@@ -406,7 +406,8 @@
       const upd = item.updated ? `<span class="badge">업데이트 ${esc(item.updated)}</span>` : "";
       const nextLine = item.next ? `<div class="proj-next"><strong>다음 단계</strong> · ${esc(item.next)}</div>` : "";
       const detailUrl = `project.html?slug=${encodeURIComponent(item.slug)}`;
-      const linkLine = `<div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;"><a class="proj-link" href="${detailUrl}">상세 보기 →</a>${item.link ? `<a class="proj-link" href="${esc(item.link)}">${esc(item.linkLabel || "관련 페이지 →")}</a>` : ""}</div>`;
+      const extraLinks = (Array.isArray(item.links) && item.links.length) ? item.links : (item.link ? [{ href: item.link, label: item.linkLabel || "관련 페이지 →" }] : []);
+      const linkLine = `<div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;"><a class="proj-link" href="${detailUrl}">상세 보기 →</a>${extraLinks.map((l) => `<a class="proj-link" href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</div>`;
       return `
       <div class="card">
         <div class="proj-thumb">${projectThumbSVG(item.slug)}</div>
