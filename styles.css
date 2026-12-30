@@ -1130,3 +1130,29 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
 /* Muse full-moon night sea hero (2560x1440) */
 .band-hero, html[data-theme="light"] .band-hero{background-image:linear-gradient(94deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.34) 48%,rgba(2,6,23,.06) 100%),url("hero-banner.jpg?v=c")!important;background-size:cover!important;background-position:right 40%!important;background-repeat:no-repeat!important}
+
+/* Daily picks (추천주식) */
+#dp-cards { align-items: start; }
+.dp-card { padding: 20px; }
+.dp-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dp-card-head h3 { margin: 0; font-size: 1.18rem; line-height: 1.35; letter-spacing: -0.02em; }
+.dp-horizon { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 0.78rem; font-weight: 800; line-height: 1.4; }
+.dp-meta { margin-top: 4px; color: var(--ink-faint); font-size: 0.86rem; line-height: 1.5; }
+.dp-key-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 18px 0 0; }
+.dp-key-grid dt { color: var(--ink-faint); font-size: 0.82rem; font-weight: 700; line-height: 1.45; }
+.dp-key-grid dd { margin: 3px 0 0; font-size: 1.08rem; font-weight: 850; line-height: 1.45; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dp-key-grid .dp-up { color: var(--up); }
+.dp-key-grid .dp-down { color: var(--down); }
+.dp-details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.dp-details summary { cursor: pointer; color: var(--accent); font-size: 0.95rem; font-weight: 800; line-height: 1.6; }
+.dp-detail-body { margin-top: 12px; color: var(--ink-dim); font-size: 0.98rem; line-height: 1.75; }
+.dp-detail-body p { margin: 0 0 12px; }
+.dp-detail-body p:last-child { margin-bottom: 0; }
+.dp-detail-body b { color: var(--ink); }
+@media (max-width: 640px) {
+  #dp-cards { grid-template-columns: 1fr; }
+  .dp-card { padding: 18px; }
+  .dp-key-grid { gap: 13px 12px; }
+  .dp-key-grid dd { font-size: 1.04rem; }
+  .dp-detail-body { font-size: 0.96rem; line-height: 1.72; }
+}
