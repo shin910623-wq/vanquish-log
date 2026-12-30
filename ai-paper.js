@@ -120,6 +120,61 @@
     return list.find(matchFn) || null;
   }
 
+  function renderPaperCalendar(year, month, signals, curve) {
+    const firstDow = new Date(year, month - 1, 1).getDay();
+    const lastDay = new Date(year, month, 0).getDate();
+    const ym = `${year}-${String(month).padStart(2, "0")}`;
+    const byDay = {};
+    (signals || []).forEach((s) => {
+      const d = String(s.ts || "").slice(0, 10);
+      if (!d.startsWith(ym)) return;
+      if (!byDay[d]) byDay[d] = { count: 0, amt: 0, fee: 0 };
+      byDay[d].count += 1;
+      byDay[d].amt += Number(s.amountKrw || 0);
+      byDay[d].fee += Number(s.estFeeKrw || 0) + Number(s.estSlippageKrw || 0);
+    });
+    (curve || []).forEach((pt) => {
+      const d = String(pt.ts || "").slice(0, 10);
+      if (!d.startsWith(ym) || pt.realizedKrw === undefined) return;
+      if (!byDay[d]) byDay[d] = { count: 0, amt: 0, fee: 0 };
+      byDay[d].pnl = Number(pt.realizedKrw);
+    });
+    const cells = [];
+    for (let i = 0; i < firstDow; i++) cells.push(`<div style="min-height:54px;"></div>`);
+    const todayStr = new Date().toISOString().slice(0, 10);
+    for (let day = 1; day <= lastDay; day++) {
+      const ds = `${ym}-${String(day).padStart(2, "0")}`;
+      const info = byDay[ds];
+      const isToday = ds === todayStr;
+      let bg = "rgba(148,163,184,0.06)", border = isToday ? "1px solid #6366f1" : "1px solid var(--line)";
+      if (info && info.pnl > 0) bg = "rgba(34,197,94,0.16)";
+      else if (info && info.pnl < 0) bg = "rgba(239,68,68,0.14)";
+      else if (info && info.count > 0) bg = "rgba(99,102,241,0.16)";
+      cells.push(`
+        <div style="min-height:54px;border:${border};background:${bg};border-radius:8px;padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+          <div style="font-size:0.72rem;font-weight:${isToday ? "800" : "600"};color:${isToday ? "#818cf8" : "var(--ink-faint)"};">${day}</div>
+          ${info ? `
+            <div style="font-size:0.65rem;line-height:1.25;text-align:right;white-space:nowrap;">
+              ${info.count ? `<div style="font-weight:700;">매매 ${info.count}건</div>` : ""}
+              ${Number.isFinite(info.pnl) ? `<div class="${info.pnl > 0 ? "up" : info.pnl < 0 ? "down" : ""}">${info.pnl > 0 ? "+" : ""}${Math.round(info.pnl).toLocaleString("ko-KR")}원</div>` : ""}
+            </div>
+          ` : ""}
+        </div>
+      `);
+    }
+    const dowLabels = ["일", "월", "화", "수", "목", "금", "토"].map((w) => `<div style="text-align:center;font-size:0.7rem;color:var(--ink-faint);padding-bottom:4px;">${w}</div>`).join("");
+    const nowY = new Date().getFullYear(), nowM = new Date().getMonth() + 1;
+    const isFutureDisabled = (year > nowY) || (year === nowY && month >= nowM);
+    return `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <button class="btn" type="button" data-pcal="-1" style="padding:4px 10px;font-size:0.8rem;">‹</button>
+        <strong style="font-size:0.95rem;">${year}년 ${month}월 매매 달력</strong>
+        <button class="btn" type="button" data-pcal="1" style="padding:4px 10px;font-size:0.8rem;" ${isFutureDisabled ? "disabled" : ""}>›</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;">${dowLabels}${cells.join("")}</div>
+    `;
+  }
+
   async function loadPaperDashboard() {
     const mount = document.getElementById("ai-paper-mount");
     if (!mount) return;
@@ -265,6 +320,12 @@
       </section>
 
       <div class="section-head">
+        <h2>매매 달력</h2>
+        <span class="kpi-sub">체결 건수 · 실현/비용 반영 손익</span>
+      </div>
+      <section class="card" id="paper-calendar-card" style="margin-bottom:16px;"></section>
+
+      <div class="section-head">
         <h2>열린 포지션 · 입출금 · 이력</h2>
       </div>
       <section class="clean-list" style="margin-bottom:16px;">
@@ -324,6 +385,24 @@
         const body = signals.map((s) => [s.id, s.ts, s.market, s.asset, s.action, s.amountKrw, s.suggestedPriceKrw, s.fillPriceKrw || "", s.estFeeKrw, s.estSlippageKrw, s.approvalStatus, s.fillStatus, s.ruleVersion].map((x) => `"${String(x ?? "").replaceAll('"', '""')}"`).join(","));
         dl("ai-paper-signals.csv", [hdr, ...body].join("\n"), "text/csv;charset=utf-8");
       };
+    }
+
+    const calEl = mount.querySelector("#paper-calendar-card");
+    if (calEl) {
+      let calY = new Date().getFullYear(), calM = new Date().getMonth() + 1;
+      const drawCal = () => {
+        calEl.innerHTML = renderPaperCalendar(calY, calM, signals, curve);
+        calEl.querySelectorAll("[data-pcal]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const delta = Number(btn.getAttribute("data-pcal"));
+            calM += delta;
+            if (calM < 1) { calM = 12; calY -= 1; }
+            if (calM > 12) { calM = 1; calY += 1; }
+            drawCal();
+          });
+        });
+      };
+      drawCal();
     }
 
     if (window._vqPaperTimer) clearInterval(window._vqPaperTimer);
