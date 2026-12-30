@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "updatedAt": "2026-12-30T09:11:02+09:00",
   "mode": "PAPER_SIMULATION_AUTO",
-  "publicNotice": "자동 가상 검증 시뮬레이션(실계좌·API 키 미노출) · 실제 주문은 실행되지 않아요.",
+  "publicNotice": "50만 원 가상 검증 계좌 기록을 그대로 공개해요. 수익도 손실도 빼지 않고 적습니다. 실제 주문은 실행되지 않아요.",
   "config": {
     "totalBudgetKrw": 500000,
     "targetWeights": {
@@ -13,7 +13,7 @@
       "kr": 350000,
       "btc": 150000
     },
-    "coinAsset": "비트코인 (BTC) · 알트코인은 검증 완료 후 검토",
+    "coinAsset": "비트코인 (BTC) · 현물 분할 매수만",
     "lossLimits": {
       "dailyStopPct": -2,
       "dailyStopKrw": -10000,
@@ -21,7 +21,7 @@
       "totalStopKrw": -50000
     },
     "approvalMode": "자동 가상 실행 (일일 -2% · 전체 -10% 자동 정지)",
-    "strategy": "정기 분할 매수 기본 + 급락 조건 매수 소액 보조",
+    "strategy": "정기 분할 매수 기본 + 급락 조건 매수 소액 보조 (레버리지 없음)",
     "ruleVersion": "v1.0-paper-auto",
     "assumptions": {
       "krFeePct": 0.015,
@@ -30,13 +30,13 @@
     },
     "pendingDecisions": [
       "실전 전환 전 사용할 증권사·거래소 확정",
-      "정기 매수 주기 확대 여부 (현재 주 1회 분할 초안)",
+      "정기 매수 주기·1회 주문 금액 확정 (초안: 주 1회 분할)",
       "급락 조건의 구체적 하락률·횟수 기준",
       "검증 기간과 실전 소액 전환 조건"
     ]
   },
   "state": {
-    "status": "자동 가상 검증 운용 중 (1차 분할 매수 완료)",
+    "status": "자동 가상 검증 운용 중",
     "halted": false,
     "haltReason": null,
     "investedKrw": 129470,
@@ -52,6 +52,26 @@
     "simTotalDeltaPct": -0.02,
     "duplicateBlockedCount": 0
   },
+  "deposits": [
+    {
+      "date": "2026-12-30",
+      "type": "입금",
+      "amountKrw": 500000,
+      "note": "가상 검증 시작 원금 (국내 35만 · BTC 15만 배정)"
+    }
+  ],
+  "equityCurve": [
+    { "ts": "2026-12-30T09:00:00+09:00", "label": "시작", "evalKrw": 500000, "realizedKrw": 0 },
+    { "ts": "2026-12-30T09:11:02+09:00", "label": "1차 체결", "evalKrw": 499898, "realizedKrw": -102 }
+  ],
+  "closedPositions": [],
+  "notes": [
+    {
+      "date": "2026.12.30",
+      "title": "50만 원 가상 검증 시작 — BTC 5만 원 · KODEX 200 1주 1차 진입, 비용 102원 차감",
+      "body": "레버리지 없이 현물 분할 매수로만 검증을 시작했어요. 공포·탐욕 지수가 12(극단적 공포)이고 김치 프리미엄이 +0.89%로 정상 범위 안이라 BTC 5만 원(0.00076757 BTC)을 65,075,522원에 가상 체결했고, 국내주식 예산에서는 지수 ETF인 KODEX 200(069500) 1주를 79,560원에 담았어요. 수수료와 슬리피지 합계 102원을 먼저 빼서 시작 자산은 499,898원입니다."
+    }
+  ],
   "signals": [
     {
       "id": "SIG-20261230-01",
@@ -97,7 +117,7 @@
       "ts": "2026-12-30T09:11:02+09:00",
       "level": "info",
       "source": "자동 모드 전환",
-      "message": "사용자 지시로 자동 가상 검증 모드 전환 — 1차 분할 매수 2건(KRW-BTC 5만 원 · KODEX 200 1주) 즉시 가상 체결 반영(수수료·슬리피지 합계 102원 차감)."
+      "message": "사용자 지시로 자동 가상 검증 모드 전환 — 1차 분할 매수 2건(KRW-BTC 5만 원 · KODEX 200 1주) 즉시 가상 체결 반영(비용 102원 차감)."
     },
     {
       "ts": "2026-12-30T08:49:00+09:00",
