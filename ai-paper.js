@@ -616,5 +616,12 @@
     }, 60000);
   }
 
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-ai-scope]");
+    if (!btn) return;
+    currentAiScope = btn.getAttribute("data-ai-scope") || "all";
+    document.querySelectorAll("[data-ai-scope]").forEach((b) => b.classList.toggle("active", b === btn));
+    loadPaperDashboard();
+  });
   window.VQ_LOAD_AI_PAPER = loadPaperDashboard;
 })();
