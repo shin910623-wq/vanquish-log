@@ -589,7 +589,7 @@ main.home-main { padding: 0; }
   background-color: #101b30;
   background-image:
     linear-gradient(96deg, rgba(11, 16, 32, 0.42) 0%, rgba(11, 16, 32, 0.18) 48%, rgba(11, 16, 32, 0.04) 100%),
-    url("hero-banner.png?v=b"),
+    
     linear-gradient(135deg, #0b1326 0%, #16243f 55%, #1e2d4f 100%);
   background-size: cover;
   background-position: right 22%;
