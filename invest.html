@@ -293,5 +293,20 @@
   <script src="ai-paper.js?v=14"></script>
   <script src="app.js?v=26"></script>
   <script src="music-player.js?v=13"></script>
+  <script>
+    (function () {
+      function applyInvestHash() {
+        var h = (location.hash || "").toLowerCase();
+        if (h === "#ai" || h === "#ai-paper") {
+          var aiBtn = document.querySelector('[data-igroup="ai"]');
+          if (aiBtn && !aiBtn.classList.contains("active")) aiBtn.click();
+          if (typeof window.VQ_LOAD_AI_PAPER === "function") window.VQ_LOAD_AI_PAPER();
+        }
+      }
+      applyInvestHash();
+      setTimeout(applyInvestHash, 60);
+      window.addEventListener("hashchange", applyInvestHash);
+    })();
+  </script>
 </body>
 </html>
