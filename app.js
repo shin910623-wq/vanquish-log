@@ -474,7 +474,7 @@
       document.querySelectorAll("[data-itabs]").forEach((b) => {
         b.classList.toggle("active", b.getAttribute("data-itabs") === target);
       });
-      ["kr", "us", "btc", "aikr"].forEach((id) => {
+      ["kr", "us", "btc", "aikr", "picks"].forEach((id) => {
         const panel = document.getElementById("itab-" + id);
         if (panel) panel.classList.toggle("hidden", id !== target);
       });
