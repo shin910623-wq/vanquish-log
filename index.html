@@ -8,7 +8,7 @@
   <meta property="og:description" content="자동화, 자산 관리, 그리고 매일 조금씩 나아지는 과정을 기록하는 개인 포트폴리오." />
   <meta property="og:type" content="website" />
     <link rel="preload" as="image" href="hero-banner.jpg?v=c" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=37" />
+  <link rel="stylesheet" href="styles.css?v=38" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -21,9 +21,10 @@
       <div class="nav-right">
         <nav class="menu">
           <a class="active" href="index.html">홈</a>
+          <a href="invest.html#picks">추천주식</a>
+          <a href="invest.html">투자</a>
           <a href="projects.html">프로젝트</a>
-          <a href="invest.html">투자</a><a href="metals.html">원자재</a>
-          <a href="tools.html">계산기</a><a href="life.html">라이프</a>
+          <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
         </nav>
         <a class="nav-login-btn" href="admin.html">로그인</a>
@@ -40,16 +41,19 @@
           <h1>신창민과 AI가 함께하는<br>미래 준비</h1>
           <p class="hero-lead">자동화, 자산 관리, 일상의 기록을 한곳에 모아요.<br>잘된 결과뿐 아니라 실패와 고친 과정까지 솔직하게 남깁니다.</p>
           <div class="hero-cta">
-            <a class="btn primary" href="projects.html">프로젝트 보기</a>
+            <a class="btn primary" href="invest.html#picks">오늘 추천주식</a>
+            <a class="btn" href="projects.html">프로젝트 보기</a>
             <a class="btn" href="invest.html">투자 보기</a>
             <a class="btn" href="invest.html#ai">가상투자 보기</a>
           </div>
+          <div class="basis-badge" id="basis-badge">국내 기준일 · 미국 기준일 · 다음 개장일 확인 중</div>
+          <div class="holiday-banner hidden" id="holiday-banner" role="status"></div>
         </div>
 
         <aside class="hero-summary" aria-label="핵심 요약">
           <div class="hs-head">
             <strong>지금까지의 기록</strong>
-            <span class="badge done" id="hs-updated">2026-12-29 기준</span>
+            <span class="badge done" id="hs-updated">기준일 확인 중</span>
           </div>
           <div class="hs-stats" id="hero-stats">
             <a class="hs-stat" href="projects.html"><span class="v">6</span><span class="k">프로젝트</span></a>
@@ -74,9 +78,9 @@
     <section class="band"><div class="wrap">
       <div class="band-head"><div><h2>오늘 한눈에</h2><p>추천주식과 AI 가상투자를 홈에서 바로 확인해요.</p></div><a class="band-more" href="invest.html">투자 전체 →</a></div>
       <div class="hw-grid">
-        <a class="card hw-card" href="invest.html"><span class="hw-title">오늘 추천 요약</span><div id="home-picks-summary"><div class="hw-sub">불러오는 중…</div></div></a>
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">오늘 추천 요약</span><div id="home-picks-summary"><div class="hw-sub">불러오는 중…</div></div></a>
         <a class="card hw-card" href="invest.html#ai"><span class="hw-title">AI 가상투자 잔고</span><div id="home-ai-balance"><div class="hw-sub">불러오는 중…</div></div></a>
-        <a class="card hw-card" href="invest.html"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-sub">불러오는 중…</div></div></a>
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-sub">불러오는 중…</div></div></a>
       </div>
     </div></section>
     <section class="band band-alt"><div class="wrap"><div class="band-head"><div><h2>통합 타임라인</h2><p>프로젝트, 기록, 투자 변경이 날짜순으로 쌓입니다.</p></div><a class="band-more" href="journal.html">기록 전체 →</a></div><div id="home-timeline" class="vq-timeline"></div></div></section>
@@ -156,11 +160,11 @@
   <footer>
     <div class="wrap foot-inner">
       <span>신창민 × AI 미래 준비</span>
-      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="metals.html">원자재</a><a href="tools.html">계산기</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a><a class="foot-yt" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener" aria-label="유튜브 하루를 여는 30분"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/></svg></a></div>
+      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="invest.html#picks">추천주식</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a><a class="foot-yt" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener" aria-label="유튜브 하루를 여는 30분"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/></svg></a></div>
     </div>
   </footer>
-  <script src="app.js?v=28"></script>
-  <script src="home-widgets.js?v=1"></script>
+  <script src="app.js?v=29"></script>
+  <script src="home-widgets.js?v=2"></script>
   <script src="music-player.js?v=16"></script>
 </body>
 </html>

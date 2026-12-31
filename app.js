@@ -498,6 +498,20 @@
     document.querySelectorAll("[data-itabs]").forEach((btn) => {
       btn.addEventListener("click", () => showItab(btn.getAttribute("data-itabs")));
     });
+    const applyHash = () => {
+      const h = (location.hash || "").replace("#", "");
+      if (h === "picks") {
+        document.querySelectorAll(".menu a").forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "invest.html#picks"));
+        showItab("picks");
+        const panel = document.getElementById("itab-picks");
+        if (panel) panel.scrollIntoView({ block: "start" });
+      } else if (h === "ai") {
+        const aiBtn = document.querySelector('[data-igroup="ai"]');
+        if (aiBtn) aiBtn.click();
+      }
+    };
+    window.addEventListener("hashchange", applyHash);
+    applyHash();
   }
 
   async function fetchNews() {
@@ -668,9 +682,38 @@
     }
   }
 
+  const KR_HOLIDAYS = new Set(["2026-12-31","2027-01-01","2027-02-15","2027-02-16","2027-02-17","2027-03-01","2027-05-05","2027-05-13","2027-06-06","2027-08-15","2027-09-24","2027-09-25","2027-09-26","2027-10-03","2027-10-09","2027-12-25","2027-12-31"]);
+  function fmtDate(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function isKrBiz(d){const w=d.getDay();return w!==0&&w!==6&&!KR_HOLIDAYS.has(fmtDate(d));}
+  function nextKrBiz(from){const d=new Date(from);do{d.setDate(d.getDate()+1);}while(!isKrBiz(d));return d;}
+  function prevBiz(from){const d=new Date(from);do{d.setDate(d.getDate()-1);}while(d.getDay()===0||d.getDay()===6);return d;}
+  async function renderMarketBasis(){
+    const badge=document.getElementById("basis-badge");
+    const banner=document.getElementById("holiday-banner");
+    if(!badge&&!banner)return;
+    const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+    const todayBiz=isKrBiz(now);
+    const nextOpen=todayBiz?now:nextKrBiz(now);
+    let krBasis=null;
+    try{
+      const r=await fetch("data/daily-picks/index.json");
+      if(r.ok){const idx=await r.json();krBasis=idx.latest||null;}
+    }catch(e){}
+    if(!krBasis){let d=new Date(now);if(!isKrBiz(d)){do{d.setDate(d.getDate()-1);}while(!isKrBiz(d));}krBasis=fmtDate(d);}
+    const usBasis=fmtDate(prevBiz(new Date(krBasis+"T12:00:00")));
+    const md=(s)=>{const p=s.split("-");return Number(p[1])+"/"+Number(p[2]);};
+    const dow=["일","월","화","수","목","금","토"][nextOpen.getDay()];
+    if(badge)badge.textContent="국내 기준일 "+md(krBasis)+" · 미국 기준일 "+md(usBasis)+" · 다음 개장일 "+md(fmtDate(nextOpen))+"("+dow+")";
+    if(banner&&!todayBiz){
+      banner.textContent="오늘 국내 휴장 · 다음 개장 "+md(fmtDate(nextOpen))+"("+dow+") 09:00";
+      banner.classList.remove("hidden");
+    }
+  }
+
   async function init() {
     initTheme();
     bindFilters();
+    renderMarketBasis();
     try {
       const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
         fetch("data/portfolio.json"),
