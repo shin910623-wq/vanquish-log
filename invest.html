@@ -7,6 +7,8 @@
   <meta property="og:title" content="투자 현황 — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="국내주식 15종목 비중(%), 일별 등락 달력, 실시간 환율 및 주요 증시 뉴스." />
   <meta property="og:type" content="website" />
+  <script>window.__dpIndexPromise=fetch('/data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();});window.__dpIndexPromise.catch(function(){});</script>
+  <script async src="/daily-picks.js?v=9-20261231"></script>
   <link rel="stylesheet" href="styles.css?v=39" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
@@ -298,23 +300,40 @@
       <div id="dp-cards" class="grid-2"><div style="color:var(--ink-dim);font-size:0.9rem;">종목 불러오는 중…</div></div>
       <script>
       (function(){
-        var cal=document.getElementById('dp-calendar');
-        if(cal&&cal.textContent.indexOf('불러오는 중')>=0){
+        if((location.hash||'')==='#picks'){
+          var panel=document.getElementById('itab-picks');if(panel)panel.classList.remove('hidden');
+          ['invest-group-tabs','invest-subtabs-mine'].forEach(function(id){var el=document.getElementById(id);if(el)el.classList.add('hidden');});
+        }
+        var cal=document.getElementById('dp-calendar'),cards=document.getElementById('dp-cards'),sum=document.getElementById('dp-summary');
+        var restored=false;
+        try{
+          var saved=JSON.parse(sessionStorage.getItem('dp-html')||'null');
+          if(saved&&saved.cal&&saved.cards){cal.innerHTML=saved.cal;cards.innerHTML=saved.cards;if(sum)sum.textContent=saved.sum||'';restored=true;}
+        }catch(e){}
+        if(!restored&&cal&&cal.textContent.indexOf('불러오는 중')>=0){
           var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
-          if(y===2026&&m===12){/* keep Dec 2026 anchor */}
           var first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),html='<div style="font-weight:700;margin-bottom:8px;">'+y+'년 '+m+'월</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;">';
           for(var i=0;i<first.getDay();i++)html+='<span></span>';
           for(var d=1;d<=days;d++)html+='<button type="button" disabled style="padding:8px 0;border-radius:8px;border:1px solid var(--border,#333);background:transparent;color:var(--ink-faint);opacity:0.45;">'+d+'</button>';
           cal.innerHTML=html+'</div>';
         }
-        setTimeout(function(){
-          if(!window.__dpInit){
-            var cards=document.getElementById('dp-cards');
-            if(cards&&cards.textContent.indexOf('불러오는 중')>=0){
-              cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">종목을 불러오지 못했어요. <button type="button" class="btn" onclick="location.href=location.pathname+'?v=20261231b'+location.hash">다시 시도</button></div>';
-            }
+        function ensure(){
+          if(window.VQ_LOAD_DAILY_PICKS){window.VQ_LOAD_DAILY_PICKS();return true;}
+          return false;
+        }
+        if(!ensure()){
+          var tries=0;
+          var iv=setInterval(function(){tries++;if(ensure()||tries>40)clearInterval(iv);},150);
+          if(!document.querySelector('script[src*="daily-picks.js"]')){
+            var sc=document.createElement('script');sc.async=true;sc.src='/daily-picks.js?v=9-20261231';document.head.appendChild(sc);
           }
-        },6000);
+        }
+        setTimeout(function(){
+          var c=document.getElementById('dp-cards');
+          if(c&&c.textContent.indexOf('불러오는 중')>=0){
+            c.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">종목을 불러오지 못했어요. <button type="button" class="btn" onclick="location.href=location.pathname+'?v=20261231c'+location.hash">다시 시도</button></div>';
+          }
+        },9000);
       })();
       </script>
       <div style="font-size:0.73rem;color:var(--ink-faint);margin-top:12px;">사후 가상 손익은 기준가에 샀다고 가정한 값으로, 환율 변동·수수료·세금은 제외합니다. 미국 종목은 달러 기준입니다.</div>
@@ -328,10 +347,9 @@
       <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a></div>
     </div>
   </footer>
-  <script async src="/daily-picks.js?v=8-20261231"></script>
   <script defer src="chart-modal.js"></script>
   <script defer src="ai-paper.js?v=10"></script>
-  <script defer src="app.js?v=30"></script>
-  <script defer src="music-player.js?v=12"></script>
+  <script defer src="app.js?v=31"></script>
+  <script defer src="music-player.js?v=13"></script>
 </body>
 </html>

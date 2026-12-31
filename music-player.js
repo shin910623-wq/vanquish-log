@@ -872,6 +872,20 @@
         }
       }
 
+      const dpTag = Array.from(doc.querySelectorAll("script[src]")).find((s) => (s.getAttribute("src") || "").includes("daily-picks.js"));
+      if (dpTag) {
+        if (typeof window.VQ_LOAD_DAILY_PICKS !== "function") {
+          await new Promise((resolve) => {
+            const s = document.createElement("script");
+            s.src = dpTag.getAttribute("src") || "/daily-picks.js";
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.head.appendChild(s);
+          });
+        }
+        if (typeof window.VQ_LOAD_DAILY_PICKS === "function") window.VQ_LOAD_DAILY_PICKS();
+      }
+
       // 대상 페이지 전용 인라인 스크립트 실행 (theme 중복 제외)
       doc.querySelectorAll("body script:not([src])").forEach((oldScript) => {
         const code = oldScript.textContent || "";
@@ -930,7 +944,7 @@
     bindCardControls();
     bindNavigation();
     // JS API 로더만 미리 준비 (영상/오디오 자동재생·임베드 없음)
-    preloadYT().catch(() => {});
+    if(window.requestIdleCallback)requestIdleCallback(()=>preloadYT().catch(()=>{}),{timeout:3000});else setTimeout(()=>preloadYT().catch(()=>{}),1500);
   }
 
   if (document.readyState === "loading") {

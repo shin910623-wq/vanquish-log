@@ -699,8 +699,10 @@
     const nextOpen=todayBiz?now:nextKrBiz(now);
     let krBasis=null;
     try{
-      const r=await fetch("data/daily-picks/index.json");
-      if(r.ok){const idx=await r.json();krBasis=idx.latest||null;}
+      let idx=null;
+      try{idx=JSON.parse(sessionStorage.getItem("dp-index")||"null");}catch(e){}
+      if(!idx){const r=await fetch("/data/daily-picks/index.json");if(r.ok)idx=await r.json();}
+      if(idx)krBasis=idx.latest||null;
     }catch(e){}
     if(!krBasis){let d=new Date(now);if(!isKrBiz(d)){do{d.setDate(d.getDate()-1);}while(!isKrBiz(d));}krBasis=fmtDate(d);}
     const usBasis=fmtDate(prevBiz(new Date(krBasis+"T12:00:00")));
@@ -748,9 +750,10 @@
     renderInvest();
     renderProjects();
     renderJournal();
-    fetchLivePublic();
-    fetchFx();
-    fetchNews();
+    const startLive=()=>{fetchLivePublic();fetchFx();fetchNews();};
+    if((location.hash||"")==="#picks"){
+      if(window.requestIdleCallback)requestIdleCallback(startLive,{timeout:2500});else setTimeout(startLive,1500);
+    }else startLive();
   }
 
   window.VQ_INIT = init;

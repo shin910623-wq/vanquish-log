@@ -1,7 +1,9 @@
 (function(){
   function init(){
   var cal=document.getElementById('dp-calendar'),cards=document.getElementById('dp-cards'),sum=document.getElementById('dp-summary');
-  if(!cal)return;
+  if(!cal||!cards)return;
+  if(cards.dataset.dpReady==='1')return;
+  cards.dataset.dpReady='1';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(n,cur){if(n==null||isNaN(n))return '미확인';return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+(cur==='USD'?' USD':'원');}
 
@@ -38,10 +40,15 @@
   }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
   var cache={},currentDate=null,currentData=null;
-  function fetchJson(url){
+  function fetchOnce(url){
     var ctrl=('AbortController' in window)?new AbortController():null;
-    var timer=ctrl?setTimeout(function(){ctrl.abort();},5000):null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
     return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw 0;return r.json();},function(e){if(timer)clearTimeout(timer);throw e;});
+  }
+  function fetchJson(url){
+    var attempt=0;
+    function go(){return fetchOnce(url).catch(function(e){attempt++;if(attempt>2)throw e;return new Promise(function(res){setTimeout(res,attempt*350);}).then(go);});}
+    return go();
   }
   window.__dpInit=true;
   function load(date){
@@ -80,6 +87,7 @@
       cards.querySelectorAll('[data-dp-market]').forEach(function(b){b.addEventListener('click',function(){dpMarket=b.getAttribute('data-dp-market');load(date);});});
       cards.querySelectorAll('[data-dp-filter]').forEach(function(b){b.addEventListener('click',function(){dpFilter=b.getAttribute('data-dp-filter');load(date);});});
       sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':'');
+      if(dpFilter==='전체'&&dpMarket==='전체'){try{sessionStorage.setItem('dp-html',JSON.stringify({date:date,cal:cal.innerHTML,cards:cards.innerHTML,sum:sum.textContent}));}catch(e){}}
   }
   function renderCalendar(dates,anchor){
     var y=+anchor.slice(0,4),m=+anchor.slice(5,7);
@@ -120,7 +128,9 @@
       applyIndex(savedIdx);
     }
   }catch(e){}
-  fetchJson('/data/daily-picks/index.json').then(function(idx){
+  var indexPromise=window.__dpIndexPromise||fetchJson('/data/daily-picks/index.json');
+  window.__dpIndexPromise=null;
+  Promise.resolve(indexPromise).catch(function(){return fetchJson('/data/daily-picks/index.json');}).then(function(idx){
     try{sessionStorage.setItem('dp-index',JSON.stringify(idx));}catch(e){}
     var latest=idx.latest||(idx.dates||[])[(idx.dates||[]).length-1];
     if(latest&&cache[latest]&&currentDate===latest){renderCalendar(idx.dates||[],latest);return;}
@@ -129,5 +139,6 @@
     if(!currentDate)cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';
   });
   }
+  window.VQ_LOAD_DAILY_PICKS=init;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
