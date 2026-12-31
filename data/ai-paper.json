@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updatedAt": "2026-12-31T13:07:49+09:00",
+  "updatedAt": "2026-12-31T16:05:48+09:00",
   "mode": "PAPER_SIMULATION_AUTO",
   "publicNotice": "50만 원 가상 검증 계좌 기록을 그대로 공개해요. 수익도 손실도 빼지 않고 적습니다. 실제 주문은 실행되지 않아요.",
   "config": {
@@ -60,11 +60,11 @@
     "krCashKrw": 270428,
     "btcInvestedKrw": 49950,
     "btcCashKrw": 100000,
-    "evalKrw": 502994,
-    "simDailyDeltaKrw": 2638,
-    "simDailyDeltaPct": 0.53,
-    "simTotalDeltaKrw": 2994,
-    "simTotalDeltaPct": 0.6,
+    "evalKrw": 502574,
+    "simDailyDeltaKrw": 2218,
+    "simDailyDeltaPct": 0.44,
+    "simTotalDeltaKrw": 2574,
+    "simTotalDeltaPct": 0.51,
     "duplicateBlockedCount": 0
   },
   "deposits": [
@@ -98,6 +98,12 @@
       "ts": "2026-12-31T13:07:49+09:00",
       "label": "12/31 재평가",
       "evalKrw": 502994,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-31T16:05:48+09:00",
+      "label": "12/31 16시",
+      "evalKrw": 502574,
       "realizedKrw": 0
     }
   ],
@@ -150,6 +156,12 @@
     }
   ],
   "incidents": [
+    {
+      "ts": "2026-12-31T16:05:48+09:00",
+      "level": "info",
+      "source": "휴장일 재평가",
+      "message": "12/31은 KRX 연말 휴장일(넥스트레이드 포함)이라 국내 정규장 거래가 없어 KODEX 200은 12/30 정규장 종가 79,720원을 유지했습니다. 업비트 KRW-BTC 현재가 68,301,000원(16:05 KST, 당일 고가 69,377,000원, 전일 종가 67,248,000원 대비 +1.57%) 기준 가상 평가액 502,574원으로 재평가(전일 대비 +2,218원 / +0.44%, 시작 대비 +2,574원 / +0.51%). BTC 가상 체결가 65,075,522원 대비 +4.96%로 1차 익절(+7%, 69,630,809원)·고점 대비 -3% 트레일링(67,295,690원) 조건은 아직 미도달. 일일 -2%·전체 -10% 정지선 미도달(halted=false)."
+    },
     {
       "ts": "2026-12-31T13:07:49+09:00",
       "level": "info",
