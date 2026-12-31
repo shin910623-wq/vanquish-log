@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.1",
-  "updatedAt": "2026-12-30T16:18:00+09:00",
+  "updatedAt": "2026-12-31T13:07:49+09:00",
   "mode": "PAPER_SIMULATION_AUTO",
   "publicNotice": "50만 원 가상 검증 계좌 기록을 그대로 공개해요. 수익도 손실도 빼지 않고 적습니다. 실제 주문은 실행되지 않아요.",
   "config": {
@@ -33,7 +33,22 @@
       "정기 매수 주기·1회 주문 금액 확정 (초안: 주 1회 분할)",
       "급락 조건의 구체적 하락률·횟수 기준",
       "검증 기간과 실전 소액 전환 조건"
-    ]
+    ],
+    "exitRules": {
+      "btc": {
+        "firstTakeProfitPct": 7,
+        "firstTakeProfitAction": "절반 익절",
+        "trailingStopFromHighPct": -3,
+        "trailingStopAction": "잔여 전량 익절",
+        "note": "합의(d242afc) · 재진입 규칙은 추후 확정"
+      },
+      "kr": {
+        "firstTakeProfitPct": 12,
+        "firstTakeProfitAction": "절반 익절",
+        "note": "합의(d242afc) · 대표 지수 ETF 분할 보유 기본"
+      },
+      "principles": "현물만 · 레버리지 금지 · 거래비용(수수료+슬리피지) 반영 · 손익비 2.0:1 이상 · 일일 -2% · 전체 -10% 자동 정지"
+    }
   },
   "state": {
     "status": "자동 가상 검증 운용 중",
@@ -45,11 +60,11 @@
     "krCashKrw": 270428,
     "btcInvestedKrw": 49950,
     "btcCashKrw": 100000,
-    "evalKrw": 500356,
-    "simDailyDeltaKrw": 356,
-    "simDailyDeltaPct": 0.07,
-    "simTotalDeltaKrw": 356,
-    "simTotalDeltaPct": 0.07,
+    "evalKrw": 502994,
+    "simDailyDeltaKrw": 2638,
+    "simDailyDeltaPct": 0.53,
+    "simTotalDeltaKrw": 2994,
+    "simTotalDeltaPct": 0.6,
     "duplicateBlockedCount": 0
   },
   "deposits": [
@@ -77,6 +92,12 @@
       "ts": "2026-12-30T16:18:00+09:00",
       "label": "12/30 종가",
       "evalKrw": 500356,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-31T13:07:49+09:00",
+      "label": "12/31 재평가",
+      "evalKrw": 502994,
       "realizedKrw": 0
     }
   ],
@@ -129,6 +150,12 @@
     }
   ],
   "incidents": [
+    {
+      "ts": "2026-12-31T13:07:49+09:00",
+      "level": "info",
+      "source": "매도 규칙 반영·재평가",
+      "message": "2026-12-31 합의 매도·익절 규칙(config.exitRules) 반영: BTC +7% 1차 절반 익절·고점 대비 -3% 잔여 전량 익절, 국내 +12% 절반 익절. KRX 휴장이라 KODEX 200은 12/30 종가 79,720원 유지. 업비트 KRW-BTC 현재가 68,849,000원(당일 고가 69,377,000원, 전일 종가 67,248,000원 대비 +2.38%) 기준 가상 평가액 502,994원으로 재평가(전일 대비 +2,638원 / +0.53%, 시작 대비 +2,994원 / +0.60%). BTC 가상 체결가 65,075,522원 대비 +5.80%로 1차 익절(+7%)·고점 대비 -3% 트레일링 조건은 아직 미도달. 일일 -2%·전체 -10% 정지선 미도달."
+    },
     {
       "ts": "2026-12-30T16:18:00+09:00",
       "level": "info",
