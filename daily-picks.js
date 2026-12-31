@@ -37,8 +37,17 @@
     }).join('')+'</div>';
   }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
+  var cache={},currentDate=null,currentData=null;
   function load(date){
-    fetch('/data/daily-picks/'+date+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    currentDate=date;
+    if(cache[date]){render(date,cache[date]);return;}
+    fetch('/data/daily-picks/'+date+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+      cache[date]=d;
+      try{sessionStorage.setItem('dp-'+date,JSON.stringify(d));}catch(e){}
+      if(currentDate===date)render(date,d);
+    }).catch(function(){if(currentDate===date)empty('이 날짜의 기록을 불러오지 못했어요.');});
+  }
+  function render(date,d){
       var allItems=d.items||[],items=allItems.filter(function(x){return (dpFilter==='전체'||x.horizon===dpFilter)&&(dpMarket==='전체'||x.market===dpMarket);}),tot=0,cnt=0;
       cards.innerHTML=filterHtml()+items.map(function(it){
         var pnl='현재가 미확인',pnlClass='';
@@ -65,7 +74,6 @@
       cards.querySelectorAll('[data-dp-market]').forEach(function(b){b.addEventListener('click',function(){dpMarket=b.getAttribute('data-dp-market');load(date);});});
       cards.querySelectorAll('[data-dp-filter]').forEach(function(b){b.addEventListener('click',function(){dpFilter=b.getAttribute('data-dp-filter');load(date);});});
       sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':'');
-    }).catch(function(){empty('이 날짜의 기록을 불러오지 못했어요.');});
   }
   function renderCalendar(dates,anchor){
     var y=+anchor.slice(0,4),m=+anchor.slice(5,7);
@@ -89,19 +97,30 @@
     var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     return today<'2027-01-04'?'2027-01-04':today;
   }
-  fetch('/data/daily-picks/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+  function applyIndex(idx){
     var dates=idx.dates||[];
-    if(!dates.length){
-      renderCalendar([],emptyAnchor());
-      empty('아직 기록이 없어요. 첫 기록은 2027-01-04부터 쌓을 예정이에요.');
-      return;
-    }
+    if(!dates.length){renderCalendar([],emptyAnchor());empty('아직 기록이 없어요. 첫 기록은 2027-01-04부터 쌓을 예정이에요.');return;}
     var latest=idx.latest||dates[dates.length-1];
     renderCalendar(dates,latest);
-    load(latest);
+    if(currentDate!==latest)load(latest);
+  }
+  renderCalendar([],emptyAnchor());
+  try{
+    var savedIdx=JSON.parse(sessionStorage.getItem('dp-index')||'null');
+    if(savedIdx&&savedIdx.dates&&savedIdx.dates.length){
+      var savedLatest=savedIdx.latest||savedIdx.dates[savedIdx.dates.length-1];
+      var savedData=JSON.parse(sessionStorage.getItem('dp-'+savedLatest)||'null');
+      if(savedData)cache[savedLatest]=savedData;
+      applyIndex(savedIdx);
+    }
+  }catch(e){}
+  fetch('/data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+    try{sessionStorage.setItem('dp-index',JSON.stringify(idx));}catch(e){}
+    var latest=idx.latest||(idx.dates||[])[(idx.dates||[]).length-1];
+    if(latest&&cache[latest]&&currentDate===latest){renderCalendar(idx.dates||[],latest);return;}
+    applyIndex(idx);
   }).catch(function(){
-    renderCalendar([],emptyAnchor());
-    cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';
+    if(!currentDate)cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';
   });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
