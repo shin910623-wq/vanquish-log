@@ -25,7 +25,7 @@
       var data={};
       ['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){
         var el=document.getElementById(id);
-        if(el&&el.innerHTML.indexOf('불러오는 중')<0)data[id]=el.innerHTML;
+        if(el&&el.innerHTML.indexOf('불러오는 중')<0&&el.innerHTML.indexOf('불러오지 못했어요')<0)data[id]=el.innerHTML;
       });
       if(Object.keys(data).length)sessionStorage.setItem('vq-home-widgets',JSON.stringify(data));
     }catch(e){}
@@ -56,7 +56,7 @@
     if(!it.entryRefPrice||!it.currentPrice)return null;
     return (it.currentPrice/it.entryRefPrice-1)*100;
   }
-  fetchJson('data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+  fetchJson('data/daily-picks/index.json').then(function(idx){
     var dates=idx.dates||[];
     if(!dates.length)throw 0;
     var latest=idx.latest||dates[dates.length-1];
