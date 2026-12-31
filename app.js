@@ -478,6 +478,9 @@
         const panel = document.getElementById("itab-" + id);
         if (panel) panel.classList.toggle("hidden", id !== target);
       });
+      const picksMode = target === "picks";
+      ["invest-group-tabs","invest-subtabs-mine"].forEach((id)=>{const el=document.getElementById(id);if(el)el.classList.toggle("hidden",picksMode);});
+      if(picksMode){["invest-subtabs-ai","ai-paper-mount"].forEach((id)=>{const el=document.getElementById(id);if(el)el.classList.add("hidden");});}
       if (target === "btc") { fetchBtc(); fetchGlobalMonitor(); }
       if (target === "aikr") fetchGlobalMonitor();
     };

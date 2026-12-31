@@ -1,4 +1,5 @@
 (function(){
+  function init(){
   var cal=document.getElementById('dp-calendar'),cards=document.getElementById('dp-cards'),sum=document.getElementById('dp-summary');
   if(!cal)return;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -37,7 +38,7 @@
   }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
   function load(date){
-    fetch('data/daily-picks/'+date+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    fetch('/data/daily-picks/'+date+'.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
       var allItems=d.items||[],items=allItems.filter(function(x){return (dpFilter==='전체'||x.horizon===dpFilter)&&(dpMarket==='전체'||x.market===dpMarket);}),tot=0,cnt=0;
       cards.innerHTML=filterHtml()+items.map(function(it){
         var pnl='현재가 미확인',pnlClass='';
@@ -88,7 +89,7 @@
     var now=new Date(),today=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
     return today<'2027-01-04'?'2027-01-04':today;
   }
-  fetch('data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+  fetch('/data/daily-picks/index.json',{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
     var dates=idx.dates||[];
     if(!dates.length){
       renderCalendar([],emptyAnchor());
@@ -100,6 +101,8 @@
     load(latest);
   }).catch(function(){
     renderCalendar([],emptyAnchor());
-    empty('아직 기록이 없어요. 첫 기록은 2027-01-04부터 쌓을 예정이에요.');
+    cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';
   });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
