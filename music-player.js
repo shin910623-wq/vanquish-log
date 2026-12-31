@@ -804,7 +804,7 @@
     if (pjaxBusy) return;
     pjaxBusy = true;
     try {
-      const res = await fetch(url.href, { credentials: "same-origin", signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined });
+      const res = await fetch(url.href, { credentials: "same-origin", cache: "no-cache", signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined });
       if (!res.ok) {
         window.location.href = url.href;
         return;
@@ -890,10 +890,11 @@
 
       const hwTag = Array.from(doc.querySelectorAll("script[src]")).find((s) => (s.getAttribute("src") || "").includes("home-widgets.js"));
       if (hwTag) {
-        if (typeof window.VQ_LOAD_HOME_WIDGETS !== "function") {
+        const hwSrc = new URL(hwTag.getAttribute("src") || "home-widgets.js", window.location.href).href;
+        if (typeof window.VQ_LOAD_HOME_WIDGETS !== "function" || window.__vqHwSrc !== hwSrc) {
           await new Promise((resolve) => {
             const s = document.createElement("script");
-            s.src = hwTag.getAttribute("src") || "home-widgets.js?v=3";
+            s.src = hwSrc;
             s.onload = resolve;
             s.onerror = resolve;
             document.head.appendChild(s);

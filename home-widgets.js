@@ -9,7 +9,7 @@
     return new Promise(function(resolve,reject){
       var ctrl=window.AbortController?new AbortController():null;
       var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
-      fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+      fetch(url,Object.assign({cache:'no-cache'},ctrl?{signal:ctrl.signal}:{})).then(function(r){
         if(timer)clearTimeout(timer);
         if(!r.ok)throw 0;
         return r.json();
@@ -126,6 +126,7 @@
   },500);
 
   }
+  window.__vqHwSrc=(document.currentScript&&document.currentScript.src)||'';
   window.VQ_LOAD_HOME_WIDGETS=load;
   load();
 })();
