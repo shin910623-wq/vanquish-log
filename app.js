@@ -104,12 +104,12 @@
   }
 
   function renderPortfolioDonut(holdings) {
-    const palette = ["#4F46E5", "#6366F1", "#818CF8", "#38BDF8", "#2DD4BF", "#64748B"];
+    const palette = ["#4F46E5", "#6366F1", "#818CF8", "#38BDF8", "#2DD4BF", "#F59E0B", "#64748B"];
     const sorted = [...(holdings || [])].sort((a, b) => Number(b.weightPct || 0) - Number(a.weightPct || 0));
-    const top5 = sorted.slice(0, 5);
-    const restSum = Math.max(0, sorted.slice(5).reduce((acc, h) => acc + Number(h.weightPct || 0), 0));
-    const slices = top5.map((h, i) => ({ label: h.name, pct: Number(h.weightPct || 0), color: palette[i] }));
-    if (restSum > 0.01) slices.push({ label: `기타 ${sorted.length - 5}종목`, pct: Number(restSum.toFixed(1)), color: palette[5] });
+    const top = sorted.slice(0, 6);
+    const restSum = Math.max(0, sorted.slice(6).reduce((acc, h) => acc + Number(h.weightPct || 0), 0));
+    const slices = top.map((h, i) => ({ label: h.name, pct: Number(h.weightPct || 0), color: palette[i] }));
+    if (restSum > 0.01) slices.push({ label: `기타 ${sorted.length - 6}종목`, pct: restSum, color: palette[6] });
 
     const r = 68, c = 2 * Math.PI * r;
     let offset = 0;
@@ -121,10 +121,10 @@
     }).join("");
 
     const svg = `
-      <svg class="donut-svg" viewBox="0 0 180 180" aria-label="전체 포트폴리오 비중 도넛 차트">
+      <svg class="donut-svg" viewBox="0 0 180 180" aria-label="국내주식 구성 비중 도넛 차트">
         <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(148,163,184,0.14)" stroke-width="20"></circle>
         ${circles}
-        <text x="90" y="84" text-anchor="middle" fill="var(--ink-faint)" font-size="11" font-weight="700">전체 포트폴리오</text>
+        <text x="90" y="84" text-anchor="middle" fill="var(--ink-faint)" font-size="11" font-weight="700">국내주식 구성</text>
         <text x="90" y="106" text-anchor="middle" fill="var(--ink)" font-size="22" font-weight="800">${sorted.length}종목</text>
       </svg>
     `;
@@ -304,13 +304,18 @@
     const noteEl = document.getElementById("invest-asof");
     if (!summaryEl) return;
 
-    const p = state.portfolio, s = p.summary;
-    const etcPct = Number(s.etcWeightPct ?? Math.max(0, 100 - s.lgWeightPct)).toFixed(1);
+    const p = state.portfolio, s = p.summary || {};
+    const holdings = Array.isArray(p.holdings) ? p.holdings : [];
+    // Summary cards are recomputed from the same holdings shown below,
+    // so the cards, donut, bars and table can never disagree.
+    const lgPctRaw = holdings.filter((h) => h.group === "LG 계열").reduce((acc, h) => acc + Number(h.weightPct || 0), 0);
+    const etcPctRaw = holdings.filter((h) => h.group !== "LG 계열").reduce((acc, h) => acc + Number(h.weightPct || 0), 0);
+    const etcPct = etcPctRaw.toFixed(1);
     if (noteEl) noteEl.textContent = p.asOf + " · " + p.sourceNote;
 
     summaryEl.innerHTML = `
-      <div class="card"><div class="kpi-label">추적 종목</div><div class="kpi-value">${s.holdingCount}종목</div><div class="kpi-sub">국내 보유</div></div>
-      <div class="card"><div class="kpi-label">LG 계열 비중</div><div class="kpi-value">${s.lgWeightPct.toFixed(1)}%</div><div class="kpi-sub">쏠림 주의</div></div>
+      <div class="card"><div class="kpi-label">추적 종목</div><div class="kpi-value">${holdings.length}종목</div><div class="kpi-sub">국내 보유</div></div>
+      <div class="card"><div class="kpi-label">LG 계열 비중</div><div class="kpi-value">${lgPctRaw.toFixed(1)}%</div><div class="kpi-sub">쏠림 주의</div></div>
       <div class="card"><div class="kpi-label">기타 국내 비중</div><div class="kpi-value">${etcPct}%</div><div class="kpi-sub">나눠 담은 비중</div></div>
       <div class="card"><div class="kpi-label">수익률 · 평단 · 금액</div><div class="kpi-value" style="font-size:1.15rem;">관리자 전용</div><div class="kpi-sub"><a href="admin.html" style="color:var(--accent);font-weight:700;">로그인 →</a></div></div>
     `;
@@ -321,7 +326,7 @@
     const rbEl = document.getElementById("rebalance-bar");
     if (rbEl) {
       const target = 50.0;
-      const cur = Number(s.lgWeightPct || 0);
+      const cur = lgPctRaw;
       const diff = (cur - target).toFixed(1);
       const over = cur > target;
       rbEl.innerHTML = `
@@ -345,15 +350,14 @@
 
     const barEl = document.getElementById("invest-top-bars");
     if (barEl) {
-      const top = p.holdings.slice(0, 6);
-      const maxW = Math.max(...top.map((x) => Number(x.weightPct || 0)), 1);
+      const top = [...holdings].sort((a, b) => Number(b.weightPct || 0) - Number(a.weightPct || 0)).slice(0, 6);
       barEl.innerHTML = top.map((h) => `
         <div class="bar-row">
           <div class="bar-head">
             <span class="bar-name">${esc(h.name)}</span>
             <span class="bar-val"><strong>${Number(h.weightPct).toFixed(1)}%</strong></span>
           </div>
-          <div class="track"><div class="fill ${h.group === "LG 계열" ? "lg" : "etc"}" style="width:${Math.min(100, (h.weightPct / maxW) * 100).toFixed(1)}%"></div></div>
+          <div class="track"><div class="fill ${h.group === "LG 계열" ? "lg" : "etc"}" style="width:${Math.min(100, Number(h.weightPct || 0)).toFixed(1)}%"></div></div>
         </div>
       `).join("");
     }
