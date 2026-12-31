@@ -1,4 +1,42 @@
 (function(){
+  function load(force){
+    var marker=document.getElementById("home-picks-summary");
+    if(!force&&marker&&marker.__vqHwLoaded)return;
+    if(marker)marker.__vqHwLoaded=true;
+
+  function fetchJson(url,tries){
+    tries=tries==null?2:tries;
+    return new Promise(function(resolve,reject){
+      var ctrl=window.AbortController?new AbortController():null;
+      var timer=ctrl?setTimeout(function(){ctrl.abort();},4000):null;
+      fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){
+        if(timer)clearTimeout(timer);
+        if(!r.ok)throw 0;
+        return r.json();
+      }).then(resolve,function(e){
+        if(timer)clearTimeout(timer);
+        if(tries>0)setTimeout(function(){fetchJson(url,tries-1).then(resolve,reject);},400);
+        else reject(e);
+      });
+    });
+  }
+  function saveCache(){
+    try{
+      var data={};
+      ['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){
+        var el=document.getElementById(id);
+        if(el&&el.innerHTML.indexOf('불러오는 중')<0)data[id]=el.innerHTML;
+      });
+      if(Object.keys(data).length)sessionStorage.setItem('vq-home-widgets',JSON.stringify(data));
+    }catch(e){}
+  }
+  function fail(el,msg){
+    if(!el)return;
+    el.innerHTML='<div class="hw-sub">'+msg+'</div><span role="button" tabindex="0" data-hw-retry style="display:inline-block;margin-top:6px;text-decoration:underline;cursor:pointer;">다시 시도</span>';
+    var b=el.querySelector('[data-hw-retry]');
+    if(b)b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.VQ_LOAD_HOME_WIDGETS(true);});
+  }
+
   var picksEl=document.getElementById('home-picks-summary');
   var aiEl=document.getElementById('home-ai-balance');
   var scoreEl=document.getElementById('home-picks-score');
@@ -18,12 +56,12 @@
     if(!it.entryRefPrice||!it.currentPrice)return null;
     return (it.currentPrice/it.entryRefPrice-1)*100;
   }
-  fetch('data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+  fetchJson('data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
     var dates=idx.dates||[];
     if(!dates.length)throw 0;
     var latest=idx.latest||dates[dates.length-1];
     return Promise.all(dates.map(function(d){
-      return fetch('data/daily-picks/'+d+'.json').then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+      return fetchJson('data/daily-picks/'+d+'.json').catch(function(){return null;});
     })).then(function(all){
       var byDate={};
       dates.forEach(function(d,i){byDate[d]=all[i];});
@@ -64,11 +102,11 @@
       }
     });
   }).catch(function(){
-    if(picksEl)picksEl.innerHTML='<div class="hw-sub">아직 추천 기록이 없어요.</div>';
-    if(scoreEl)scoreEl.innerHTML='<div class="hw-sub">아직 성적 기록이 없어요.</div>';
+    fail(picksEl,'추천 요약을 불러오지 못했어요.');
+    fail(scoreEl,'성적표를 불러오지 못했어요.');
   });
   if(aiEl){
-    fetch('data/ai-paper.json?v='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(paper){
+    fetchJson('data/ai-paper.json').then(function(paper){
       var st=paper.state||{},cfg=paper.config||{};
       var evalKrw=Number(st.evalKrw||cfg.totalBudgetKrw||500000);
       var delta=Number(st.simTotalDeltaKrw!=null?st.simTotalDeltaKrw:(evalKrw-Number(cfg.totalBudgetKrw||500000)));
@@ -77,7 +115,17 @@
         +'<div class="hw-sub">누적 <span class="'+(delta>=0?'hw-up':'hw-down')+'">'+signed(delta)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)</span></div>'
         +'<div class="hw-sub">현금 '+won(st.cashKrw)+' · '+esc(st.status||'가상 운용 중')+'</div>';
     }).catch(function(){
-      aiEl.innerHTML='<div class="hw-sub">잔고를 불러오지 못했어요.</div>';
+      fail(aiEl,'잔고를 불러오지 못했어요.');
     });
   }
+
+  var saveTries=0;
+  var saveTimer=setInterval(function(){
+    saveCache();
+    if(++saveTries>20)clearInterval(saveTimer);
+  },500);
+
+  }
+  window.VQ_LOAD_HOME_WIDGETS=load;
+  load();
 })();

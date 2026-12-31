@@ -6,7 +6,7 @@
   <title>프로젝트 상세 — 신창민 × AI 미래 준비</title>
   <meta property="og:title" content="신창민 × AI 미래 준비" />
   <meta property="og:description" content="자동화, 자산 관리, 그리고 매일의 성장을 기록하는 개인 아카이브." />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=39" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -61,7 +61,7 @@
       const slug = new URLSearchParams(location.search).get("slug") || "";
       const box = document.getElementById("project-detail");
       try {
-        const list = await fetch("data/projects.json").then((r) => r.json());
+        const list = await fetch("data/projects.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}).then((r) => r.json());
         const item = list.find((p) => p.slug === slug);
         if (!item) {
           box.innerHTML = `<section class="intro"><h1>프로젝트를 찾을 수 없어요</h1><p><a class="proj-link" href="projects.html">← 프로젝트 목록으로 돌아가기</a></p></section>`;
@@ -98,6 +98,6 @@
       }
     })();
   </script>
-  <script src="music-player.js?v=16"></script>
+  <script src="music-player.js?v=17"></script>
 </body>
 </html>

@@ -804,7 +804,7 @@
     if (pjaxBusy) return;
     pjaxBusy = true;
     try {
-      const res = await fetch(url.href, { credentials: "same-origin" });
+      const res = await fetch(url.href, { credentials: "same-origin", signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(8000) : undefined });
       if (!res.ok) {
         window.location.href = url.href;
         return;
@@ -847,7 +847,8 @@
         } else {
           await new Promise((resolve) => {
             const s = document.createElement("script");
-            s.src = "app.js?v=17";
+            const appTag = Array.from(doc.querySelectorAll("script[src]")).find((x) => (x.getAttribute("src") || "").includes("app.js"));
+            s.src = (appTag && appTag.getAttribute("src")) || "app.js?v=31";
             s.onload = resolve;
             s.onerror = resolve;
             document.body.appendChild(s);
@@ -886,12 +887,27 @@
         if (typeof window.VQ_LOAD_DAILY_PICKS === "function") window.VQ_LOAD_DAILY_PICKS();
       }
 
+
+      const hwTag = Array.from(doc.querySelectorAll("script[src]")).find((s) => (s.getAttribute("src") || "").includes("home-widgets.js"));
+      if (hwTag) {
+        if (typeof window.VQ_LOAD_HOME_WIDGETS !== "function") {
+          await new Promise((resolve) => {
+            const s = document.createElement("script");
+            s.src = hwTag.getAttribute("src") || "home-widgets.js?v=3";
+            s.onload = resolve;
+            s.onerror = resolve;
+            document.head.appendChild(s);
+          });
+        }
+        if (typeof window.VQ_LOAD_HOME_WIDGETS === "function") window.VQ_LOAD_HOME_WIDGETS();
+      }
+
       // 대상 페이지 전용 인라인 스크립트 실행 (theme 중복 제외)
       doc.querySelectorAll("body script:not([src])").forEach((oldScript) => {
         const code = oldScript.textContent || "";
         if (!code.trim()) return;
         const s = document.createElement("script");
-        s.textContent = code;
+        s.textContent = "(function(){\n" + code + "\n})();";
         document.body.appendChild(s);
         s.remove();
       });

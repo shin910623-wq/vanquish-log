@@ -7,7 +7,7 @@
   <meta property="og:title" content="원자재(금·은·구리) — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="금·은·구리 실시간 ETF 시세, 차트, 일별 등락 달력." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="styles.css?v=36" />
+  <link rel="stylesheet" href="styles.css?v=39" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -139,7 +139,7 @@
 
       async function loadMetalsCalendar() {
         try {
-          const res = await fetch("/api/metals-calendar", { cache: "no-store" });
+          const res = await fetch("/api/metals-calendar", { cache: "no-store", signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined });
           const d = await res.json();
           calDays = Array.isArray(d.days) ? d.days : [];
           if (calDays.length) {
@@ -158,7 +158,7 @@
         const cards = document.getElementById("metals-cards");
         const rows = document.getElementById("metals-rows");
         try {
-          const res = await fetch("/api/metals", { cache: "no-store" });
+          const res = await fetch("/api/metals", { cache: "no-store", signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined });
           const d = await res.json();
           const t = new Date(d.asOf);
           asof.textContent = `자동 시세 반영 (${String(t.getHours()).padStart(2, "0")}:${String(t.getMinutes()).padStart(2, "0")} 조회 · 카드/행 클릭 시 차트)`;
@@ -195,6 +195,6 @@
       loadMetalsCalendar();
     })();
   </script>
-  <script src="music-player.js?v=16"></script>
+  <script src="music-player.js?v=17"></script>
 </body>
 </html>

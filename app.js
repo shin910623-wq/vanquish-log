@@ -553,7 +553,7 @@
     const cEl = document.getElementById("btc-chg");
     if (!pEl) return;
     try {
-      const res = await fetch("/api/btc", { cache: "no-store" });
+      const res = await fetch("/api/btc", { cache: "no-store", signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined });
       if (!res.ok) return;
       const d = await res.json();
       if (!d.price) { pEl.textContent = "—"; return; }
@@ -630,7 +630,7 @@
   async function fetchLivePublic() {
     if (!document.getElementById("invest-summary")) return;
     try {
-      const res = await fetch("/api/live-public", { cache: "no-store" });
+      const res = await fetch("/api/live-public", { cache: "no-store", signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined });
       if (!res.ok) return;
       const live = await res.json();
       if (!live || !live.holdings || !live.holdings.length) return;
@@ -721,11 +721,11 @@
     renderMarketBasis();
     try {
       const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
-        fetch("data/portfolio.json"),
-        fetch("data/projects.json"),
-        fetch("data/journal.json"),
-        fetch("data/history.json").catch(() => null),
-        fetch("data/daily-calendar.json").catch(() => null)
+        fetch("data/portfolio.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}),
+        fetch("data/projects.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}),
+        fetch("data/journal.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}),
+        fetch("data/history.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}).catch(() => null),
+        fetch("data/daily-calendar.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}).catch(() => null)
       ]);
       if (!pRes.ok || !prRes.ok || !jRes.ok) throw new Error("data fetch failed");
       state.portfolio = await pRes.json();

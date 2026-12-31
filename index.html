@@ -82,6 +82,7 @@
         <a class="card hw-card" href="invest.html#ai"><span class="hw-title">AI 가상투자 잔고</span><div id="home-ai-balance"><div class="hw-sub">불러오는 중…</div></div></a>
         <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-sub">불러오는 중…</div></div></a>
       </div>
+<script>(function(){try{var d=JSON.parse(sessionStorage.getItem('vq-home-widgets')||'null');if(d){Object.keys(d).forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=d[id];});}}catch(e){}setTimeout(function(){['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){var el=document.getElementById(id);if(el&&el.textContent.indexOf('불러오는 중')>=0){el.innerHTML='<div class="hw-sub">불러오지 못했어요.</div><span role="button" tabindex="0" style="display:inline-block;margin-top:6px;text-decoration:underline;cursor:pointer;" onclick="event.preventDefault();location.reload()">다시 시도</span>';}});},9000);})();</script>
     </div></section>
     <section class="band band-alt"><div class="wrap"><div class="band-head"><div><h2>통합 타임라인</h2><p>프로젝트, 기록, 투자 변경이 날짜순으로 쌓입니다.</p></div><a class="band-more" href="journal.html">기록 전체 →</a></div><div id="home-timeline" class="vq-timeline"></div></div></section>
     <!-- 2. PROJECTS (cards ONLY here) -->
@@ -163,8 +164,8 @@
       <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="invest.html#picks">추천주식</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a><a class="foot-yt" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener" aria-label="유튜브 하루를 여는 30분"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/></svg></a></div>
     </div>
   </footer>
-  <script src="app.js?v=29"></script>
-  <script src="home-widgets.js?v=2"></script>
-  <script src="music-player.js?v=16"></script>
+  <script async src="home-widgets.js?v=3"></script>
+  <script src="app.js?v=31"></script>
+  <script src="music-player.js?v=17"></script>
 </body>
 </html>
