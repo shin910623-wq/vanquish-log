@@ -38,14 +38,20 @@
   }
   function empty(msg){sum.textContent='';cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">'+esc(msg)+'</div>';}
   var cache={},currentDate=null,currentData=null;
+  function fetchJson(url){
+    var ctrl=('AbortController' in window)?new AbortController():null;
+    var timer=ctrl?setTimeout(function(){ctrl.abort();},5000):null;
+    return fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){if(timer)clearTimeout(timer);if(!r.ok)throw 0;return r.json();},function(e){if(timer)clearTimeout(timer);throw e;});
+  }
+  window.__dpInit=true;
   function load(date){
     currentDate=date;
     if(cache[date]){render(date,cache[date]);return;}
-    fetch('/data/daily-picks/'+date+'.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(d){
+    fetchJson('/data/daily-picks/'+date+'.json').then(function(d){
       cache[date]=d;
       try{sessionStorage.setItem('dp-'+date,JSON.stringify(d));}catch(e){}
       if(currentDate===date)render(date,d);
-    }).catch(function(){if(currentDate===date)empty('이 날짜의 기록을 불러오지 못했어요.');});
+    }).catch(function(){if(currentDate===date)cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">이 날짜의 기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';});
   }
   function render(date,d){
       var allItems=d.items||[],items=allItems.filter(function(x){return (dpFilter==='전체'||x.horizon===dpFilter)&&(dpMarket==='전체'||x.market===dpMarket);}),tot=0,cnt=0;
@@ -114,7 +120,7 @@
       applyIndex(savedIdx);
     }
   }catch(e){}
-  fetch('/data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(idx){
+  fetchJson('/data/daily-picks/index.json').then(function(idx){
     try{sessionStorage.setItem('dp-index',JSON.stringify(idx));}catch(e){}
     var latest=idx.latest||(idx.dates||[])[(idx.dates||[]).length-1];
     if(latest&&cache[latest]&&currentDate===latest){renderCalendar(idx.dates||[],latest);return;}
