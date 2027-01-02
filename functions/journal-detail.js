@@ -13,7 +13,7 @@ export async function onRequestGet(context) {
       description: entry.summary,
       path: `/journal-detail?id=${encodeURIComponent(entry.id)}`,
       heading: entry.title,
-      paragraphs: [`${entry.date} · ${entry.category}`, entry.summary, entry.outcome]
+      paragraphs: [`${entry.date} · ${entry.category}`, entry.summary, entry.why, entry.blocked, entry.fixed, entry.outcome].filter(Boolean)
     };
     return renderDetail(response, page, "#detail", url.origin);
   } catch {

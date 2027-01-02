@@ -27,7 +27,8 @@
     "result": "사이트 오픈 완료, 검수도 3차까지 통과했어요.",
     "lesson": "수익률(%)만 열어 둬도 현재가랑 맞추면 평단이 계산된다는 걸 알고, 결국 관리자 로그인 안쪽으로 다 숨겼어요.",
     "link": "invest.html",
-    "linkLabel": "투자 탭 열기 →"
+    "linkLabel": "투자 탭 열기 →",
+    "image": "images/projects/invest-dashboard.webp"
   },
   {
     "slug": "btc-journal",
@@ -69,10 +70,11 @@
         "label": "채널 보기 ↗"
       },
       {
-        "href": "https://youtu.be/9IH9Do-O4D4",
+        "href": "https://youtu.be/9lH9Do-O4D4",
         "label": "첫 영상 보기 ↗"
       }
-    ]
+    ],
+    "image": "images/projects/youtube-daily-me.webp"
   },
   {
     "slug": "youtube-buddhism-sleep",

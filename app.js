@@ -146,68 +146,17 @@
     return map[slug] || `<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg"><rect width="320" height="180" fill="#1e293b"/><circle cx="160" cy="90" r="34" fill="#818cf8" opacity="0.3"/></svg>`;
   }
 
+  function projectThumb(item) {
+    return item.image ? `<img src="${esc(item.image)}" alt="${esc(item.name)} 화면" loading="lazy" />` : projectThumbSVG(item.slug);
+  }
+
   function renderHome() {
-    const heroStatsEl = document.getElementById("hero-stats");
-    const heroFocusEl = document.getElementById("hero-focus");
-    const hsUpdatedEl = document.getElementById("hs-updated");
-    const focusEl = document.getElementById("home-focus");
     const projEl = document.getElementById("home-projects");
-    const jourEl = document.getElementById("home-journal");
-    const chgEl = document.getElementById("home-changelog");
-    const metaEl = document.getElementById("home-invest-meta");
-
-    const topFocus = (state.projects || []).filter((x) => x.status === "진행 중").slice(0, 2);
-    const holdingCount = state.portfolio?.summary?.holdingCount ?? 0;
-
-    if (hsUpdatedEl && state.portfolio?.asOf) {
-      hsUpdatedEl.textContent = `${String(state.portfolio.asOf).slice(0, 10)} 기준`;
-    }
-    if (heroStatsEl) {
-      heroStatsEl.innerHTML = `
-        <a class="hs-stat" href="projects.html"><span class="v">${state.projects.length}</span><span class="k">프로젝트</span></a>
-        <a class="hs-stat" href="journal.html"><span class="v">${state.journal.entries.length}</span><span class="k">기록</span></a>
-        <a class="hs-stat" href="invest.html"><span class="v">${holdingCount}종목</span><span class="k">국내주식</span></a>
-        <a class="hs-stat" href="invest.html"><span class="v">50만원</span><span class="k">AI 가상검증</span></a>
-      `;
-    }
-    if (heroFocusEl) {
-      heroFocusEl.innerHTML = topFocus.map((item) => `
-        <a class="hs-focus-item" href="project.html?slug=${encodeURIComponent(item.slug)}">
-          <div style="min-width:0;">
-            <span class="hs-focus-name">${esc(item.name)}</span>
-            <span class="hs-focus-next">${esc(item.next || item.detail)}</span>
-          </div>
-          <span class="badge done">${esc(item.status)}</span>
-        </a>
-      `).join("");
-    }
-    if (focusEl) {
-      focusEl.innerHTML = topFocus.map((item) => `
-        <a class="card" href="project.html?slug=${encodeURIComponent(item.slug)}" style="text-decoration:none;display:block;">
-          <div class="badges"><span class="badge done">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span><span class="badge">업데이트 ${esc(item.updated || "")}</span></div>
-          <div class="item-title">${esc(item.name)}</div>
-          <p class="item-desc" style="margin:6px 0 10px;">${esc(item.summary)}</p>
-          <div class="proj-thumb-next" style="padding-top:10px;border-top:1px solid var(--line);"><strong>다음 단계</strong> · ${esc(item.next || item.detail)}</div>
-        </a>
-      `).join("");
-    }
-    if (chgEl) {
-      const latest = [...(state.history.snapshots || [])].reverse().slice(0, 3);
-      chgEl.innerHTML = latest.map((s) => `
-        <a class="ed-row" href="invest.html#changelog">
-          <div class="ed-date">${esc(s.date)}</div>
-          <div>
-            <div class="ed-title">${esc(s.headline)}</div>
-            <p class="ed-desc">${esc((s.changes || [])[0] || "")}</p>
-          </div>
-          <div class="ed-meta"><span class="ed-arrow">→</span></div>
-        </a>
-      `).join("");
-    }
+    renderWeekly();
     if (projEl) {
       projEl.innerHTML = state.projects.slice(0, 3).map((item) => `
         <a class="proj-thumb-card" href="project.html?slug=${encodeURIComponent(item.slug)}">
-          <div class="proj-thumb">${projectThumbSVG(item.slug)}</div>
+          <div class="proj-thumb">${projectThumb(item)}</div>
           <div class="proj-thumb-body">
             <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.updated || "")}</span></div>
             <div class="proj-thumb-title">${esc(item.name)}</div>
@@ -217,19 +166,6 @@
         </a>
       `).join("");
     }
-    if (jourEl) {
-      jourEl.innerHTML = state.journal.entries.slice(0, 5).map((e) => `
-        <a class="ed-row" href="journal-detail.html?id=${encodeURIComponent(e.id)}">
-          <div class="ed-date">${esc(e.date)}</div>
-          <div>
-            <div class="ed-title">${esc(e.title)}</div>
-            <p class="ed-desc">${esc(e.summary)}</p>
-          </div>
-          <div class="ed-meta"><span class="badge">${esc(e.category)}</span><span class="ed-arrow">→</span></div>
-        </a>
-      `).join("");
-    }
-
     const tlEl = document.getElementById("home-timeline");
     if (tlEl) {
       const items = [
@@ -239,9 +175,107 @@
       ].filter(x=>x.date).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,6);
       tlEl.innerHTML = items.map(x=>`<a class="vq-tl-row" href="${x.href}"><span class="vq-tl-date">${esc(x.date)}</span><span class="vq-tl-dot"></span><span class="vq-tl-main"><strong>${esc(x.title)}</strong><small>${esc(x.desc)}</small></span><span class="badge">${esc(x.kind)}</span></a>`).join("");
     }
-    if (metaEl && state.portfolio?.asOf) {
-      metaEl.textContent = `${String(state.portfolio.asOf).slice(0, 10)} · 국내주식 ${holdingCount}종목 비중(%)만 공개 · 수익률·금액은 관리자 전용`;
+  }
+
+  async function renderWeekly() {
+    if (!document.getElementById("weekly-did")) return;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    try {
+      const r = await fetch("data/weekly.json", { cache: "no-cache" });
+      if (!r.ok) throw 0;
+      const w = await r.json();
+      const md = (s) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+      // 새 주간 기록이 아직 없으면 지난 기록을 '이번 주'로 부르지 않는다.
+      const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      const label = today > w.to ? "최근 한 주" : "이번 주";
+      set("weekly-title", label);
+      set("weekly-range", `${md(w.from)} ~ ${md(w.to)}`);
+      set("weekly-did", w.did); set("weekly-result", w.result); set("weekly-learned", w.learned);
+      const cta = document.getElementById("weekly-cta");
+      if (cta && w.href) { cta.href = w.href; cta.textContent = `${label} 기록 보기`; }
+    } catch {
+      ["weekly-did", "weekly-result", "weekly-learned"].forEach((id) => set(id, "불러오지 못했어요."));
     }
+  }
+
+  // AI 가상투자 vs 코스피. 둘 다 실험 시작일(코스피는 그날 시가)을 0%로 맞춘다.
+  async function renderAiCompare() {
+    const boxes = document.querySelectorAll("[data-ai-compare]");
+    if (!boxes.length) return;
+    let paper;
+    try {
+      const r = await fetch("data/ai-paper.json", { cache: "no-cache" });
+      if (!r.ok) throw 0;
+      paper = await r.json();
+    } catch {
+      boxes.forEach((b) => { b.innerHTML = `<div class="card hw-sub">실험 기록을 불러오지 못했어요. 잠시 후 다시 열어 주세요.</div>`; });
+      return;
+    }
+    const base = Number(paper.config?.totalBudgetKrw || 500000);
+    const byDate = {};
+    (paper.equityCurve || []).forEach((p) => { byDate[String(p.ts).slice(0, 10)] = (Number(p.evalKrw) / base - 1) * 100; });
+    const days = Object.keys(byDate).sort();
+    const start = days[0];
+    let kospi = [];
+    try {
+      const r = await fetch(`/api/benchmark?since=${start}`);
+      if (r.ok) kospi = (await r.json()).points || [];
+    } catch {}
+    const k0 = kospi[0]?.date === start ? kospi[0].open : 0;
+    const all = [...new Set([...days, ...(k0 ? kospi.map((k) => k.date) : [])])].sort().filter((d) => d <= days[days.length - 1]);
+    let a = 0, k = 0;
+    const pts = [{ date: start, ai: 0, k: k0 ? 0 : null }];
+    all.forEach((d) => {
+      if (d in byDate) a = byDate[d];
+      const kp = k0 && kospi.find((x) => x.date === d);
+      if (kp) k = (kp.close / k0 - 1) * 100;
+      pts.push({ date: d, ai: a, k: k0 ? k : null });
+    });
+    boxes.forEach((b) => { b.innerHTML = aiCompareHtml(paper, pts, base); });
+  }
+
+  function aiCompareHtml(paper, pts, base) {
+    const st = paper.state || {};
+    const last = pts[pts.length - 1];
+    const won = (n) => Math.round(Number(n || 0)).toLocaleString("ko-KR") + "원";
+    const W = 340, H = 150, L = 46, R = 10, T = 14, B = 24;
+    const vals = pts.flatMap((p) => [p.ai, p.k]).filter((v) => v !== null);
+    const hi = Math.max(0.5, ...vals), lo = Math.min(-0.5, ...vals);
+    const x = (i) => L + (i / Math.max(1, pts.length - 1)) * (W - L - R);
+    const y = (v) => T + ((hi - v) / (hi - lo)) * (H - T - B);
+    const line = (key, color, dash) => `<polyline fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="5 4"' : ""} points="${pts.map((p, i) => `${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ")}"/><circle cx="${x(pts.length - 1)}" cy="${y(last[key]).toFixed(1)}" r="3.5" fill="${color}"/>`;
+    const grid = [hi, 0, lo].map((v) => `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="var(--line)" ${v ? 'stroke-dasharray="3 3"' : ""}/><text x="${L - 6}" y="${(y(v) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--ink-faint)">${fmtSignedPct(v)}</text>`).join("");
+    const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+    const hasK = last.k !== null;
+    const diff = hasK ? last.ai - last.k : 0;
+    const verdict = !hasK ? "코스피 값을 아직 받지 못해 AI 결과만 보여 드려요."
+      : Math.abs(diff) < 0.005 ? "지금은 코스피와 같아요."
+      : `지금은 코스피보다 <strong>${Math.abs(diff).toFixed(2)}%p ${diff > 0 ? "앞서" : "뒤처져"}</strong> 있어요.`;
+    const cash = (Number(st.cashKrw || 0) / Math.max(1, Number(st.evalKrw || base))) * 100;
+    const trades = [...(paper.signals || []), ...(paper.closedPositions || [])]
+      .map((t) => ({ when: String(t.ts || t.closedAt || t.date || ""), asset: t.asset, action: t.action || "매도", reason: t.reason || t.exitReason || "" }))
+      .filter((t) => t.reason).sort((m, n) => n.when.localeCompare(m.when)).slice(0, 3);
+    return `
+      <div class="ai-lab-grid">
+        <div class="card ai-lab-main">
+          <span class="hw-title">가상 평가액 · ${esc(String(paper.updatedAt || "").slice(0, 16).replace("T", " "))} 기준</span>
+          <div class="hw-big">${won(st.evalKrw)}</div>
+          <div class="ai-lab-legend">
+            <span><i style="background:var(--accent)"></i>AI <b class="${clsBySign(last.ai)}">${fmtSignedPct(last.ai)}</b></span>
+            ${hasK ? `<span><i class="dash"></i>코스피 <b class="${clsBySign(last.k)}">${fmtSignedPct(last.k)}</b></span>` : ""}
+          </div>
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="AI 가상투자 ${fmtSignedPct(last.ai)}${hasK ? `, 코스피 ${fmtSignedPct(last.k)}` : ""}">
+            ${grid}${hasK ? line("k", "var(--ink-faint)", true) : ""}${line("ai", "var(--accent)")}
+            <text x="${L}" y="${H - 6}" font-size="10" fill="var(--ink-faint)">${md(pts[0].date)} 시작</text>
+            <text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="10" fill="var(--ink-faint)">${md(last.date)}</text>
+          </svg>
+          <p class="hw-sub">${verdict} 계좌의 ${cash.toFixed(0)}%가 아직 현금이라 지수보다 덜 움직여요.</p>
+        </div>
+        <div class="card ai-lab-why">
+          <span class="hw-title">왜 사고팔았나</span>
+          ${trades.map((t) => `<div class="ai-why"><div class="ai-why-head">${esc(/BTC/.test(t.asset) ? "비트코인" : t.asset)} <small>${md(t.when.slice(0, 10))} · ${esc(String(t.action).replace(/\s*\(.*?\)/g, ""))}</small></div><p>${esc(t.reason)}</p></div>`).join("") || `<p class="hw-sub">아직 매매가 없어요.</p>`}
+        </div>
+      </div>`;
   }
 
   function renderCalendar(elId) {
@@ -414,7 +448,7 @@
       const linkLine = `<div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;"><a class="proj-link" href="${detailUrl}">상세 보기 →</a>${extraLinks.map((l) => `<a class="proj-link" href="${esc(l.href)}"${/^https?:/.test(l.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(l.label)}</a>`).join("")}</div>`;
       return `
       <div class="card">
-        <div class="proj-thumb">${projectThumbSVG(item.slug)}</div>
+        <div class="proj-thumb">${projectThumb(item)}</div>
         <div class="badges"><span class="badge ${statusClass(item.status)}">${esc(item.status)}</span><span class="badge">${esc(item.category)}</span>${upd}</div>
         <div class="item-title"><a href="${detailUrl}">${esc(item.name)}</a></div>
         <p class="item-desc">${esc(item.summary)}</p>
@@ -436,7 +470,7 @@
     const list = (state.journal.entries || []).filter((e) => {
       if (state.journalFilter !== "전체" && e.category !== state.journalFilter) return false;
       if (q) {
-        const hay = `${e.title || ""} ${e.summary || ""} ${e.outcome || ""} ${e.category || ""}`.toLowerCase();
+        const hay = `${e.title || ""} ${e.summary || ""} ${e.outcome || ""} ${e.why || ""} ${e.blocked || ""} ${e.fixed || ""} ${e.category || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -484,7 +518,9 @@
       });
       const picksMode = target === "picks";
       ["invest-group-tabs","invest-subtabs-mine"].forEach((id)=>{const el=document.getElementById(id);if(el)el.classList.toggle("hidden",picksMode);});
-      if(picksMode){["invest-subtabs-ai","ai-paper-mount"].forEach((id)=>{const el=document.getElementById(id);if(el)el.classList.add("hidden");});}
+      const aiMode = target === "btc" || target === "aikr";
+      if (aiMode) document.getElementById("invest-subtabs-mine")?.classList.add("hidden");
+      if(picksMode){["invest-subtabs-ai","ai-paper-mount","ai-compare"].forEach((id)=>{const el=document.getElementById(id);if(el)el.classList.add("hidden");});}
       if (target === "btc") { fetchBtc(); fetchGlobalMonitor(); }
       if (target === "aikr") fetchGlobalMonitor();
     };
@@ -498,6 +534,8 @@
         if (mineNav) mineNav.classList.toggle("hidden", grp !== "mine");
         if (aiNav) aiNav.classList.toggle("hidden", grp !== "ai");
         if (paperMount) paperMount.classList.toggle("hidden", grp !== "ai");
+        const cmp = document.getElementById("ai-compare");
+        if (cmp) cmp.classList.toggle("hidden", grp !== "ai");
         if (grp === "ai" && window.VQ_LOAD_AI_PAPER) window.VQ_LOAD_AI_PAPER();
         showItab(grp === "ai" ? "btc" : "kr");
       });
@@ -723,6 +761,7 @@
     initTheme();
     bindFilters();
     renderMarketBasis();
+    renderAiCompare();
     try {
       const [pRes, prRes, jRes, hRes, cRes] = await Promise.all([
         fetch("data/portfolio.json",{signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(6000):undefined}),

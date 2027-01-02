@@ -7,6 +7,16 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(n,cur){if(n==null||isNaN(n))return '미확인';return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+(cur==='USD'?' USD':'원');}
 
+  // 추천일 다음 거래일부터 고가·저가로 판정. 같은 날 둘 다 닿으면 손절로 본다.
+  function outcomeOf(it,bars){
+    if(!bars)return null;
+    var target=nums(it.targetRange)[0],stop=nums(it.stopRef)[0];
+    for(var i=0;i<bars.length;i++){
+      if(stop&&bars[i].low<=stop)return {kind:'손절',date:bars[i].date};
+      if(target&&bars[i].high>=target)return {kind:'목표 도달',date:bars[i].date};
+    }
+    return {kind:'진행 중'};
+  }
   // 저장된 현재가는 추천 시점 값이라, 실시간 시세가 있을 때만 등락을 계산한다.
   function livePrice(it){
     if(it.livePrice)return it.livePrice;
@@ -22,6 +32,16 @@
       items.forEach(function(it){if(q[it.ticker]&&q[it.ticker].price>0){it.livePrice=q[it.ticker].price;hit++;}});
       if(hit&&currentDate===date&&!cards.querySelector('details[open]'))render(date,d);
     }).catch(function(){});
+    fetchOnce('/api/pick-outcomes?date='+date+'&kr='+encodeURIComponent(list('KR'))+'&us='+encodeURIComponent(list('US'))).then(function(r){
+      items.forEach(function(it){it.outcome=outcomeOf(it,(r.bars||{})[it.ticker]);});
+      if(currentDate===date&&!cards.querySelector('details[open]'))render(date,d);
+    }).catch(function(){});
+  }
+  function outcomeHtml(it){
+    var o=it.outcome;if(!o)return '';
+    var cls=o.kind==='목표 도달'?'dp-badge-target':o.kind==='손절'?'dp-badge-warn':'dp-badge-wait';
+    return '<div class="dp-outcome"><span class="dp-badge '+cls+'">'+o.kind+(o.date?' · '+esc(o.date.slice(5).replace('-','/')):'')+'</span>'
+      +(it.review?'<p>'+esc(it.review)+'</p>':o.kind==='손절'?'<p>빗나간 이유는 아직 정리하지 않았어요.</p>':'')+'</div>';
   }
   function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
   function barHtml(it){
@@ -86,7 +106,7 @@
         var horizon=it.horizon?'<span class="dp-horizon">'+esc(it.horizon)+'</span>':'';
         return '<article class="card dp-card">'
         +'<div class="dp-card-head"><h3>'+esc(it.name)+'</h3>'+horizon+'</div>'
-        +'<div class="dp-meta">'+esc(it.ticker)+' · '+esc(it.market)+' · '+esc(it.currency)+'</div>'
+        +'<div class="dp-meta">'+esc(it.ticker)+' · '+esc(it.market)+' · '+esc(it.currency)+'</div>'+outcomeHtml(it)
         +'<dl class="dp-key-grid">'
         +'<div><dt>기준가</dt><dd>'+fmt(it.entryRefPrice,it.currency)+'</dd></div>'
         +'<div><dt>가상 등락</dt><dd class="'+pnlClass.trim()+'">'+esc(pnl)+'</dd></div>'
