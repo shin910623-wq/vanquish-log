@@ -247,6 +247,9 @@ const list = (rows) => `<div class="clean-list">${rows.join("")}</div>`;
 const DISCLAIMER = "실제 돈이 아닌 가상투자 기록이고, 투자 권유가 아니에요. 추천주 등락에는 환율·수수료·세금을 넣지 않았어요.";
 const period = (r) => `${md(r.from)}~${md(r.to)}`;
 
+// 음악을 끊지 않는 화면 이동(music-player.js)은 main 밖의 인라인 스크립트만 실행하므로 body 끝에 넣는다.
+const COMMENTS = `<script>(function(){if(!document.querySelector('link[href^="community.css"]')){var l=document.createElement("link");l.rel="stylesheet";l.href="community.css?v=1";document.head.appendChild(l);}var s=document.createElement("script");s.src="comments.js?v=1";document.body.appendChild(s);})();</script>\n`;
+
 function reportPage(r, all) {
   const a = r.paper, k = r.picks, c = r.comment;
   const prev = all.find((x) => x.week === r.week - 1), next = all.find((x) => x.week === r.week + 1);
@@ -275,10 +278,9 @@ function reportPage(r, all) {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;">
       ${prev ? `<a class="btn" href="weekly-${prev.week}.html">← ${prev.week}주차</a>` : ""}${next ? `<a class="btn" href="weekly-${next.week}.html">${next.week}주차 →</a>` : ""}<a class="btn" href="weekly.html">전체 회차</a><a class="btn" href="invest.html#ai">실시간 가상투자</a>
     </div>
-    <section class="detail-comments" data-comments="journal:weekly-${r.week}" style="padding:0;margin-bottom:28px;"></section>
-    <script>(function(){if(!document.querySelector('link[href^="community.css"]')){var l=document.createElement("link");l.rel="stylesheet";l.href="community.css?v=1";document.head.appendChild(l);}var s=document.createElement("script");s.src="comments.js?v=1";document.body.appendChild(s);})();</script>`
+    <section class="detail-comments" data-comments="journal:weekly-${r.week}" style="padding:0;margin-bottom:28px;"></section>`
   ].filter(Boolean).join("\n\n");
-  return page({ title: `${r.title}: ${c.headline} | Vanquish Log`, desc: `${period(r)} AI 가상투자 평가액 ${won(a.evalKrw)}(${pct(a.totalPct)}), 추천주 평균 ${pct(k.avgPct)}. 수익도 손실도 그대로 남기는 주간 기록.`, path: `weekly-${r.week}`, main });
+  return page({ title: `${r.title}: ${c.headline} | Vanquish Log`, desc: `${period(r)} AI 가상투자 평가액 ${won(a.evalKrw)}(${pct(a.totalPct)}), 추천주 평균 ${pct(k.avgPct)}. 수익도 손실도 그대로 남기는 주간 기록.`, path: `weekly-${r.week}`, main }).replace("</body>", () => COMMENTS + "</body>");
 }
 
 function listPage(all) {
