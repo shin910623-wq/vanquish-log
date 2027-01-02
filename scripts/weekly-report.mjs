@@ -274,7 +274,9 @@ function reportPage(r, all) {
     `    <p class="meta-note" style="margin:22px 0 14px;">${DISCLAIMER}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;">
       ${prev ? `<a class="btn" href="weekly-${prev.week}.html">← ${prev.week}주차</a>` : ""}${next ? `<a class="btn" href="weekly-${next.week}.html">${next.week}주차 →</a>` : ""}<a class="btn" href="weekly.html">전체 회차</a><a class="btn" href="invest.html#ai">실시간 가상투자</a>
-    </div>`
+    </div>
+    <section class="detail-comments" data-comments="journal:weekly-${r.week}" style="padding:0;margin-bottom:28px;"></section>
+    <script>(function(){if(!document.querySelector('link[href^="community.css"]')){var l=document.createElement("link");l.rel="stylesheet";l.href="community.css?v=1";document.head.appendChild(l);}var s=document.createElement("script");s.src="comments.js?v=1";document.body.appendChild(s);})();</script>`
   ].filter(Boolean).join("\n\n");
   return page({ title: `${r.title}: ${c.headline} | Vanquish Log`, desc: `${period(r)} AI 가상투자 평가액 ${won(a.evalKrw)}(${pct(a.totalPct)}), 추천주 평균 ${pct(k.avgPct)}. 수익도 손실도 그대로 남기는 주간 기록.`, path: `weekly-${r.week}`, main });
 }
