@@ -24,3 +24,10 @@
    - `PRIVATE_PORTFOLIO_JSON`: 별도 보관한 `portfolio-private.json` 전체 JSON 문자열
 4. 저장 후 재배포하면 `https://<프로젝트명>.pages.dev` 와 `/admin.html` 이 바로 동작합니다.
 5. 나중에 `vanquishlog.com`을 구매하면 **Custom domains** 에서 도메인만 연결하면 됩니다.
+
+## 방문자 참여 기능 (투표 · 댓글 · AI 대결 · 새 글 알림)
+
+- **데이터베이스**: Cloudflare D1 데이터베이스를 만들고 Pages 프로젝트 **Settings → Bindings** 에 변수 이름 `DB` 로 연결한 뒤 다시 배포합니다. 표는 첫 접속 때 자동으로 만들어집니다. 연결 전에는 참여 화면에 준비 중으로 표시됩니다.
+- **댓글 승인**: `/admin-comments.html` 에서 공개를 누른 댓글만 보입니다.
+- **RSS**: `/feed.xml`
+- **텔레그램 알림**: GitHub 저장소 Actions secrets 에 `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`(예: `@채널이름`)를 넣고, `data/community.json` 의 `telegramChannel` 에 `@` 없는 채널 이름을 적습니다.
