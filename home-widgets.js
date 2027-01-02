@@ -1,6 +1,6 @@
 (function(){
   function load(force){
-    var marker=document.getElementById("home-picks-summary");
+    var marker=document.getElementById("home-picks-outcome");
     if(!force&&marker&&marker.__vqHwLoaded)return;
     if(marker)marker.__vqHwLoaded=true;
 
@@ -23,9 +23,9 @@
   function saveCache(){
     try{
       var data={};
-      ['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){
+      ['home-picks-outcome','home-picks-score'].forEach(function(id){
         var el=document.getElementById(id);
-        if(el&&el.innerHTML.indexOf('불러오는 중')<0&&el.innerHTML.indexOf('불러오지 못했어요')<0&&el.innerHTML.indexOf('집계 전')<0)data[id]=el.innerHTML;
+        if(el&&el.innerHTML.indexOf('불러오는 중')<0&&el.innerHTML.indexOf('불러오지 못했어요')<0&&el.innerHTML.indexOf('집계 전')<0&&el.innerHTML.indexOf('확인 전')<0&&el.innerHTML.indexOf('확인 중')<0)data[id]=el.innerHTML;
       });
       if(Object.keys(data).length)sessionStorage.setItem('vq-home-widgets',JSON.stringify(data));
     }catch(e){}
@@ -37,20 +37,20 @@
     if(b)b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();window.VQ_LOAD_HOME_WIDGETS(true);});
   }
 
-  var picksEl=document.getElementById('home-picks-summary');
-  var aiEl=document.getElementById('home-ai-balance');
+  var outcomeEl=document.getElementById('home-picks-outcome');
   var scoreEl=document.getElementById('home-picks-score');
-  if(!picksEl&&!aiEl&&!scoreEl)return;
+  if(!outcomeEl&&!scoreEl)return;
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function won(n){return Number(n||0).toLocaleString('ko-KR')+'원';}
-  function signed(n){n=Number(n||0);return (n>=0?'+':'')+won(n);}
   function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
-  function stateOf(it){
-    var entry=nums(it.entryRange),target=nums(it.targetRange),cur=livePrice(it)||it.entryRefPrice;
-    if(entry.length<2||!cur)return '대기';
-    if(cur>=entry[0]&&cur<=entry[1])return '진입';
-    if(target.length>=2&&cur>=target[0]*0.97)return '목표 근접';
-    return '대기';
+  // 추천일 다음 거래일부터 고가·저가로 판정. 같은 날 둘 다 닿으면 손절로 본다.
+  function outcomeOf(it,bars){
+    if(!bars)return null;
+    var target=nums(it.targetRange)[0],stop=nums(it.stopRef)[0];
+    for(var i=0;i<bars.length;i++){
+      if(stop&&bars[i].low<=stop)return {kind:'손절',date:bars[i].date};
+      if(target&&bars[i].high>=target)return {kind:'목표 도달',date:bars[i].date};
+    }
+    return {kind:'진행 중'};
   }
   // 저장된 현재가는 추천 시점 값이라, 실시간 시세가 있을 때만 등락을 계산한다.
   function livePrice(it){
@@ -87,27 +87,24 @@
     })).then(function(all){
       var byDate={};
       dates.forEach(function(d,i){byDate[d]=all[i];});
-      var today=byDate[latest];
-      var dateEl=document.getElementById('hero-picks-date');
-      if(dateEl)dateEl.textContent=' ('+Number(latest.slice(5,7))+'/'+Number(latest.slice(8,10))+')';
-      function renderPicks(){
-      if(picksEl&&today){
-        var items=today.items||[];
-        var kr=items.filter(function(x){return x.market==='KR';}).length;
-        var us=items.filter(function(x){return x.market==='US';}).length;
-        var counts={'대기':0,'진입':0,'목표 근접':0};
-        items.forEach(function(it){counts[stateOf(it)]++;});
-        var horizons=['단기','스윙','장기'].map(function(h){
-          return h+' '+items.filter(function(x){return x.horizon===h;}).length;
-        }).join(' · ');
-        picksEl.innerHTML='<div class="hw-big">'+items.length+'종목</div>'
-          +'<div class="hw-sub">'+esc(latest)+' 기록 · 국내 '+kr+' · 해외 '+us+'</div>'
-          +'<div class="hw-sub">'+esc(horizons)+'</div>'
-          +'<div class="hw-badges"><span class="dp-badge dp-badge-wait">대기 '+counts['대기']+'</span>'
-          +'<span class="dp-badge dp-badge-enter">진입 '+counts['진입']+'</span>'
-          +'<span class="dp-badge dp-badge-target">목표 근접 '+counts['목표 근접']+'</span></div>';
+      var recent=dates.slice(-20); // 결과 판정은 최근 20회 추천까지만 조회
+      function renderOutcome(){
+        if(!outcomeEl)return;
+        var c={'목표 도달':0,'손절':0,'진행 중':0},unknown=0;
+        recent.forEach(function(d){((byDate[d]||{}).items||[]).forEach(function(it){if(it.outcome)c[it.outcome.kind]++;else unknown++;});});
+        var decided=c['목표 도달']+c['손절'],known=decided+c['진행 중'];
+        if(!known){outcomeEl.innerHTML='<div class="hw-big">확인 전</div><div class="hw-sub">가격 기록을 아직 받지 못했어요. 잠시 후 다시 확인해 주세요.</div>';return;}
+        outcomeEl.innerHTML='<div class="hw-big">'+(decided?'성공률 '+Math.round(c['목표 도달']/decided*100)+'%':'결과 대기 중')+'</div>'
+          +'<div class="hw-badges"><span class="dp-badge dp-badge-target">목표 도달 '+c['목표 도달']+'</span><span class="dp-badge dp-badge-warn">손절 '+c['손절']+'</span><span class="dp-badge dp-badge-wait">진행 중 '+c['진행 중']+'</span></div>'
+          +'<div class="hw-sub">'+(decided?'결과가 나온 '+decided+'종목 기준':'아직 목표나 손절에 닿은 종목이 없어요')+' · 최근 추천 '+esc(latest)+(unknown?' · 확인 못 한 종목 '+unknown:'')+'</div>';
       }
-      }
+      Promise.all(recent.map(function(d){
+        var items=(byDate[d]||{}).items||[];if(!items.length)return null;
+        function list(m){return encodeURIComponent(items.filter(function(x){return x.market===m;}).map(function(x){return x.ticker;}).join(','));}
+        return fetchJson('/api/pick-outcomes?date='+d+'&kr='+list('KR')+'&us='+list('US'),0).then(function(r){
+          items.forEach(function(it){it.outcome=outcomeOf(it,(r.bars||{})[it.ticker]);});
+        }).catch(function(){});
+      })).then(renderOutcome);
       function renderScore(done){
         if(!scoreEl)return;
         var pcts=[],wins=0,total=0;
@@ -130,32 +127,18 @@
           scoreEl.innerHTML='<div class="hw-sub">아직 성적 기록이 없어요.</div>';
         }
       }
-      renderPicks();renderScore(false);
+      renderScore(false);
       var allItems=[];
       dates.forEach(function(d){allItems=allItems.concat((byDate[d]||{}).items||[]);});
       return fetchQuotes(allItems).then(function(quotes){
         allItems.forEach(function(it){var q=quotes[it.ticker];if(q&&q.price>0)it.livePrice=q.price;});
-        renderPicks();renderScore(true);
+        renderScore(true);
       });
     });
   }).catch(function(){
-    fail(picksEl,'추천 요약을 불러오지 못했어요.');
+    fail(outcomeEl,'추천 결과를 불러오지 못했어요.');
     fail(scoreEl,'성적표를 불러오지 못했어요.');
   });
-  if(aiEl){
-    fetchJson('data/ai-paper.json').then(function(paper){
-      var st=paper.state||{},cfg=paper.config||{};
-      var evalKrw=Number(st.evalKrw||cfg.totalBudgetKrw||500000);
-      var delta=Number(st.simTotalDeltaKrw!=null?st.simTotalDeltaKrw:(evalKrw-Number(cfg.totalBudgetKrw||500000)));
-      var pct=Number(st.simTotalDeltaPct!=null?st.simTotalDeltaPct:0);
-      aiEl.innerHTML='<div class="hw-big">'+won(evalKrw)+'</div>'
-        +'<div class="hw-sub">누적 <span class="'+(delta>=0?'hw-up':'hw-down')+'">'+signed(delta)+' ('+(pct>=0?'+':'')+pct.toFixed(2)+'%)</span></div>'
-        +'<div class="hw-sub">현금 '+won(st.cashKrw)+' · '+esc(st.status||'가상 운용 중')+'</div>';
-    }).catch(function(){
-      fail(aiEl,'잔고를 불러오지 못했어요.');
-    });
-  }
-
   var saveTries=0;
   var saveTimer=setInterval(function(){
     saveCache();

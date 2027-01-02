@@ -8,8 +8,8 @@
   <meta property="og:description" content="국내주식 15종목 비중(%), 일별 등락 달력, 실시간 환율 및 주요 증시 뉴스." />
   <meta property="og:type" content="website" />
   <script>window.__dpIndexPromise=fetch('/data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();});window.__dpIndexPromise.catch(function(){});</script>
-  <script async src="/daily-picks.js?v=10-20270102"></script>
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <script async src="/daily-picks.js?v=11-20270102"></script>
+  <link rel="stylesheet" href="styles.css?v=41" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -24,6 +24,7 @@
           <a href="index.html">홈</a>
           <a href="invest.html#picks">추천주식</a>
           <a class="active" href="invest.html">투자</a>
+          <a href="tools.html">계산기</a>
           <a href="projects.html">프로젝트</a>
           <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
@@ -66,6 +67,7 @@
       <button class="filter-btn" type="button" data-ai-scope="kr">국내주식</button>
     </div>
 
+    <div id="ai-compare" class="hidden" data-ai-compare="invest" style="margin-bottom:16px;"></div>
     <div id="ai-paper-mount" class="hidden" style="margin-bottom:16px;"></div>
 
     <div id="itab-kr">
@@ -326,7 +328,7 @@
           var tries=0;
           var iv=setInterval(function(){tries++;if(ensure()||tries>40)clearInterval(iv);},150);
           if(!document.querySelector('script[src*="daily-picks.js"]')){
-            var sc=document.createElement('script');sc.async=true;sc.src='/daily-picks.js?v=10-20270102';document.head.appendChild(sc);
+            var sc=document.createElement('script');sc.async=true;sc.src='/daily-picks.js?v=11-20270102';document.head.appendChild(sc);
           }
         }
         setTimeout(function(){
@@ -350,7 +352,7 @@
   </footer>
   <script defer src="chart-modal.js"></script>
   <script defer src="ai-paper.js?v=10"></script>
-  <script defer src="app.js?v=33"></script>
-  <script defer src="music-player.js?v=17"></script>
+  <script defer src="app.js?v=34"></script>
+  <script defer src="music-player.js?v=19"></script>
 </body>
 </html>

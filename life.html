@@ -7,7 +7,7 @@
   <meta property="og:title" content="라이프 — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="인바디 추이와 볼락 출조 기록을 차곡차곡 남기는 라이프 아카이브." />
   <meta property="og:type" content="website" />
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <link rel="stylesheet" href="styles.css?v=41" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -22,6 +22,7 @@
           <a href="index.html">홈</a>
           <a href="invest.html#picks">추천주식</a>
           <a href="invest.html">투자</a>
+          <a href="tools.html">계산기</a>
           <a href="projects.html">프로젝트</a>
           <a class="active" href="life.html">라이프</a>
           <a href="journal.html">기록</a>
@@ -112,18 +113,11 @@
     <div class="section-head">
       <h2>아침 루틴 영상 · 하루를 여는 30분</h2>
     </div>
-    <section class="card" style="margin-bottom:18px;">
-      <div class="badges">
-        <span class="badge live">운영 중</span>
-        <span class="badge">아침 습관 · AI 영상 제작 기록</span>
-      </div>
-      <div class="item-title">[공용 LV.1] 월요일 상체·거북목 30분</div>
-      <p class="item-desc">아침 30분, 몸을 깨우는 루틴을 영상으로 담는 채널 '하루를 여는 30분'의 첫 번째 편이에요.</p>
-      <div class="proj-link-row" style="display:flex;gap:14px;flex-wrap:wrap;">
-        <a class="proj-link" href="https://youtu.be/9IH9Do-O4D4" target="_blank" rel="noopener">첫 영상 보기 ↗</a>
-        <a class="proj-link" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener">채널 바로가기 ↗</a>
-      </div>
+    <p style="color:var(--ink-dim);font-size:0.92rem;margin:-4px 0 12px;">아침 30분 루틴을 AI와 함께 영상으로 만들어 올려요.</p>
+    <section class="media-grid" id="life-videos">
+      <a class="media-card" href="https://youtu.be/9lH9Do-O4D4" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/9lH9Do-O4D4/hqdefault.jpg" alt="" loading="lazy" /><strong>초보자도 서서 따라 하는 상체·거북목 30분</strong><small>2026-12-30</small></a>
     </section>
+    <p style="margin:12px 0 22px;"><a class="proj-link" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener">채널 전체 보기 ↗</a></p>
 
     <div class="section-head">
       <h2>볼락 출조 일지</h2>
@@ -162,6 +156,17 @@
       });
     })();
   </script>
-  <script src="music-player.js?v=17"></script>
+  <script>
+    (function () {
+      const box = document.getElementById("life-videos");
+      if (!box) return;
+      const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      fetch("/api/videos").then((r) => r.json()).then((d) => {
+        if (!d.items || !d.items.length) return;
+        box.innerHTML = d.items.slice(0, 6).map((v) => `<a class="media-card" href="https://youtu.be/${esc(v.id)}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" /><strong>${esc(v.title)}</strong><small>${esc(v.date)}</small></a>`).join("");
+      }).catch(() => {});
+    })();
+  </script>
+  <script src="music-player.js?v=19"></script>
 </body>
 </html>

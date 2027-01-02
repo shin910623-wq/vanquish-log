@@ -9,7 +9,7 @@
   <meta property="og:type" content="website" />
   <link rel="preload" as="image" href="hero-banner-mobile.webp" media="(max-width: 640px)" fetchpriority="high" />
   <link rel="preload" as="image" href="hero-banner.webp" media="(min-width: 641px)" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=40" />
+  <link rel="stylesheet" href="styles.css?v=41" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -24,6 +24,7 @@
           <a class="active" href="index.html">홈</a>
           <a href="invest.html#picks">추천주식</a>
           <a href="invest.html">투자</a>
+          <a href="tools.html">계산기</a>
           <a href="projects.html">프로젝트</a>
           <a href="life.html">라이프</a>
           <a href="journal.html">기록</a>
@@ -40,54 +41,43 @@
       <div class="wrap hero-grid">
         <div class="hero-left"><div class="hero-eyebrow">VANQUISH LOG · PERSONAL OPERATING ARCHIVE</div>
           <h1>신창민과 AI가 함께하는<br>미래 준비</h1>
-          <p class="hero-lead">자동화, 자산 관리, 일상의 기록을 한곳에 모아요.<br>잘된 결과뿐 아니라 실패와 고친 과정까지 솔직하게 남깁니다.</p>
+          <p class="hero-lead">AI와 함께 만들고, 결과까지 공개하는 기록이에요.<br>잘된 것도 실패한 것도 그대로 남깁니다.</p>
           <div class="hero-cta">
-            <a class="btn primary" href="invest.html#picks">최근 추천주식<span id="hero-picks-date"></span></a>
-            <a class="btn" href="projects.html">프로젝트 보기</a>
-            <a class="btn" href="invest.html">투자 보기</a>
-            <a class="btn" href="invest.html#ai">가상투자 보기</a>
+            <a class="btn primary" id="weekly-cta" href="journal.html">이번 주 기록 보기</a>
+            <a class="hero-sub-link" href="#ai-lab">AI 50만 원 실험 보기 ↓</a>
           </div>
-          <div class="basis-badge" id="basis-badge">국내 기준일 · 미국 기준일 · 다음 개장일 확인 중</div>
-          <div class="holiday-banner hidden" id="holiday-banner" role="status"></div>
         </div>
 
-        <aside class="hero-summary" aria-label="핵심 요약">
-          <div class="hs-head">
-            <strong>지금까지의 기록</strong>
-            <span class="badge done" id="hs-updated">기준일 확인 중</span>
-          </div>
-          <div class="hs-stats" id="hero-stats">
-            <a class="hs-stat" href="projects.html"><span class="v">6</span><span class="k">프로젝트</span></a>
-            <a class="hs-stat" href="journal.html"><span class="v">6</span><span class="k">기록</span></a>
-            <a class="hs-stat" href="invest.html"><span class="v">15종목</span><span class="k">국내주식</span></a><a class="hs-stat" href="invest.html#ai"><span class="v">50만원</span><span class="k">AI 가상검증</span></a>
-          </div>
-          <div class="hs-focus-title">지금 집중 중 · 다음 단계</div>
-          <div class="hs-focus-list" id="hero-focus">
-            <a class="hs-focus-item" href="project.html?slug=auto-trader">
-              <div style="min-width:0;"><span class="hs-focus-name">한투·토스 자동매매 뼈대</span><span class="hs-focus-next">모의투자 API 응답 테스트하고 체결 기록 모아 보기</span></div>
-              <span class="badge done">진행 중</span>
-            </a>
-            <a class="hs-focus-item" href="project.html?slug=invest-dashboard">
-              <div style="min-width:0;"><span class="hs-focus-name">신창민 × AI 투자 대시보드</span><span class="hs-focus-next">평일 오후 4시 종가 자동 갱신 지켜보기</span></div>
-              <span class="badge done">진행 중</span>
-            </a>
-          </div>
+        <aside class="hero-summary" aria-label="이번 주 요약">
+          <div class="hs-head"><strong id="weekly-title">이번 주</strong><span class="badge done" id="weekly-range"></span></div>
+          <dl class="weekly-list">
+            <div><dt>한 일</dt><dd id="weekly-did">불러오는 중…</dd></div>
+            <div><dt>결과</dt><dd id="weekly-result">불러오는 중…</dd></div>
+            <div><dt>배운 점</dt><dd id="weekly-learned">불러오는 중…</dd></div>
+          </dl>
         </aside>
       </div>
     </section>
 
-    <section class="band"><div class="wrap">
-      <div class="band-head"><div><h2>오늘 한눈에</h2><p>추천주식과 AI 가상투자를 홈에서 바로 확인해요.</p></div><a class="band-more" href="invest.html">투자 전체 →</a></div>
-      <div class="hw-grid">
-        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">최근 추천 요약</span><div id="home-picks-summary"><div class="hw-big">15종목</div><div class="hw-sub">2026-12-30 기록 · 국내 12 · 해외 3</div><div class="hw-sub">단기 5 · 스윙 5 · 장기 5</div><div class="hw-badges"><span class="dp-badge dp-badge-wait">대기 0</span><span class="dp-badge dp-badge-enter">진입 15</span><span class="dp-badge dp-badge-target">목표 근접 0</span></div></div></a>
-        <a class="card hw-card" href="invest.html#ai"><span class="hw-title">AI 가상투자 잔고</span><div id="home-ai-balance"><div class="hw-big">502,574원</div><div class="hw-sub">누적 <span class="hw-up">+2,574원 (+0.51%)</span></div><div class="hw-sub">현금 370,428원 · 자동 가상 검증 운용 중</div><div class="hw-sub">2026-12-31 16:05 기준</div></div></a>
-        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-big">집계 전</div><div class="hw-sub">시세 확인 중이에요.</div></div></a>
-      </div>
-<script>(function(){try{var d=JSON.parse(sessionStorage.getItem('vq-home-widgets')||'null');if(d){Object.keys(d).forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=d[id];});}}catch(e){}setTimeout(function(){['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){var el=document.getElementById(id);if(el&&el.textContent.indexOf('불러오는 중')>=0){el.innerHTML='<div class="hw-sub">불러오지 못했어요.</div><span role="button" tabindex="0" style="display:inline-block;margin-top:6px;text-decoration:underline;cursor:pointer;" onclick="event.preventDefault();location.reload()">다시 시도</span>';}});},9000);})();</script>
+    <!-- AI LAB -->
+    <section class="band" id="ai-lab"><div class="wrap">
+      <div class="band-head"><div><h2>AI 50만 원 실험</h2><p>가상 계좌를 AI 규칙대로 굴리고, 수익도 손실도 그대로 공개해요.</p></div><a class="band-more" href="invest.html#ai">매매 기록 전체 →</a></div>
+      <div data-ai-compare="home"></div>
     </div></section>
-    <section class="band band-alt"><div class="wrap"><div class="band-head"><div><h2>통합 타임라인</h2><p>프로젝트, 기록, 투자 변경이 날짜순으로 쌓입니다.</p></div><a class="band-more" href="journal.html">기록 전체 →</a></div><div id="home-timeline" class="vq-timeline"></div></div></section>
+
+    <!-- PICKS -->
+    <section class="band band-alt"><div class="wrap">
+      <div class="band-head"><div><h2>추천주, 그 뒤 결과</h2><p>추천만 쌓지 않고 목표 도달과 손절까지 세어 봐요. 투자 권유는 아니에요.</p></div><a class="band-more" href="invest.html#picks">추천 기록 전체 →</a></div>
+      <div class="hw-grid hw-grid-2">
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천 결과</span><div id="home-picks-outcome"><div class="hw-sub">결과 확인 중이에요.</div></div></a>
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">평균 가상 등락</span><div id="home-picks-score"><div class="hw-big">집계 전</div><div class="hw-sub">시세 확인 중이에요.</div></div></a>
+      </div>
+      <div class="basis-badge" id="basis-badge">국내 기준일 · 미국 기준일 · 다음 개장일 확인 중</div>
+      <div class="holiday-banner hidden" id="holiday-banner" role="status"></div>
+    </div></section>
+    <section class="band"><div class="wrap"><div class="band-head"><div><h2>통합 타임라인</h2><p>프로젝트, 기록, 투자 변경이 날짜순으로 쌓입니다.</p></div><a class="band-more" href="journal.html">기록 전체 →</a></div><div id="home-timeline" class="vq-timeline"></div></div></section>
     <!-- 2. PROJECTS (cards ONLY here) -->
-    <section class="band">
+    <section class="band band-alt">
       <div class="wrap">
         <div class="band-head">
           <div>
@@ -105,7 +95,7 @@
     </section>
 
     <!-- 6. CONTACT -->
-    <section class="band band-alt">
+    <section class="band">
       <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;">
         <div style="flex:1 1 280px;">
           <h2 style="margin:0 0 8px;font-size:1.45rem;">언제든 편하게 말 걸어 주세요!</h2>
@@ -128,8 +118,8 @@
       <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="invest.html#picks">추천주식</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a><a class="foot-yt" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener" aria-label="유튜브 하루를 여는 30분"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/></svg></a></div>
     </div>
   </footer>
-  <script async src="home-widgets.js?v=6-20270102"></script>
-  <script src="app.js?v=33"></script>
-  <script src="music-player.js?v=18-20261231"></script>
+  <script async src="home-widgets.js?v=7-20270102"></script>
+  <script src="app.js?v=34"></script>
+  <script src="music-player.js?v=19"></script>
 </body>
 </html>
