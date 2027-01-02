@@ -787,13 +787,13 @@
     }
     if (url.origin !== window.location.origin) return null;
     const base = url.pathname.split("/").pop() || "";
-    if (!ALLOWED_PAGES.has(base)) return null;
+    if (!ALLOWED_PAGES.has(base) && !/^weekly(-\d+)?\.html$/.test(base)) return null;
     return url;
   }
 
   function updateHeaderActive(targetPath) {
     const base = (targetPath.split("/").pop() || "index.html");
-    const activeTarget = (base === "project.html" ? "projects.html" : base === "journal-detail.html" ? "journal.html" : base === "tools.html" ? "invest.html" : base);
+    const activeTarget = (base === "project.html" ? "projects.html" : (base === "journal-detail.html" || base.startsWith("weekly")) ? "journal.html" : base === "tools.html" ? "invest.html" : base);
     document.querySelectorAll("header .menu a").forEach((a) => {
       const h = (a.getAttribute("href") || "").split("#")[0];
       a.classList.toggle("active", h === activeTarget);

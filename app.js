@@ -219,7 +219,7 @@
     }
     if (jourEl) {
       jourEl.innerHTML = state.journal.entries.slice(0, 5).map((e) => `
-        <a class="ed-row" href="journal-detail.html?id=${encodeURIComponent(e.id)}">
+        <a class="ed-row" href="${esc(journalHref(e))}">
           <div class="ed-date">${esc(e.date)}</div>
           <div>
             <div class="ed-title">${esc(e.title)}</div>
@@ -233,7 +233,7 @@
     const tlEl = document.getElementById("home-timeline");
     if (tlEl) {
       const items = [
-        ...(state.journal.entries||[]).map(e=>({date:e.date,kind:e.category,title:e.title,desc:e.summary,href:`journal-detail.html?id=${encodeURIComponent(e.id)}`})),
+        ...(state.journal.entries||[]).map(e=>({date:e.date,kind:e.category,title:e.title,desc:e.summary,href:esc(journalHref(e))})),
         ...(state.history.snapshots||[]).map(x=>({date:x.date,kind:"투자 변경",title:x.headline,desc:(x.changes||[])[0]||"",href:"invest.html#changelog"})),
         ...(state.projects||[]).map(p=>({date:p.updated||"",kind:"프로젝트",title:p.name,desc:p.next||p.summary||"",href:`project.html?slug=${encodeURIComponent(p.slug)}`}))
       ].filter(x=>x.date).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,6);
@@ -427,6 +427,9 @@
     document.querySelectorAll("[data-proj-filter]").forEach((btn) => btn.classList.toggle("active", btn.getAttribute("data-proj-filter") === state.projFilter));
   }
 
+  // 주간 리포트처럼 자기 페이지가 있는 기록은 그쪽으로 보낸다.
+  function journalHref(e) { return e.href || `journal-detail.html?id=${encodeURIComponent(e.id)}`; }
+
   function renderJournal() {
     const el = document.getElementById("journal-list");
     if (!el) return;
@@ -443,7 +446,7 @@
     });
     if (countEl) countEl.textContent = `${list.length}건 표시 (전체 ${(state.journal.entries || []).length}건)`;
     el.innerHTML = list.map((e) => `
-      <a class="tl-item" href="journal-detail.html?id=${encodeURIComponent(e.id)}" style="display:block;text-decoration:none;color:inherit">
+      <a class="tl-item" href="${esc(journalHref(e))}" style="display:block;text-decoration:none;color:inherit">
         <div class="badges"><span class="badge">${esc(e.date)}</span><span class="badge">${esc(e.category)}</span></div>
         <div class="item-title">${esc(e.title)}</div>
         <p class="item-desc">${esc(e.summary)}</p>

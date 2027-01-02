@@ -1,0 +1,190 @@
+{
+  "schemaVersion": "1.1",
+  "updatedAt": "2026-12-31T16:05:48+09:00",
+  "mode": "PAPER_SIMULATION_AUTO",
+  "publicNotice": "50만 원 가상 검증 계좌 기록을 그대로 공개해요. 수익도 손실도 빼지 않고 적습니다. 실제 주문은 실행되지 않아요.",
+  "config": {
+    "totalBudgetKrw": 500000,
+    "targetWeights": {
+      "krPct": 70,
+      "btcPct": 30
+    },
+    "allocationsKrw": {
+      "kr": 350000,
+      "btc": 150000
+    },
+    "coinAsset": "비트코인 (BTC) · 현물 분할 매수만",
+    "lossLimits": {
+      "dailyStopPct": -2,
+      "dailyStopKrw": -10000,
+      "totalStopPct": -10,
+      "totalStopKrw": -50000
+    },
+    "approvalMode": "자동 가상 실행 (일일 -2% · 전체 -10% 자동 정지)",
+    "strategy": "정기 분할 매수 기본 + 급락 조건 매수 소액 보조 (레버리지 없음)",
+    "ruleVersion": "v1.0-paper-auto",
+    "assumptions": {
+      "krFeePct": 0.015,
+      "btcFeePct": 0.05,
+      "slippagePct": 0.05
+    },
+    "pendingDecisions": [
+      "실전 전환 전 사용할 증권사·거래소 확정",
+      "정기 매수 주기·1회 주문 금액 확정 (초안: 주 1회 분할)",
+      "급락 조건의 구체적 하락률·횟수 기준",
+      "검증 기간과 실전 소액 전환 조건"
+    ],
+    "exitRules": {
+      "btc": {
+        "firstTakeProfitPct": 7,
+        "firstTakeProfitAction": "절반 익절",
+        "trailingStopFromHighPct": -3,
+        "trailingStopAction": "잔여 전량 익절",
+        "note": "합의(d242afc) · 재진입 규칙은 추후 확정"
+      },
+      "kr": {
+        "firstTakeProfitPct": 12,
+        "firstTakeProfitAction": "절반 익절",
+        "note": "합의(d242afc) · 대표 지수 ETF 분할 보유 기본"
+      },
+      "principles": "현물만 · 레버리지 금지 · 거래비용(수수료+슬리피지) 반영 · 손익비 2.0:1 이상 · 일일 -2% · 전체 -10% 자동 정지"
+    }
+  },
+  "state": {
+    "status": "자동 가상 검증 운용 중",
+    "halted": false,
+    "haltReason": null,
+    "investedKrw": 129470,
+    "cashKrw": 370428,
+    "krInvestedKrw": 79520,
+    "krCashKrw": 270428,
+    "btcInvestedKrw": 49950,
+    "btcCashKrw": 100000,
+    "evalKrw": 502574,
+    "simDailyDeltaKrw": 2218,
+    "simDailyDeltaPct": 0.44,
+    "simTotalDeltaKrw": 2574,
+    "simTotalDeltaPct": 0.51,
+    "duplicateBlockedCount": 0
+  },
+  "deposits": [
+    {
+      "date": "2026-12-30",
+      "type": "입금",
+      "amountKrw": 500000,
+      "note": "가상 검증 시작 원금 (국내 35만 · BTC 15만 배정)"
+    }
+  ],
+  "equityCurve": [
+    {
+      "ts": "2026-12-30T09:00:00+09:00",
+      "label": "시작",
+      "evalKrw": 500000,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-30T09:11:02+09:00",
+      "label": "1차 체결",
+      "evalKrw": 499898,
+      "realizedKrw": -102
+    },
+    {
+      "ts": "2026-12-30T16:18:00+09:00",
+      "label": "12/30 종가",
+      "evalKrw": 500356,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-31T13:07:49+09:00",
+      "label": "12/31 재평가",
+      "evalKrw": 502994,
+      "realizedKrw": 0
+    },
+    {
+      "ts": "2026-12-31T16:05:48+09:00",
+      "label": "12/31 16시",
+      "evalKrw": 502574,
+      "realizedKrw": 0
+    }
+  ],
+  "closedPositions": [],
+  "notes": [
+    {
+      "date": "2026.12.30",
+      "title": "50만 원 가상 검증 시작 — BTC 5만 원 · KODEX 200 1주 1차 진입, 비용 102원 차감",
+      "body": "레버리지 없이 현물 분할 매수로만 검증을 시작했어요. 공포·탐욕 지수가 12(극단적 공포)이고 김치 프리미엄이 +0.89%로 정상 범위 안이라 BTC 5만 원(0.00076757 BTC)을 65,075,522원에 가상 체결했고, 국내주식 예산에서는 지수 ETF인 KODEX 200(069500) 1주를 79,560원에 담았어요. 수수료와 슬리피지 합계 102원을 먼저 빼서 시작 자산은 499,898원입니다."
+    }
+  ],
+  "signals": [
+    {
+      "id": "SIG-20261230-01",
+      "ts": "2026-12-30T09:11:02+09:00",
+      "market": "코인 (가상)",
+      "marketKey": "btc",
+      "asset": "KRW-BTC",
+      "action": "1차 정기 분할 매수 (0.00076757 BTC)",
+      "ruleVersion": "v1.0-paper-auto",
+      "reason": "BTC 예산 15만 원 중 1차 5만 원(1/3) 자동 가상 분할 매수예요. 공포·탐욕 12(극단적 공포), 김치 프리미엄 정상 범위(+0.89%)로 기준 통과.",
+      "dataBasis": "Upbit 65,043,000원 (+0.29%) · 09:11 KST 실시간",
+      "suggestedPriceKrw": 65043000,
+      "amountKrw": 49950,
+      "estFeeKrw": 25,
+      "estSlippageKrw": 25,
+      "approvalStatus": "자동 승인 (사용자 위임)",
+      "fillStatus": "가상 체결 완료",
+      "fillPriceKrw": 65075522,
+      "error": null
+    },
+    {
+      "id": "SIG-20261230-02",
+      "ts": "2026-12-30T09:11:02+09:00",
+      "market": "국내주식 (가상)",
+      "marketKey": "kr",
+      "asset": "KODEX 200 (069500)",
+      "action": "1차 정기 분할 매수 (1주)",
+      "ruleVersion": "v1.0-paper-auto",
+      "reason": "국내주식 예산 35만 원 안에서 대표 지수 ETF(KODEX 200) 1주 자동 가상 분할 매수예요. 당일 -1.97% 조정 구간 분할 진입.",
+      "dataBasis": "네이버 증권 069500 79,520원 (-1.97%) · 09:11 KST 실시간",
+      "suggestedPriceKrw": 79520,
+      "amountKrw": 79520,
+      "estFeeKrw": 12,
+      "estSlippageKrw": 40,
+      "approvalStatus": "자동 승인 (사용자 위임)",
+      "fillStatus": "가상 체결 완료",
+      "fillPriceKrw": 79560,
+      "error": null
+    }
+  ],
+  "incidents": [
+    {
+      "ts": "2026-12-31T16:05:48+09:00",
+      "level": "info",
+      "source": "휴장일 재평가",
+      "message": "12/31은 KRX 연말 휴장일(넥스트레이드 포함)이라 국내 정규장 거래가 없어 KODEX 200은 12/30 정규장 종가 79,720원을 유지했습니다. 업비트 KRW-BTC 현재가 68,301,000원(16:05 KST, 당일 고가 69,377,000원, 전일 종가 67,248,000원 대비 +1.57%) 기준 가상 평가액 502,574원으로 재평가(전일 대비 +2,218원 / +0.44%, 시작 대비 +2,574원 / +0.51%). BTC 가상 체결가 65,075,522원 대비 +4.96%로 1차 익절(+7%, 69,630,809원)·고점 대비 -3% 트레일링(67,295,690원) 조건은 아직 미도달. 일일 -2%·전체 -10% 정지선 미도달(halted=false)."
+    },
+    {
+      "ts": "2026-12-31T13:07:49+09:00",
+      "level": "info",
+      "source": "매도 규칙 반영·재평가",
+      "message": "2026-12-31 합의 매도·익절 규칙(config.exitRules) 반영: BTC +7% 1차 절반 익절·고점 대비 -3% 잔여 전량 익절, 국내 +12% 절반 익절. KRX 휴장이라 KODEX 200은 12/30 종가 79,720원 유지. 업비트 KRW-BTC 현재가 68,849,000원(당일 고가 69,377,000원, 전일 종가 67,248,000원 대비 +2.38%) 기준 가상 평가액 502,994원으로 재평가(전일 대비 +2,638원 / +0.53%, 시작 대비 +2,994원 / +0.60%). BTC 가상 체결가 65,075,522원 대비 +5.80%로 1차 익절(+7%)·고점 대비 -3% 트레일링 조건은 아직 미도달. 일일 -2%·전체 -10% 정지선 미도달."
+    },
+    {
+      "ts": "2026-12-30T16:18:00+09:00",
+      "level": "info",
+      "source": "종가 재평가",
+      "message": "12/30 정규장 종가 반영: KODEX 200 79,720원(-1.72%) · 업비트 KRW-BTC 65,412,000원 기준 가상 평가액 500,356원으로 재평가(변동 +356원). 일일 -2%·전체 -10% 정지선 미도달."
+    },
+    {
+      "ts": "2026-12-30T09:11:02+09:00",
+      "level": "info",
+      "source": "자동 모드 전환",
+      "message": "사용자 지시로 자동 가상 검증 모드 전환 — 1차 분할 매수 2건(KRW-BTC 5만 원 · KODEX 200 1주) 즉시 가상 체결 반영(비용 102원 차감)."
+    },
+    {
+      "ts": "2026-12-30T08:49:00+09:00",
+      "level": "info",
+      "source": "해외 BTC 시세",
+      "message": "Binance API가 Cloudflare 구간에서 HTTP 451로 차단되어 Coinbase(BTC-USD) 주 경로 + Kraken(XBTUSD) 보조 경로로 전환했어요."
+    }
+  ]
+}

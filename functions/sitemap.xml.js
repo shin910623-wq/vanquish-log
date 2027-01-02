@@ -1,5 +1,5 @@
 // 검색 엔진용 사이트맵. 기록과 프로젝트는 data/*.json 에서 읽어 새 글이 자동으로 들어갑니다.
-const PAGES = ["/", "/invest", "/projects", "/journal", "/play", "/life", "/metals", "/tools"];
+const PAGES = ["/", "/invest", "/projects", "/journal", "/weekly", "/play", "/life", "/metals", "/tools"];
 
 const xml = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -24,7 +24,7 @@ export async function onRequestGet({ request, env }) {
     if (p.slug) urls.push({ loc: `/project?slug=${encodeURIComponent(p.slug)}`, lastmod: p.updated });
   }
   for (const e of journal?.entries || []) {
-    if (e.id) urls.push({ loc: `/journal-detail?id=${encodeURIComponent(e.id)}`, lastmod: e.date });
+    if (e.id) urls.push({ loc: e.href ? `/${e.href.replace(/\.html$/, "")}` : `/journal-detail?id=${encodeURIComponent(e.id)}`, lastmod: e.date });
   }
 
   const body = urls.map(({ loc, lastmod }) => {
