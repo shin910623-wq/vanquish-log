@@ -341,13 +341,6 @@ export function render() {
     // 홈 화면의 "이번 주" 카드
     if (existsSync(p("data/weekly.json"))) writeJson(p("data/weekly.json"), { from: last.from, to: last.to, did: last.comment.did, result: `가상 계좌 ${won(last.paper.evalKrw)}, 시작 대비 ${pct(last.paper.totalPct)}예요.`, learned: last.comment.learned, href: `weekly-${last.week}.html` });
   }
-  if (existsSync(p("sitemap.xml"))) {
-    let map = readFileSync(p("sitemap.xml"), "utf8");
-    for (const path of ["weekly", ...all.map((r) => `weekly-${r.week}`)]) {
-      if (!map.includes(`<loc>${SITE}/${path}</loc>`)) map = map.replace("</urlset>", () => `  <url><loc>${SITE}/${path}</loc></url>\n</urlset>`);
-    }
-    writeFileSync(p("sitemap.xml"), map);
-  }
   console.log(`페이지 ${all.length}개 회차 생성`);
 }
 
