@@ -25,7 +25,7 @@
       var data={};
       ['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){
         var el=document.getElementById(id);
-        if(el&&el.innerHTML.indexOf('불러오는 중')<0&&el.innerHTML.indexOf('불러오지 못했어요')<0)data[id]=el.innerHTML;
+        if(el&&el.innerHTML.indexOf('불러오는 중')<0&&el.innerHTML.indexOf('불러오지 못했어요')<0&&el.innerHTML.indexOf('집계 전')<0)data[id]=el.innerHTML;
       });
       if(Object.keys(data).length)sessionStorage.setItem('vq-home-widgets',JSON.stringify(data));
     }catch(e){}
@@ -46,15 +46,37 @@
   function signed(n){n=Number(n||0);return (n>=0?'+':'')+won(n);}
   function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
   function stateOf(it){
-    var entry=nums(it.entryRange),target=nums(it.targetRange),cur=it.currentPrice||it.entryRefPrice;
+    var entry=nums(it.entryRange),target=nums(it.targetRange),cur=livePrice(it)||it.entryRefPrice;
     if(entry.length<2||!cur)return '대기';
     if(cur>=entry[0]&&cur<=entry[1])return '진입';
     if(target.length>=2&&cur>=target[0]*0.97)return '목표 근접';
     return '대기';
   }
+  // 저장된 현재가는 추천 시점 값이라, 실시간 시세가 있을 때만 등락을 계산한다.
+  function livePrice(it){
+    if(it.livePrice)return it.livePrice;
+    return it.currentPrice&&it.currentPrice!==it.entryRefPrice?it.currentPrice:null;
+  }
   function pnlPct(it){
-    if(!it.entryRefPrice||!it.currentPrice)return null;
-    return (it.currentPrice/it.entryRefPrice-1)*100;
+    var cur=livePrice(it);
+    if(!it.entryRefPrice||!cur)return null;
+    return (cur/it.entryRefPrice-1)*100;
+  }
+  function fetchQuotes(items){
+    var kr=[],us=[],jobs=[],quotes={};
+    items.forEach(function(it){
+      var list=it.market==='US'?us:kr;
+      if(list.indexOf(it.ticker)<0)list.push(it.ticker);
+    });
+    function add(param,list,size){
+      for(var i=0;i<list.length;i+=size){
+        jobs.push(fetchJson('/api/quotes?'+param+'='+encodeURIComponent(list.slice(i,i+size).join(',')),0).then(function(r){
+          Object.assign(quotes,r.quotes||{});
+        }).catch(function(){}));
+      }
+    }
+    add('codes',kr,30);add('us',us,15);
+    return Promise.all(jobs).then(function(){return quotes;});
   }
   fetchJson('data/daily-picks/index.json').then(function(idx){
     var dates=idx.dates||[];
@@ -66,6 +88,9 @@
       var byDate={};
       dates.forEach(function(d,i){byDate[d]=all[i];});
       var today=byDate[latest];
+      var dateEl=document.getElementById('hero-picks-date');
+      if(dateEl)dateEl.textContent=' ('+Number(latest.slice(5,7))+'/'+Number(latest.slice(8,10))+')';
+      function renderPicks(){
       if(picksEl&&today){
         var items=today.items||[];
         var kr=items.filter(function(x){return x.market==='KR';}).length;
@@ -82,24 +107,36 @@
           +'<span class="dp-badge dp-badge-enter">진입 '+counts['진입']+'</span>'
           +'<span class="dp-badge dp-badge-target">목표 근접 '+counts['목표 근접']+'</span></div>';
       }
-      if(scoreEl){
+      }
+      function renderScore(done){
+        if(!scoreEl)return;
         var pcts=[],wins=0,total=0;
         dates.forEach(function(d){
-          var day=byDate[d];if(!day)return;
-          (day.items||[]).forEach(function(it){
+          ((byDate[d]||{}).items||[]).forEach(function(it){
+            total++;
             var p=pnlPct(it);if(p==null)return;
-            pcts.push(p);total++;if(p>0)wins++;
+            pcts.push(p);if(p>0)wins++;
           });
         });
-        if(total){
-          var avg=pcts.reduce(function(a,b){return a+b;},0)/total;
-          scoreEl.innerHTML='<div class="hw-big '+(avg>=0?'hw-up':'hw-down')+'">'+(avg>=0?'+':'')+avg.toFixed(2)+'%</div>'
-            +'<div class="hw-sub">기록 '+dates.length+'일 · 누적 '+total+'종목 평균 가상 등락</div>'
-            +'<div class="hw-sub">상승 '+wins+' / '+total+'종목 · 환율·수수료·세금 제외</div>';
+        if(pcts.length){
+          var avg=pcts.reduce(function(a,b){return a+b;},0)/pcts.length;
+          var cls=Math.abs(avg)<0.005?'':(avg>0?' hw-up':' hw-down');
+          scoreEl.innerHTML='<div class="hw-big'+cls+'">'+(avg>=0?'+':'')+avg.toFixed(2)+'%</div>'
+            +'<div class="hw-sub">기록 '+dates.length+'일 · 시세 확인 '+pcts.length+' / '+total+'종목 평균 가상 등락</div>'
+            +'<div class="hw-sub">상승 '+wins+'종목 · 환율·수수료·세금 제외</div>';
+        }else if(total){
+          scoreEl.innerHTML='<div class="hw-big">집계 전</div><div class="hw-sub">'+(done?'시세를 아직 받지 못했어요. 잠시 후 다시 확인해 주세요.':'시세 확인 중이에요.')+'</div>';
         }else{
           scoreEl.innerHTML='<div class="hw-sub">아직 성적 기록이 없어요.</div>';
         }
       }
+      renderPicks();renderScore(false);
+      var allItems=[];
+      dates.forEach(function(d){allItems=allItems.concat((byDate[d]||{}).items||[]);});
+      return fetchQuotes(allItems).then(function(quotes){
+        allItems.forEach(function(it){var q=quotes[it.ticker];if(q&&q.price>0)it.livePrice=q.price;});
+        renderPicks();renderScore(true);
+      });
     });
   }).catch(function(){
     fail(picksEl,'추천 요약을 불러오지 못했어요.');

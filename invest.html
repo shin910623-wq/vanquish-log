@@ -8,8 +8,8 @@
   <meta property="og:description" content="국내주식 15종목 비중(%), 일별 등락 달력, 실시간 환율 및 주요 증시 뉴스." />
   <meta property="og:type" content="website" />
   <script>window.__dpIndexPromise=fetch('/data/daily-picks/index.json').then(function(r){if(!r.ok)throw 0;return r.json();});window.__dpIndexPromise.catch(function(){});</script>
-  <script async src="/daily-picks.js?v=9-20261231"></script>
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <script async src="/daily-picks.js?v=10-20270102"></script>
+  <link rel="stylesheet" href="styles.css?v=40" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -309,7 +309,7 @@
         var restored=false;
         try{
           var saved=JSON.parse(sessionStorage.getItem('dp-html')||'null');
-          if(saved&&saved.cal&&saved.cards){cal.innerHTML=saved.cal;cards.innerHTML=saved.cards;if(sum)sum.textContent=saved.sum||'';restored=true;}
+          if(saved&&saved.cal&&saved.cards&&cards.dataset.dpReady!=='1'){cal.innerHTML=saved.cal;cards.innerHTML=saved.cards;if(sum)sum.textContent=saved.sum||'';restored=true;}
         }catch(e){}
         if(!restored&&cal&&cal.textContent.indexOf('불러오는 중')>=0){
           var now=new Date(),y=now.getFullYear(),m=now.getMonth()+1;
@@ -326,13 +326,13 @@
           var tries=0;
           var iv=setInterval(function(){tries++;if(ensure()||tries>40)clearInterval(iv);},150);
           if(!document.querySelector('script[src*="daily-picks.js"]')){
-            var sc=document.createElement('script');sc.async=true;sc.src='/daily-picks.js?v=9-20261231';document.head.appendChild(sc);
+            var sc=document.createElement('script');sc.async=true;sc.src='/daily-picks.js?v=10-20270102';document.head.appendChild(sc);
           }
         }
         setTimeout(function(){
           var c=document.getElementById('dp-cards');
           if(c&&c.textContent.indexOf('불러오는 중')>=0){
-            c.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">종목을 불러오지 못했어요. <button type="button" class="btn" onclick="location.href=location.pathname+'?v=20261231c'+location.hash">다시 시도</button></div>';
+            c.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">종목을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';
           }
         },9000);
       })();
@@ -350,7 +350,7 @@
   </footer>
   <script defer src="chart-modal.js"></script>
   <script defer src="ai-paper.js?v=10"></script>
-  <script defer src="app.js?v=32"></script>
+  <script defer src="app.js?v=33"></script>
   <script defer src="music-player.js?v=17"></script>
 </body>
 </html>
