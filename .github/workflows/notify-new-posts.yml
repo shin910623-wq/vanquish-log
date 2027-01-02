@@ -1,0 +1,29 @@
+name: 새 글 텔레그램 알림
+on:
+  push:
+    branches: [main]
+    paths: [data/journal.json, data/daily-picks/index.json]
+  # 자동 리포트가 올린 커밋은 push 로 시작되지 않아서 그 작업이 끝날 때 확인한다.
+  workflow_run:
+    workflows: [주간 리포트]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: 사이트 배포를 기다린 뒤 보내기
+        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
+        env:
+          BEFORE: ${{ github.event.before || github.event.workflow_run.head_sha }}
+        run: |
+          sleep 120
+          python3 scripts/notify_new_posts.py "$BEFORE"

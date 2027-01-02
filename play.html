@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>참여하기 — 신창민 × AI 미래 준비</title>
+  <meta name="description" content="AI 추천주식이 오를지 투표하고, 직접 고른 종목으로 AI와 수익률을 겨뤄 보세요." />
+  <link rel="canonical" href="https://vanquish-log.pages.dev/play" />
+  <meta property="og:title" content="참여하기 — AI와 수익률 대결" />
+  <meta property="og:description" content="AI 추천주식이 오를지 투표하고, 직접 고른 종목으로 AI와 수익률을 겨뤄 보세요." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://vanquish-log.pages.dev/play" />
+  <meta property="og:image" content="https://vanquish-log.pages.dev/og-image.jpg" />
+  <meta property="og:site_name" content="Vanquish Log" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="신창민 × AI 미래 준비, Vanquish Log" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="styles.css?v=41" />
+  <link rel="stylesheet" href="community.css?v=1" />
+  <link rel="alternate" type="application/rss+xml" title="Vanquish Log" href="/feed.xml" />
+  <link rel="icon" type="image/png" href="favicon.png?v=1" />
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" style="background:transparent;border:0;padding:0;border-radius:0;width:auto;height:30px;overflow:visible;display:inline-flex;align-items:center;"><img src="brand-symbol.png?v=2" alt="Vanquish Log 엠블럼" style="height:28px;width:auto;display:block;object-fit:contain;" /></span>
+        <span>신창민 × AI</span><span class="brand-sub">VANQUISH LOG</span>
+      </a>
+      <div class="nav-right">
+        <nav class="menu">
+          <a href="index.html">홈</a>
+          <a href="invest.html#picks">추천주식</a>
+          <a href="invest.html">투자</a>
+          <a href="tools.html">계산기</a>
+          <a href="projects.html">프로젝트</a>
+          <a href="life.html">라이프</a>
+          <a href="journal.html">기록</a>
+          <a class="active" href="play.html">참여</a>
+        </nav>
+        <a class="nav-login-btn" href="admin.html">로그인</a>
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="테마 전환">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>AI와 겨뤄 보세요</h1>
+      <p>추천주식이 오를지 투표하고, 직접 고른 종목으로 AI 가상투자와 수익률을 비교해요. 모두 가상이라 돈은 들지 않아요.</p>
+      <div class="cm-jump">
+        <a class="btn" href="#vote">투표</a>
+        <a class="btn" href="#battle">AI와 대결</a>
+        <a class="btn" href="#alerts">새 글 알림</a>
+        <a class="btn" href="#talk">댓글</a>
+      </div>
+    </section>
+
+    <div class="card hidden" id="preparing" style="margin-bottom:28px;">투표, 대결, 댓글은 아직 준비 중이에요. 곧 열게요.</div>
+
+    <section class="cm-section" id="vote" data-needs-db>
+      <div class="section-head"><h2>이 종목, 오를까?</h2><span class="cm-note" id="vote-date"></span></div>
+      <div class="vote-list" id="vote-list"><p class="cm-note">불러오는 중…</p></div>
+      <button class="btn hidden" type="button" id="vote-more" style="margin-top:12px;min-height:46px;"></button>
+      <p class="cm-msg" id="vote-msg" role="status"></p>
+    </section>
+
+    <section class="cm-section" id="battle" data-needs-db>
+      <div class="section-head"><h2>AI와 수익률 대결</h2></div>
+      <div class="card hidden" id="me-card" style="margin-bottom:12px;"></div>
+      <form class="card cm-form" id="join-form" style="margin-bottom:12px;">
+        <div>
+          <h3 class="vote-name" id="join-title">내 종목 고르기</h3>
+          <p class="cm-note">국내 종목을 3개까지 고르면 지금 시세로 똑같이 나눠 산 것으로 계산해요.</p>
+        </div>
+        <div>
+          <div class="cm-label" id="pick-count" aria-live="polite">0/3개 골랐어요</div>
+          <div class="chips" id="pick-chips"></div>
+        </div>
+        <div>
+          <label for="pick-code">다른 종목은 종목코드로 추가</label>
+          <div class="code-row"><input id="pick-code" maxlength="6" autocomplete="off" placeholder="예: 005930" /><button class="btn" type="button" id="pick-add">추가</button></div>
+        </div>
+        <div>
+          <label for="join-nickname">순위에 보일 별명</label>
+          <input id="join-nickname" required minlength="2" maxlength="12" autocomplete="nickname" />
+        </div>
+        <button class="btn btn-accent" type="submit" id="join-submit">대결 시작하기</button>
+        <p class="cm-msg" id="join-msg" role="status" style="margin:0;"></p>
+      </form>
+      <div class="card">
+        <h3 class="vote-name">AI를 이긴 순위</h3>
+        <p class="cm-note" id="rank-summary"></p>
+        <ol class="rank-list" id="rank-list"><li class="cm-note">불러오는 중…</li></ol>
+        <p class="cm-note">각자 시작한 날부터 내 수익률에서 AI 수익률을 뺀 값으로 줄을 세워요. 최근 30일 안에 시작한 도전만 보여요. 수수료와 세금은 뺐고, 투자 권유가 아니에요. <span id="ai-asof"></span></p>
+      </div>
+    </section>
+
+    <section class="cm-section" id="alerts">
+      <div class="section-head"><h2>새 글 알림</h2></div>
+      <div class="card">
+        <div class="hidden" id="telegram-box" style="margin-bottom:14px;">
+          <p class="cm-note" style="margin:0 0 10px;">텔레그램 채널에 들어오면 새 기록과 추천주식이 올라올 때 알려 드려요. 이메일이나 전화번호는 받지 않아요.</p>
+          <a class="btn btn-accent" id="telegram-link" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:46px;">텔레그램으로 알림 받기</a>
+        </div>
+        <p class="cm-note" style="margin:0 0 10px;">RSS 앱을 쓴다면 아래 주소를 등록해 새 글을 받아 볼 수 있어요.</p>
+        <a class="btn" href="/feed.xml" style="display:inline-flex;align-items:center;min-height:46px;">RSS 주소 열기</a>
+      </div>
+    </section>
+
+    <section class="cm-section" id="talk" data-comments="play"></section>
+
+    <section class="cm-section" data-needs-db>
+      <div class="section-head"><h2>저장하는 정보</h2></div>
+      <div class="card">
+        <p class="cm-note" style="margin:0;">별명, 댓글, 투표, 고른 종목과 브라우저 구분용 쿠키만 저장해요. 이름, 이메일, 전화번호는 받지 않아요. 도배를 막으려고 접속 주소를 알아볼 수 없게 바꾼 값을 잠시 두고, 날이 바뀐 뒤 다음 참여가 있을 때 지워요.</p>
+        <button class="cm-link" type="button" id="erase-btn" style="padding-left:0;">이 브라우저로 남긴 내 기록 모두 지우기</button>
+        <p class="cm-msg" id="erase-msg" role="status" style="margin:0;"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>신창민 × AI 미래 준비</span>
+      <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="metals.html">원자재</a><a href="tools.html">계산기</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="play.html">참여</a><a href="admin.html">관리자 로그인</a></div>
+    </div>
+  </footer>
+  <script src="app.js?v=33"></script>
+  <script src="comments.js?v=1"></script>
+  <script src="play.js?v=1"></script>
+  <script src="music-player.js?v=19"></script>
+</body>
+</html>
