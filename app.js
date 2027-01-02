@@ -236,7 +236,7 @@
         ...(state.journal.entries||[]).map(e=>({date:e.date,kind:e.category,title:e.title,desc:e.summary,href:`journal-detail.html?id=${encodeURIComponent(e.id)}`})),
         ...(state.history.snapshots||[]).map(x=>({date:x.date,kind:"투자 변경",title:x.headline,desc:(x.changes||[])[0]||"",href:"invest.html#changelog"})),
         ...(state.projects||[]).map(p=>({date:p.updated||"",kind:"프로젝트",title:p.name,desc:p.next||p.summary||"",href:`project.html?slug=${encodeURIComponent(p.slug)}`}))
-      ].filter(x=>x.date).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,8);
+      ].filter(x=>x.date).sort((x,y)=>String(y.date).localeCompare(String(x.date))).slice(0,6);
       tlEl.innerHTML = items.map(x=>`<a class="vq-tl-row" href="${x.href}"><span class="vq-tl-date">${esc(x.date)}</span><span class="vq-tl-dot"></span><span class="vq-tl-main"><strong>${esc(x.title)}</strong><small>${esc(x.desc)}</small></span><span class="badge">${esc(x.kind)}</span></a>`).join("");
     }
     if (metaEl && state.portfolio?.asOf) {

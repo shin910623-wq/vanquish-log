@@ -589,7 +589,7 @@ main.home-main { padding: 0; }
   background-color: #101b30;
   background-image:
     linear-gradient(96deg, rgba(11, 16, 32, 0.62) 0%, rgba(11, 16, 32, 0.28) 48%, rgba(11, 16, 32, 0.05) 100%),
-    url("hero-banner.jpg?v=c"),
+    url("hero-banner.webp"),
     linear-gradient(135deg, #0b1326 0%, #16243f 55%, #1e2d4f 100%);
   background-size: cover;
   background-position: right 38%;
@@ -1129,7 +1129,7 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 @media(max-width:700px){.vq-tl-row{grid-template-columns:82px 12px 1fr}.vq-tl-row .badge{display:none}}
 
 /* Muse full-moon night sea hero (2560x1440) */
-.band-hero, html[data-theme="light"] .band-hero{background-image:linear-gradient(94deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.34) 48%,rgba(2,6,23,.06) 100%),url("hero-banner.jpg?v=c")!important;background-size:cover!important;background-position:right 40%!important;background-repeat:no-repeat!important}
+.band-hero, html[data-theme="light"] .band-hero{background-image:linear-gradient(94deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.34) 48%,rgba(2,6,23,.06) 100%),url("hero-banner.webp")!important;background-size:cover!important;background-position:right 40%!important;background-repeat:no-repeat!important}
 
 /* Daily picks (추천주식) */
 #dp-cards { align-items: start; }
@@ -1250,4 +1250,21 @@ a:focus-visible, button:focus-visible, input:focus-visible {
 
   .foot-inner { flex-direction: column; align-items: flex-start; gap: 10px; }
   body.has-vq-dock main.home-main { padding-bottom: 120px; }
+}
+
+/* 2027-01-02: 휴대폰 홈 정리 (좌우 여백, 타임라인, 누르기 쉬운 링크) */
+@media (max-width: 640px) {
+  .wrap.nav { padding: 8px 16px 6px; }
+  .band-hero, html[data-theme="light"] .band-hero { background-image: linear-gradient(94deg,rgba(2,6,23,.74) 0%,rgba(2,6,23,.34) 48%,rgba(2,6,23,.06) 100%), url("hero-banner-mobile.webp") !important; }
+  .vq-tl-row { grid-template-columns: 12px 1fr; gap: 4px 12px; padding: 12px 4px; }
+  .vq-tl-row .vq-tl-dot { grid-column: 1; grid-row: 1; }
+  .vq-tl-row .vq-tl-date { grid-column: 2; grid-row: 1; padding-top: 0; white-space: nowrap; }
+  .vq-tl-row .vq-tl-main { grid-column: 2; }
+  .vq-tl-main small { -webkit-line-clamp: 1; }
+  .hs-stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .hs-stat:nth-child(n+3) { margin-top: 12px; }
+  .proj-thumb-card .proj-thumb { aspect-ratio: auto; height: 150px; overflow: hidden; }
+  .proj-thumb-card .proj-thumb svg { height: auto; }
+  .foot-links { gap: 0 18px; }
+  .foot-links a { display: inline-flex; align-items: center; min-height: 40px; }
 }

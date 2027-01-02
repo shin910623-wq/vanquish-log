@@ -7,10 +7,26 @@
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function fmt(n,cur){if(n==null||isNaN(n))return '미확인';return Number(n).toLocaleString('ko-KR',{maximumFractionDigits:2})+(cur==='USD'?' USD':'원');}
 
+  // 저장된 현재가는 추천 시점 값이라, 실시간 시세가 있을 때만 등락을 계산한다.
+  function livePrice(it){
+    if(it.livePrice)return it.livePrice;
+    return it.currentPrice&&it.currentPrice!==it.entryRefPrice?it.currentPrice:null;
+  }
+  function loadQuotes(date,d){
+    if(d.quotesAt&&Date.now()-d.quotesAt<60000)return;
+    d.quotesAt=Date.now();
+    var items=d.items||[];
+    function list(m){return items.filter(function(x){return x.market===m;}).map(function(x){return x.ticker;}).join(',');}
+    fetchOnce('/api/quotes?codes='+encodeURIComponent(list('KR'))+'&us='+encodeURIComponent(list('US'))).then(function(r){
+      var q=r.quotes||{},hit=0;
+      items.forEach(function(it){if(q[it.ticker]&&q[it.ticker].price>0){it.livePrice=q[it.ticker].price;hit++;}});
+      if(hit&&currentDate===date&&!cards.querySelector('details[open]'))render(date,d);
+    }).catch(function(){});
+  }
   function nums(str){var m=String(str||'').replace(/,/g,'').match(/\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
   function barHtml(it){
     var entry=nums(it.entryRange),target=nums(it.targetRange),stop=nums(it.stopRef)[0];
-    var cur=it.currentPrice||it.entryRefPrice;
+    var live=livePrice(it),cur=live||it.entryRefPrice;
     if(entry.length<2||target.length<2||!stop||!cur)return '';
     var lo=Math.min(stop,entry[0],cur),hi=Math.max(target[1],cur),span=hi-lo||1;
     function pc(v){return Math.max(0,Math.min(100,(v-lo)/span*100));}
@@ -22,12 +38,12 @@
     var stopDist=(entry[0]-stop)/entry[0]*100;
     var warn=stopDist<3?'<span class="dp-badge dp-badge-warn">손절 거리 '+stopDist.toFixed(1)+'% 경고</span>':'';
     return '<div class="dp-bar-wrap"><div class="dp-badges"><span class="dp-badge '+badgeClass+'">'+badge+'</span>'+warn+'</div>'
-      +'<div class="dp-bar" role="img" aria-label="손절 '+fmt(stop,it.currency)+', 매수구간 '+esc(it.entryRange)+', 현재가 '+fmt(cur,it.currency)+', 목표 '+esc(it.targetRange)+'">'
+      +'<div class="dp-bar" role="img" aria-label="손절 '+fmt(stop,it.currency)+', 매수구간 '+esc(it.entryRange)+', '+(live?'현재가 ':'기준가 ')+fmt(cur,it.currency)+', 목표 '+esc(it.targetRange)+'">'
       +'<span class="dp-bar-entry" style="left:'+pc(entry[0])+'%;width:'+(pc(entry[1])-pc(entry[0]))+'%"></span>'
       +'<span class="dp-bar-target" style="left:'+pc(target[0])+'%;width:'+(pc(target[1])-pc(target[0]))+'%"></span>'
       +'<span class="dp-bar-stop" style="left:'+pc(stop)+'%"></span>'
       +'<span class="dp-bar-cur" style="left:'+pc(cur)+'%"></span></div>'
-      +'<div class="dp-bar-labels"><span>손절 '+fmt(stop,it.currency)+'</span><span>현재 '+fmt(cur,it.currency)+'</span><span>목표 '+esc(it.targetRange)+'</span></div></div>';
+      +'<div class="dp-bar-labels"><span>손절 '+fmt(stop,it.currency)+'</span><span>'+(live?'현재 ':'기준 ')+fmt(cur,it.currency)+'</span><span>목표 '+esc(it.targetRange)+'</span></div></div>';
   }
   var dpFilter='전체',dpMarket='전체';
   function filterHtml(){
@@ -53,18 +69,19 @@
   window.__dpInit=true;
   function load(date){
     currentDate=date;
-    if(cache[date]){render(date,cache[date]);return;}
+    if(cache[date]){render(date,cache[date]);loadQuotes(date,cache[date]);return;}
     fetchJson('/data/daily-picks/'+date+'.json').then(function(d){
       cache[date]=d;
       try{sessionStorage.setItem('dp-'+date,JSON.stringify(d));}catch(e){}
       if(currentDate===date)render(date,d);
+      loadQuotes(date,d);
     }).catch(function(){if(currentDate===date)cards.innerHTML='<div style="color:var(--ink-dim);font-size:0.9rem;">이 날짜의 기록을 불러오지 못했어요. <button type="button" class="btn" onclick="location.reload()">다시 시도</button></div>';});
   }
   function render(date,d){
       var allItems=d.items||[],items=allItems.filter(function(x){return (dpFilter==='전체'||x.horizon===dpFilter)&&(dpMarket==='전체'||x.market===dpMarket);}),tot=0,cnt=0;
       cards.innerHTML=filterHtml()+items.map(function(it){
-        var pnl='현재가 미확인',pnlClass='';
-        if(it.entryRefPrice&&it.currentPrice){var pct=(it.currentPrice/it.entryRefPrice-1)*100;var amt=it.currentPrice-it.entryRefPrice;tot+=pct;cnt++;pnl=(pct>=0?'+':'')+pct.toFixed(2)+'% ('+(amt>=0?'+':'')+fmt(amt,it.currency)+')';pnlClass=pct>0?' dp-up':(pct<0?' dp-down':'');}
+        var pnl='집계 전',cur=livePrice(it),pnlClass='';
+        if(it.entryRefPrice&&cur){var pct=(cur/it.entryRefPrice-1)*100;var amt=cur-it.entryRefPrice;tot+=pct;cnt++;pnl=(pct>=0?'+':'')+pct.toFixed(2)+'% ('+(amt>=0?'+':'')+fmt(amt,it.currency)+')';pnlClass=pct>0?' dp-up':(pct<0?' dp-down':'');}
         var an=it.analyst?esc(it.analyst.summary||'미확인')+(it.analyst.source?' · '+esc(it.analyst.source):'')+(it.analyst.date?' · '+esc(it.analyst.date):''):'미확인';
         var horizon=it.horizon?'<span class="dp-horizon">'+esc(it.horizon)+'</span>':'';
         return '<article class="card dp-card">'
@@ -86,7 +103,7 @@
       }).join('')||'<div style="color:var(--ink-dim);">이 날짜의 기록이 없어요.</div>';
       cards.querySelectorAll('[data-dp-market]').forEach(function(b){b.addEventListener('click',function(){dpMarket=b.getAttribute('data-dp-market');load(date);});});
       cards.querySelectorAll('[data-dp-filter]').forEach(function(b){b.addEventListener('click',function(){dpFilter=b.getAttribute('data-dp-filter');load(date);});});
-      sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':'');
+      sum.textContent=date+' 기록 · '+items.length+'종목'+(cnt?' · 평균 가상 등락 '+(tot/cnt>=0?'+':'')+(tot/cnt).toFixed(2)+'%':' · 가상 등락 집계 전');
       if(dpFilter==='전체'&&dpMarket==='전체'){try{sessionStorage.setItem('dp-html',JSON.stringify({date:date,cal:cal.innerHTML,cards:cards.innerHTML,sum:sum.textContent}));}catch(e){}}
   }
   function renderCalendar(dates,anchor){

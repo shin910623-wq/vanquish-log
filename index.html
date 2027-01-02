@@ -7,8 +7,9 @@
   <meta property="og:title" content="Vanquish Log — 신창민 × AI 미래 준비" />
   <meta property="og:description" content="자동화, 자산 관리, 그리고 매일 조금씩 나아지는 과정을 기록하는 개인 포트폴리오." />
   <meta property="og:type" content="website" />
-    <link rel="preload" as="image" href="hero-banner.jpg?v=c" fetchpriority="high" />
-  <link rel="stylesheet" href="styles.css?v=39" />
+  <link rel="preload" as="image" href="hero-banner-mobile.webp" media="(max-width: 640px)" fetchpriority="high" />
+  <link rel="preload" as="image" href="hero-banner.webp" media="(min-width: 641px)" fetchpriority="high" />
+  <link rel="stylesheet" href="styles.css?v=40" />
   <link rel="icon" type="image/png" href="favicon.png?v=1" />
 </head>
 <body>
@@ -41,7 +42,7 @@
           <h1>신창민과 AI가 함께하는<br>미래 준비</h1>
           <p class="hero-lead">자동화, 자산 관리, 일상의 기록을 한곳에 모아요.<br>잘된 결과뿐 아니라 실패와 고친 과정까지 솔직하게 남깁니다.</p>
           <div class="hero-cta">
-            <a class="btn primary" href="invest.html#picks">오늘 추천주식</a>
+            <a class="btn primary" href="invest.html#picks">최근 추천주식<span id="hero-picks-date"></span></a>
             <a class="btn" href="projects.html">프로젝트 보기</a>
             <a class="btn" href="invest.html">투자 보기</a>
             <a class="btn" href="invest.html#ai">가상투자 보기</a>
@@ -78,9 +79,9 @@
     <section class="band"><div class="wrap">
       <div class="band-head"><div><h2>오늘 한눈에</h2><p>추천주식과 AI 가상투자를 홈에서 바로 확인해요.</p></div><a class="band-more" href="invest.html">투자 전체 →</a></div>
       <div class="hw-grid">
-        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">오늘 추천 요약</span><div id="home-picks-summary"><div class="hw-big">15종목</div><div class="hw-sub">2026-12-30 기록 · 국내 12 · 해외 3</div><div class="hw-sub">단기 5 · 스윙 5 · 장기 5</div><div class="hw-badges"><span class="dp-badge dp-badge-wait">대기 0</span><span class="dp-badge dp-badge-enter">진입 15</span><span class="dp-badge dp-badge-target">목표 근접 0</span></div></div></a>
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">최근 추천 요약</span><div id="home-picks-summary"><div class="hw-big">15종목</div><div class="hw-sub">2026-12-30 기록 · 국내 12 · 해외 3</div><div class="hw-sub">단기 5 · 스윙 5 · 장기 5</div><div class="hw-badges"><span class="dp-badge dp-badge-wait">대기 0</span><span class="dp-badge dp-badge-enter">진입 15</span><span class="dp-badge dp-badge-target">목표 근접 0</span></div></div></a>
         <a class="card hw-card" href="invest.html#ai"><span class="hw-title">AI 가상투자 잔고</span><div id="home-ai-balance"><div class="hw-big">502,574원</div><div class="hw-sub">누적 <span class="hw-up">+2,574원 (+0.51%)</span></div><div class="hw-sub">현금 370,428원 · 자동 가상 검증 운용 중</div><div class="hw-sub">2026-12-31 16:05 기준</div></div></a>
-        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-big hw-up">+0.00%</div><div class="hw-sub">2026-12-30 기준 · 기록 1일 · 누적 15종목 평균 가상 등락</div><div class="hw-sub">상승 0 / 15종목 · 환율·수수료·세금 제외</div></div></a>
+        <a class="card hw-card" href="invest.html#picks"><span class="hw-title">추천주 누적 성적표</span><div id="home-picks-score"><div class="hw-big">집계 전</div><div class="hw-sub">시세 확인 중이에요.</div></div></a>
       </div>
 <script>(function(){try{var d=JSON.parse(sessionStorage.getItem('vq-home-widgets')||'null');if(d){Object.keys(d).forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML=d[id];});}}catch(e){}setTimeout(function(){['home-picks-summary','home-ai-balance','home-picks-score'].forEach(function(id){var el=document.getElementById(id);if(el&&el.textContent.indexOf('불러오는 중')>=0){el.innerHTML='<div class="hw-sub">불러오지 못했어요.</div><span role="button" tabindex="0" style="display:inline-block;margin-top:6px;text-decoration:underline;cursor:pointer;" onclick="event.preventDefault();location.reload()">다시 시도</span>';}});},9000);})();</script>
     </div></section>
@@ -99,43 +100,6 @@
           <div class="skel-card"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
           <div class="skel-card"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
           <div class="skel-card"><div class="skel-box"></div><div class="skel-line"></div><div class="skel-line short"></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. RECENT JOURNAL (editorial hairline rows, no boxy cards) -->
-    <section class="band band-alt">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>최근 기록</h2>
-            <p>월간 회고, 의사결정, 매매 복기, 개발 메모가 날짜순으로 쌓여요.</p>
-          </div>
-          <a class="band-more" href="journal.html">전체 기록 →</a>
-        </div>
-        <div class="editorial-list" id="home-journal">
-          <div class="ed-row"><div class="ed-date">2026-12-29</div><div><div class="ed-title">12월 돌아보기 — 사이트 열고 원칙 정한 달</div><p class="ed-desc">불러오는 중…</p></div><div class="ed-meta"><span class="badge">월간회고</span><span class="ed-arrow">→</span></div></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. INVEST CHANGELOG (editorial hairline rows) -->
-    <section class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <div>
-            <h2>변경 이력 · 투자 공개 범위</h2>
-            <p>밖에는 비중(%)과 당일 등락률(%)만 열고, 수익률·금액은 로그인 안쪽에 둬요.</p>
-          </div>
-          <a class="band-more" href="invest.html">투자 현황 →</a>
-        </div>
-        <div class="dual-band-grid" style="align-items:start;">
-          <div class="editorial-list" id="home-changelog"></div>
-          <div style="padding:20px 22px;border-left:2px solid var(--accent);background:var(--bg-elev);border-radius:0 14px 14px 0;">
-            <strong style="font-size:1.02rem;display:block;margin-bottom:6px;">투자 구성 보기</strong>
-            <p id="home-invest-meta" style="margin:0 0 14px;font-size:0.88rem;line-height:1.6;color:var(--ink-dim);">국내주식 15종목 비중(%)만 공개 · 수익률·금액은 관리자 전용</p>
-            <a class="btn primary" href="invest.html" style="min-height:42px;">투자 탭 열기 →</a>
-          </div>
         </div>
       </div>
     </section>
@@ -164,8 +128,8 @@
       <div class="foot-links"><a href="mailto:shinchangmin@kakao.com">shinchangmin@kakao.com</a><a href="index.html">홈</a><a href="projects.html">프로젝트</a><a href="invest.html">투자</a><a href="invest.html#picks">추천주식</a><a href="life.html">라이프</a><a href="journal.html">기록</a><a href="admin.html">관리자 로그인</a><a class="foot-yt" href="https://www.youtube.com/@miracle30min" target="_blank" rel="noopener" aria-label="유튜브 하루를 여는 30분"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/></svg></a></div>
     </div>
   </footer>
-  <script async src="home-widgets.js?v=5-20261231"></script>
-  <script src="app.js?v=31"></script>
+  <script async src="home-widgets.js?v=6-20270102"></script>
+  <script src="app.js?v=33"></script>
   <script src="music-player.js?v=18-20261231"></script>
 </body>
 </html>
