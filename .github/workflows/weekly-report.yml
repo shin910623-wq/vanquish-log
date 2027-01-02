@@ -4,8 +4,6 @@ on:
     - cron: "10 0 * * 6" # 토요일 09:10 KST, 미국 금요일 장 마감 뒤
     - cron: "10 0 * * 0" # 토요일에 실패했을 때만 만드는 예비 실행
   workflow_dispatch:
-  push:
-    branches: [feat/weekly-report]
 permissions:
   contents: write
 concurrency: weekly-report
@@ -14,8 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - run: node --test scripts/weekly-report.test.mjs

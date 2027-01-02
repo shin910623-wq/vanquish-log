@@ -128,7 +128,7 @@ export function autoComment(r) {
   const headline = a.weekDeltaKrw ? `이번 주 가상 계좌가 ${won(Math.abs(a.weekDeltaKrw))} ${word}` : "이번 주 가상 계좌는 그대로예요";
   const body = [`${did} 평가액은 ${won(a.evalKrw)}, 시작 금액 대비 ${pct(a.totalPct)}예요.`];
   if (top) body.push(`보유 자산 중 가장 크게 움직인 건 ${top.name}이고, 산 가격 대비 ${pct(top.changePct)}예요. 현금은 ${won(a.cashKrw)} 남아 있어요.`);
-  if (k.priced) body.push(`지금까지의 추천주 ${k.priced}건은 평균 ${pct(k.avgPct)}예요. 오른 종목이 ${k.up}건, 내린 종목이 ${k.down}건이에요.`);
+  if (k.priced) body.push(`지금까지의 추천주 ${k.priced}건은 평균 ${pct(k.avgPct)}예요. 오른 종목이 ${k.up}건, 내린 종목이 ${k.down}건, 그대로인 종목이 ${k.priced - k.up - k.down}건이에요.`);
   const learned = k.hitStop ? `추천주 ${k.hitStop}건이 손절선 아래로 내려갔어요.` : k.hitTarget ? `추천주 ${k.hitTarget}건이 목표 가격에 닿았어요.` : "아직 결과를 말하기엔 일러서 기록을 더 쌓아요.";
   return { by: "auto", headline, body, did, learned };
 }
@@ -262,7 +262,7 @@ function reportPage(r, all) {
       ${kpi("가상 계좌 평가액", won(a.evalKrw), `시작 ${won(a.baseKrw)} 대비 ${swon(a.totalDeltaKrw)} (${pct(a.totalPct)})`)}
       ${kpi("이번 주 변동", swon(a.weekDeltaKrw), pct(a.weekPct), cls(a.weekDeltaKrw))}
       ${kpi("추천주 평균 등락", pct(k.avgPct), `추천 뒤 누적 · 시세 확인 ${k.priced}/${k.total}건`, cls(k.avgPct))}
-      ${kpi("추천주 오름 / 내림", `${k.up} / ${k.down}`, `목표 도달 ${k.hitTarget}건 · 손절선 아래 ${k.hitStop}건`)}
+      ${kpi("추천주 오름 / 내림", `${k.up} / ${k.down}`, `그대로 ${k.priced - k.up - k.down}건 · 목표 도달 ${k.hitTarget}건 · 손절선 아래 ${k.hitStop}건`)}
     </section>`,
     section(c.by === "ai" ? "AI의 한 주 정리" : "한 주 정리", `<div class="card">${c.body.map((t) => `<p style="margin:0 0 12px;line-height:1.75;">${esc(t)}</p>`).join("")}<p style="margin:0;line-height:1.75;color:var(--ink-dim);"><strong>이번 주에 남은 것</strong> ${esc(c.learned)}</p></div>`),
     section("AI가 들고 있는 것", list([...a.holdings.map((h) => row(h.name, `평가 ${won(h.valueKrw)} · 산 가격 대비`, pct(h.changePct), cls(h.changePct))), row("현금", "아직 투자하지 않은 돈", won(a.cashKrw), "")])),
@@ -270,7 +270,7 @@ function reportPage(r, all) {
     k.best.length ? section("많이 오른 추천주", list(k.best.map(pickRow)), "추천가 대비") : "",
     k.worst.length ? section("많이 내린 추천주", list(k.worst.map(pickRow)), "추천가 대비") : "",
     k.byHorizon.length ? section("투자 기간별 추천주 평균", list(k.byHorizon.map((h) => row(h.horizon, `${h.count}건`, pct(h.avgPct), cls(h.avgPct))))) : "",
-    r.market.length ? section("같은 기간 시장", list(r.market.map((m) => row(m.name, "지난주 금요일 대비", pct(m.weekPct), cls(m.weekPct))))) : "",
+    r.market.length ? section("이번 주 시장", list(r.market.map((m) => row(m.name, "지난주 금요일 대비", pct(m.weekPct), cls(m.weekPct))))) : "",
     `    <p class="meta-note" style="margin:22px 0 14px;">${DISCLAIMER}</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px;">
       ${prev ? `<a class="btn" href="weekly-${prev.week}.html">← ${prev.week}주차</a>` : ""}${next ? `<a class="btn" href="weekly-${next.week}.html">${next.week}주차 →</a>` : ""}<a class="btn" href="weekly.html">전체 회차</a><a class="btn" href="invest.html#ai">실시간 가상투자</a>
@@ -304,7 +304,7 @@ export function shareTexts(r) {
   const note = "※ 실제 돈이 아닌 가상투자 기록이며 투자 권유가 아닙니다.";
   return [
     ["네이버 블로그 제목", `${r.title}, ${c.headline}`],
-    ["네이버 블로그 본문", [`AI에게 가상의 50만 원을 맡기고 결과를 매주 공개하고 있어요. ${period(r)} 기록입니다.`, `■ 이번 주 결과\n평가액 ${won(a.evalKrw)}\n이번 주 ${swon(a.weekDeltaKrw)} (${pct(a.weekPct)})\n시작 대비 ${swon(a.totalDeltaKrw)} (${pct(a.totalPct)})`, `■ 한 주 정리\n${c.body[0]}\n${c.learned}`, `■ AI 추천주 성적\n${k.priced}건 평균 ${pct(k.avgPct)}, 오름 ${k.up}건 / 내림 ${k.down}건${picks.length ? "\n" + picks.join("\n") : ""}`, `보유 내역과 전체 기록은 여기서 볼 수 있어요.\n${url}`, note, "#AI투자 #가상투자 #비트코인 #ETF #투자기록"].join("\n\n")],
+    ["네이버 블로그 본문", [`AI에게 가상의 50만 원을 맡기고 결과를 매주 공개하고 있어요. ${period(r)} 기록입니다.`, `■ 이번 주 결과\n평가액 ${won(a.evalKrw)}\n이번 주 ${swon(a.weekDeltaKrw)} (${pct(a.weekPct)})\n시작 대비 ${swon(a.totalDeltaKrw)} (${pct(a.totalPct)})`, `■ 한 주 정리\n${c.body[0]}\n${c.learned}`, `■ AI 추천주 성적\n${k.priced}건 평균 ${pct(k.avgPct)}, 오름 ${k.up}건 / 내림 ${k.down}건 / 그대로 ${k.priced - k.up - k.down}건${picks.length ? "\n" + picks.join("\n") : ""}`, `보유 내역과 전체 기록은 여기서 볼 수 있어요.\n${url}`, note, "#AI투자 #가상투자 #비트코인 #ETF #투자기록"].join("\n\n")],
     ["유튜브 제목", `${r.title} | 결과는 ${pct(a.totalPct)}`],
     ["유튜브 설명", `${period(r)} AI 가상투자 결과입니다.\n평가액 ${won(a.evalKrw)} (시작 대비 ${pct(a.totalPct)})\n추천주 ${k.priced}건 평균 ${pct(k.avgPct)}\n\n전체 기록: ${url}\n\n${note}\n\n#AI투자 #가상투자 #shorts`],
     ["쇼츠 대본 (40초 안팎)", [`AI에게 50만 원을 맡기면 어떻게 될까요? ${r.week}주차 결과입니다.`, `지금 평가액은 ${won(a.evalKrw)}. 시작할 때보다 ${won(Math.abs(a.totalDeltaKrw))} ${a.totalDeltaKrw < 0 ? "줄었습니다" : "늘었습니다"}.`, a.holdings.length ? `AI가 들고 있는 건 ${a.holdings.map((h) => `${h.name} ${pct(h.changePct)}`).join(", ")}. 나머지는 현금입니다.` : "지금은 전부 현금입니다.", `AI가 고른 추천주는 평균 ${pct(k.avgPct)}.${k.best[0] ? ` 가장 많이 오른 종목은 ${k.best[0].name}입니다.` : ""}${k.worst[0] ? ` 가장 많이 내린 종목은 ${k.worst[0].name}입니다.` : ""}`, "실제 돈이 아닌 가상투자이고, 투자 권유가 아닙니다.", "전체 기록은 설명란 링크에 있습니다. 다음 주에 또 공개할게요."].join("\n\n")]
